@@ -1,0 +1,12 @@
+description: |
+  `def foo : Type := Prop`, with the name `foo` replaced by a lone
+  surrogate written as the JSON escape `\ud800`.
+
+  Names are made of strings, which are sequences of Unicode scalar values
+  (code points below 0x110000 that are not surrogates), so an export with
+  such a name is malformed and must be rejected.
+
+  Hand-made from an export of `def foo : Type := Prop`.
+  See https://github.com/leanprover/lean4/issues/16877.
+file: tests/other/name-lone-surrogate.ndjson
+outcome: reject
