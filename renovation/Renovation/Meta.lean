@@ -144,7 +144,7 @@ def elabProjPrim : TermElab := fun stx _ => do
 
 /-! Inductive types with explicit flags -/
 
-/-- The feature flags of an inductive type (lean4#16595). They are all off by default. -/
+/-- The feature flags of an inductive type ([Lean PR #16595](https://github.com/leanprover/lean4/pull/16595)). They are all off by default. -/
 structure Flags where
   isImpredicative : Bool := false
   isK : Bool := false

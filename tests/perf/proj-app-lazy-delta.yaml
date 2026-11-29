@@ -15,7 +15,7 @@ description: |
 
   When this test was added, official compared bare projections `s.1 =?= t.1`
   lazily, but not applied ones: for those it reduced the structures with
-  `whnf` first (leanprover/lean4#16613). The issue uses N = 2^(2^32), on which
+  `whnf` first ([Lean issue #16613](https://github.com/leanprover/lean4/issues/16613)). The issue uses N = 2^(2^32), on which
   official gave up; N=100000 in the Lean source, where it was merely slow.
 leanfile: tests/perf/proj-app-lazy-delta.lean
 export-decls: ["proj_app_lazy_delta"]

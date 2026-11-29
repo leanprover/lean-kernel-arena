@@ -1,7 +1,7 @@
 import Renovation.Meta
 set_option linter.unusedVariables false
 /-!
-Tests for the per-inductive feature flags of lean4#16595 (export format 3.2.0).
+Tests for the per-inductive feature flags of [Lean PR #16595](https://github.com/leanprover/lean4/pull/16595) (export format 3.2.0).
 
 Each inductive type is written with the usual `inductive` syntax, but the flags it is sent to the
 kernel with are given explicitly (all off unless listed):
@@ -485,7 +485,7 @@ bad_def nPUnitEq : ∀ (x y : NPUnit), Eq x y := fun x y => unchecked (Eq.refl x
 
 A type in `Sort u` is a proposition for `u := 0` only. With the flags, whether it may have
 projections, eta and large elimination is decided by the rules above alone. (Before the flags,
-these were corner cases: lean4#7637.)
+these were corner cases: [Lean issue #7637](https://github.com/leanprover/lean4/issues/7637).)
 -/
 
 /--
@@ -527,7 +527,7 @@ inductive MaybePropBoxNoEta.{u} (α : Sort u) : Sort u where
 
 Structure eta applies to every type with `hasEta`, including propositions like `And`, and also to
 the major premise of a recursor. (Before the flags, the official kernel did not do the latter for
-propositions: lean4#15371.)
+propositions: [Lean PR #15371](https://github.com/leanprover/lean4/pull/15371).)
 -/
 
 /-- Structure eta on the major premise of `And.rec`. -/
@@ -703,8 +703,8 @@ end Levels
 
 Any two elements of a unit-like type are definitionally equal. A type is unit-like if it is a
 structure with `hasEta` whose fields are all of unit-like types or proofs, or a function type into a
-unit-like type (lean4#15372). The toolchain does not have this yet (lean4#15372 was reverted in
-lean4#16443), so these are added without checking them.
+unit-like type ([Lean PR #15372](https://github.com/leanprover/lean4/pull/15372)). The toolchain does not have this yet ([Lean PR #15372](https://github.com/leanprover/lean4/pull/15372) was reverted in
+[Lean PR #16443](https://github.com/leanprover/lean4/pull/16443)), so these are added without checking them.
 -/
 
 structure UnitField where
@@ -755,8 +755,8 @@ bad_thm notUnitLikeNoEta : ∀ (p q : UnitFieldNoEta), p = q := fun p q => unche
 
 /-! ## Eta for partial applications
 
-A partially applied constructor of a structure (lean4#15373), and a recursor of a structure or with
-rule K that is missing its major premise (lean4#15374), are eta-expanded when compared with another
+A partially applied constructor of a structure ([Lean PR #15373](https://github.com/leanprover/lean4/pull/15373)), and a recursor of a structure or with
+rule K that is missing its major premise ([Lean PR #15374](https://github.com/leanprover/lean4/pull/15374)), are eta-expanded when compared with another
 term.
 -/
 
@@ -799,9 +799,9 @@ bad_thm etaRecNoEta : ∀ (f : NEPair → Bool),
     @NEPair.rec (fun _ => Bool) (fun a b => f (NEPair.mk a b)) = f :=
   fun f => unchecked (Eq.refl f)
 
-/-! ## Quotients live in `Sort (max 1 u)` (lean4#15023)
+/-! ## Quotients live in `Sort (max 1 u)` ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023))
 
-With lean4#15023, the kernel declares `Quot.{u} {α : Sort u} (r : α → α → Prop) : Sort (max 1 u)`
+With [Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), the kernel declares `Quot.{u} {α : Sort u} (r : α → α → Prop) : Sort (max 1 u)`
 rather than `… : Sort u`, so that quotients of propositions are types, not propositions.
 -/
 
@@ -811,7 +811,7 @@ def quotOfTrue : Expr :=
   mkApp2 (.const ``Quot [0]) (.const ``True [])
     (.lam `a (.const ``True []) (.lam `b (.const ``True []) (.const ``True []) .default) .default)
 
-/-- A quotient of a proposition is a type (lean4#15023). -/
+/-- A quotient of a proposition is a type ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023)). -/
 good_decl (.defnDecl {
   name := `quotOfPropIsType
   levelParams := []
@@ -823,7 +823,7 @@ good_decl (.defnDecl {
 
 /--
 A quotient of a proposition is a type, so proof irrelevance does not apply to its elements: two
-elements of `Quot (fun _ _ : True => True)` are not definitionally equal (lean4#15023).
+elements of `Quot (fun _ _ : True => True)` are not definitionally equal ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023)).
 -/
 bad_decl (.thmDecl {
   name := `quotOfPropNoProofIrrel
@@ -837,7 +837,7 @@ bad_decl (.thmDecl {
 /-! ### Conversion with quotients of propositions
 
 With the `Quot` above, `Quot r` for a relation `r` on a proposition is a type, so proof irrelevance
-does not apply to its elements. (Before lean4#15023, it did, and algorithmic conversion was not
+does not apply to its elements. (Before [Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), it did, and algorithmic conversion was not
 transitive here: the checker had to find the representative of the quotient.)
 -/
 
@@ -865,7 +865,7 @@ good_thm quotLiftMk : ∀ (P : Prop) (r : P → P → Prop) (α : Sort 1) (f : P
 
 /--
 `Quot.lift f h q = f z`, which held by proof irrelevance and the computation rule before
-lean4#15023, but not without the former.
+[Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), but not without the former.
 -/
 bad_thm quotLiftTrans : ∀ (P : Prop) (r : P → P → Prop) (α : Sort 1) (f : P → α)
     (h : ∀ x y, r x y → f x = f y) (q : Quot r) (z : P), Quot.lift f h q = f z :=

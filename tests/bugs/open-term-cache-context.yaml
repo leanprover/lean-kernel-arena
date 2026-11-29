@@ -20,7 +20,7 @@ description: |
   has no axioms and no other declarations.
 
   ocaml4lean accepted this export with the open-term inference of its
-  `perf/kernel-overhaul` branch (yoonwoojeong/ocaml4lean#7). Found while
+  `perf/kernel-overhaul` branch (ocaml4lean #7; the repository is no longer online). Found while
   reading that branch.
 leanfile: tests/bugs/open-term-cache-context.lean
 export-decls: ["openDagContextLeakFalse"]

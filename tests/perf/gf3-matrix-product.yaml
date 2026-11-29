@@ -22,7 +22,7 @@ description: |
   until the declaration ends, so memory grows by about **1 GiB per product**:
   the official kernel (v4.35.0) needed about 17 G instructions and **3.5 GiB**
   here, and `ck97` itself about 87 GiB. A checker that hashes big literals by
-  their low 64 bits only (lean4#15686) or keeps more intermediates than needed
+  their low 64 bits only ([Lean issue #15686](https://github.com/leanprover/lean4/issues/15686)) or keeps more intermediates than needed
   shows it here.
 leanfile: tests/perf/gf3-matrix-product.lean
 export-decls: ["Gf3Bench.big"]

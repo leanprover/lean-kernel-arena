@@ -1,7 +1,7 @@
 import Lean
 
 /-!
-From leanprover/lean4#16613: comparing two *applied* projections `s.1 a =?= t.1 a`,
+From [Lean issue #16613](https://github.com/leanprover/lean4/issues/16613): comparing two *applied* projections `s.1 a =?= t.1 a`,
 where one delta step makes `s` and `t` syntactically equal, but reducing either
 structure to a constructor is expensive.
 

@@ -3,7 +3,7 @@ open Lean Elab Command
 
 /-
 A closed proof of `False`, with no axioms, that a kernel accepts iff it tests whether a
-sort is `Prop` only syntactically (the bug fixed in leanprover/lean4#14613).
+sort is `Prop` only syntactically (the bug fixed in [Lean PR #14613](https://github.com/leanprover/lean4/pull/14613)).
 
 `ImaxProp : Sort (imax 1 0)` is a proposition, since `imax 1 0` normalizes to `0`. The
 exploit uses two definitionally equal spellings of that type, each hitting the buggy

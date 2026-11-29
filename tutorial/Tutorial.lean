@@ -4,8 +4,8 @@ set_option linter.unusedVariables false
 Tutorial declarations for Lean type theory features.
 Each declaration exercises a specific feature of the type system.
 
-A rendered view of the exported test cases is available at
-https://arena.lean-lang.org/tutorial/
+A rendered view of the exported test cases is available on
+[the arena's tutorial page](https://arena.lean-lang.org/tutorial/).
 -/
 
 /-- Basic definition -/
@@ -795,7 +795,7 @@ inductive SortElimProp (b : Bool) : Bool → Bool → Prop
 
 /--
 Inductive predicates with one constructor that carries data eliminate into Prop only, even if the data
-is known from the type, e.g. a parameter or an index. (Before the kernel renovation, lean4#16595, they
+is known from the type, e.g. a parameter or an index. (Before the kernel renovation, [Lean PR #16595](https://github.com/leanprover/lean4/pull/16595), they
 eliminated into Sort.)
 -/
 good_def sortElimPropRec : ∀ {b : Bool} {motive : ∀ b1 b2, SortElimProp b b1 b2 → Prop}
@@ -932,7 +932,7 @@ meta def mkPropStructureTest (n : Lean.Name) (resType : Lean.Expr) (idx : Nat) :
 
 /-- Projecting out of a proposition
 
-Before the kernel renovation (lean4#16595), the lean kernel allowed projections out of propositions
+Before the kernel renovation ([Lean PR #16595](https://github.com/leanprover/lean4/pull/16595)), the lean kernel allowed projections out of propositions
 if they precede all dependent data fields. Now `PropStructure`, which has data fields, is
 impredicative, and an impredicative type has no projections at all.
 -/
@@ -946,7 +946,7 @@ bad_raw_consts mkPropStructureTest `projProp2 (Lean.mkConst ``PUnit [1]) 1
 
 /-- Projecting out of a proposition
 
-Before the kernel renovation (lean4#16595), the lean kernel allowed projections out of propositions
+Before the kernel renovation ([Lean PR #16595](https://github.com/leanprover/lean4/pull/16595)), the lean kernel allowed projections out of propositions
 if they precede all dependent data fields, and non-dependent data fields were not relevant. Now
 `PropStructure`, which has data fields, is impredicative, and an impredicative type has no
 projections at all.

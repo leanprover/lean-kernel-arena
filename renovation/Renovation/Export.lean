@@ -4,7 +4,7 @@ open Lean LeanExport
 open Std (HashMap)
 
 /-!
-Exports test cases with the exporter that ships with the Lean toolchain of lean4#16595, which
+Exports test cases with the exporter that ships with the Lean toolchain of [Lean PR #16595](https://github.com/leanprover/lean4/pull/16595), which
 writes the per-inductive feature flags.
 -/
 

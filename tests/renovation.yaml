@@ -1,11 +1,11 @@
 description: |
-  Tests of the kernel logic renovation (lean4#14977), generated from the Lean
+  Tests of the kernel logic renovation ([Lean issue #14977](https://github.com/leanprover/lean4/issues/14977)), generated from the Lean
   project in the renovation directory: mostly the per-inductive feature flags
   (`isImpredicative`, `isK`, `hasProjections`, `hasEta`, `hasLargeElim`) of
-  lean4#16595, in export format 3.2.0, which a checker must check and must not
+  [Lean PR #16595](https://github.com/leanprover/lean4/pull/16595), in export format 3.2.0, which a checker must check and must not
   recompute; and also complete level comparison, the extended eta rules
-  (lean4#15371, lean4#15372, lean4#15373, lean4#15374) and `Quot` living in
-  `Sort (max 1 u)` (lean4#15023). Some of these are ahead of the toolchain the
+  (Lean PRs [#15371](https://github.com/leanprover/lean4/pull/15371), [#15372](https://github.com/leanprover/lean4/pull/15372), [#15373](https://github.com/leanprover/lean4/pull/15373), [#15374](https://github.com/leanprover/lean4/pull/15374)) and `Quot` living in
+  `Sort (max 1 u)` ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023)). Some of these are ahead of the toolchain the
   tests are generated with.
 dir: renovation
 multiple: true

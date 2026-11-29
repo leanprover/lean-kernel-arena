@@ -15,7 +15,7 @@ description: |
   two motives and rejects the theorem. Whether such a field is a nested
   occurrence at all is debatable: the elaborator never writes one, and the
   answer of a syntactic test follows from that test rather than from
-  the type theory (see https://github.com/intgrah/sokonanoda/issues/12).
+  the type theory (see [sokonanoda issue #12](https://github.com/intgrah/sokonanoda/issues/12)).
 leanfile: tests/corner-cases/nested-redex-aux.lean
 export-decls: ["nestedRedex"]
 outcome: either

@@ -9,7 +9,7 @@ description: |
   occurrence `E ⟨false⟩` inside the nested `L` uses the constant `⟨false⟩` in
   the position of `E`'s parameter, instead of the actual parameter `w`. That
   argument is type-correct, so it is not caught by merely type-checking the
-  nested application (leanprover/lean4#14577); a correct checker must also
+  nested application ([Lean PR #14577](https://github.com/leanprover/lean4/pull/14577)); a correct checker must also
   verify that it is the expected parameter.
 
   This particular declaration is not known to yield a proof of `False`: here `L`
@@ -21,9 +21,9 @@ description: |
   whether a checker should accept or reject it, so the expected outcome is
   `either` and the test does not count towards completeness or soundness.
 
-  Origin: raised by @arthur-adjedj on leanprover/lean4#14577
+  Origin: raised by @arthur-adjedj on [Lean PR #14577](https://github.com/leanprover/lean4/pull/14577)
   (https://github.com/leanprover/lean4/pull/14577#issuecomment-5101819377) as a
-  case not covered by that PR's fix; related to leanprover/lean4#14576.
+  case not covered by that PR's fix; related to [Lean issue #14576](https://github.com/leanprover/lean4/issues/14576).
 # Lean rejects this declaration by now, so it is produced bypassing the kernel,
 # by tutorial/CornerCases/NestedNonuniformParam.lean.
 dir: tutorial

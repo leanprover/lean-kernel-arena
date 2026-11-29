@@ -7,6 +7,6 @@ description: |
   such a name is malformed and must be rejected.
 
   Hand-made from an export of `def foo : Type := Prop`.
-  See https://github.com/leanprover/lean4/issues/16877.
+  See [Lean issue #16877](https://github.com/leanprover/lean4/issues/16877).
 file: tests/other/name-invalid-byte.ndjson
 outcome: reject

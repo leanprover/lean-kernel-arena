@@ -17,7 +17,7 @@ description: |
   A checker that looks for occurrences before reducing, or recomputes `isRec`
   after reducing, rejects these two; that is a reasonable reading of a rule
   that is not applied uniformly here (see the discussion at
-  https://github.com/leanprover/lean-kernel-arena/pull/181). The elaborator
+  [Lean Kernel Arena PR #181](https://github.com/leanprover/lean-kernel-arena/pull/181)). The elaborator
   never writes such a field.
 leanfile: tests/corner-cases/vanishing-occurrence.lean
 export-decls: ["VanishPos", "VanishNeg"]

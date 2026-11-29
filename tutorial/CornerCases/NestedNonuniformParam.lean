@@ -6,7 +6,7 @@ supplies something other than the parameter itself in the position of the parame
     inductive E : W → Type where
       | mk : (w : W) → L (E ⟨false⟩) → E w
 
-The kernel rejects this since leanprover/lean4#14577, so the kernel is handed the well-formed
+The kernel rejects this since [Lean PR #14577](https://github.com/leanprover/lean4/pull/14577), so the kernel is handed the well-formed
 `E.mk : (w : W) → L (E w) → E w` instead, and in what it generates, the nested occurrence
 `L (E w)` is replaced by `L (E ⟨false⟩)`. Under Lean v4.29.1, whose kernel accepted the
 declaration, this reproduces its export exactly.
