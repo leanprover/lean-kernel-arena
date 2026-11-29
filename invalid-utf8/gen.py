@@ -13,9 +13,9 @@ UTF-8 bytes nor as a JSON escape such as `\\ud800`. A JSON escape of a surrogate
 such as `\\ud83d\\ude00`, denotes a single code point (here U+1F600) and is fine.
 
 The exports start from `Lit.lean`, exported with the toolchain's own `leanexport`:
-`s : "a" = "a" := rfl`, whose literal is changed. Where the left and right side get
-different literals, the proof `rfl` only works if a checker takes them to be equal,
-as a lenient decoder does that maps them both to U+FFFD.
+`s : "a" = "a" := rfl` becomes `s : lhs = rhs := rfl` (see `str_test`). Where the left
+and right side get different literals, the proof `rfl` only works if a checker takes
+them to be equal, as a lenient decoder does that maps them both to U+FFFD.
 
 An export with a string literal is about 0.5 MB, which is why these tests are generated
 rather than stored.
@@ -56,34 +56,35 @@ run(lean, "Lit.lean", "-o", "Lit.olean")
 env = dict(os.environ, LEAN_PATH=f"{libdir}:.")
 
 
-def export(decl):
-    return run(leanexport, "Lit", "--", decl, env=env).split(b"\n")
+def line_of(lines, key, pred):
+    """The index and the parsed record of the first line with `key` satisfying `pred`."""
+    for i, l in enumerate(lines):
+        o = json.loads(l) if l else {}
+        if key in o and pred(o):
+            return i, o
+    sys.exit(f"no {key} line found")
 
 
 def str_test(lhs, rhs):
-    """`s : lhs = rhs := rfl`."""
-    lines = export("s")
-    i = next(i for i, l in enumerate(lines) if l.endswith(b'"strVal":"a"}'))
-    k = json.loads(lines[i])["ie"]
-    new = max(json.loads(l).get("ie", -1) for l in lines if l) + 1
-    lines[i] = b'{"ie":%d,"strVal":"' % k + lhs + b'"}'
+    """`s : lhs = rhs := rfl`, or `s : lhs = lhs := rfl` if `rhs` is `None`.
+
+    The export of `d` and `s` already has both literals `"a"` and `"b"` and the term
+    `"a" = "b"`, the value of `d`, which comes first. So the theorem can get that term as
+    its type, and the literals can be changed in place, without adding expressions or
+    changing their ids."""
+    lines = run(leanexport, "Lit", "--", "d", "s", env=env).split(b"\n")
+    ia, a = line_of(lines, "strVal", lambda o: o["strVal"] == "a")
+    ib, b = line_of(lines, "strVal", lambda o: o["strVal"] == "b")
+    _, dname = line_of(lines, "str", lambda o: o["str"] == {"pre": 0, "str": "d"})
+    idef, d = line_of(lines, "def", lambda o: o["def"]["name"] == dname["in"])
+    _, sname = line_of(lines, "str", lambda o: o["str"] == {"pre": 0, "str": "s"})
+    ithm, t = line_of(lines, "thm", lambda o: o["thm"]["name"] == sname["in"])
+    assert idef < ithm
+    lines[ia] = b'{"ie":%d,"strVal":"' % a["ie"] + lhs + b'"}'
     if rhs is not None:
-        lines.insert(i + 1, b'{"ie":%d,"strVal":"' % new + rhs + b'"}')
-        # The right side of the type: the application to `k` of an application to `k`
-        apps = {}
-        for l in lines:
-            if l.startswith(b'{"app"'):
-                o = json.loads(l)
-                apps[o["ie"]] = o["app"]
-        for j, l in enumerate(lines):
-            if l.startswith(b'{"app"'):
-                o = json.loads(l)
-                if o["app"]["arg"] == k and apps.get(o["app"]["fn"], {}).get("arg") == k:
-                    o["app"]["arg"] = new
-                    lines[j] = json.dumps(o, separators=(",", ":")).encode()
-                    break
-        else:
-            sys.exit("could not find the right side of the equation")
+        lines[ib] = b'{"ie":%d,"strVal":"' % b["ie"] + rhs + b'"}'
+        t["thm"]["type"] = d["def"]["value"]
+        lines[ithm] = json.dumps(t, separators=(",", ":")).encode()
     return lines
 
 

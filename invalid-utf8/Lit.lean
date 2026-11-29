@@ -1,3 +1,5 @@
-/-! The declaration that `gen.py` exports and then corrupts. -/
+/-! The declarations that `gen.py` exports and then changes. -/
+
+def d : Prop := "a" = "b"
 
 theorem s : "a" = "a" := rfl
