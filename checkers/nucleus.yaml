@@ -3,15 +3,16 @@ description: |
   [Metalogic Labs](https://mathgraph.org/). It is separate from MathGraph Flash,
   the sokonanoda-derived checker on the main Arena.
 
-  This initial preview entry supports a bounded fragment of export format
-  3.2.0. It reconstructs admitted nonrecursive inductive families and
-  recursors from source types, validates their feature flags and computation
-  rules, and checks a bounded projection fragment with dependent field
-  substitutions. Unsupported declarations or conversions are declined.
-  The launcher freezes the qualified configuration and explicitly declines
-  inputs larger than 10 MiB. It passes input bytes unchanged and consults no
-  external checker at runtime. Full Mathlib acceptance is not established.
-version: "beta-2026-11-26"
+  This preview supports a bounded fragment of export format 3.2.0.
+  It reconstructs admitted inductive families (including bounded indexed
+  identity and direct unary recursion), recursors, projection certificates
+  and the pinned renovated quotient package from source declarations.
+  Unsupported declarations or conversions are declined. The launcher
+  rejects witnessed invalid Unicode encodings and inconsistent inductive
+  block membership, explicitly declines inputs larger than 10 MiB, and
+  passes all other bytes unchanged to the independent checker. It consults
+  no external checker at runtime. Full Mathlib acceptance is not established.
+version: "beta-2026-12-01"
 language: rust
 threads: 1
 timeout: 120
@@ -21,8 +22,8 @@ declines:
   - perf/grind-ring-5
   - perf/gf3-matrix-product
 url: https://github.com/metalogiclabs/nucleus
-ref: main
-rev: cfbafd7531ce8e3d2e439e745c149d1b63ce8999
+ref: research/renovation-qualified-20261201
+rev: ebee4f8bfa92c6c4d249ce903ad54dadec3e8f7a
 build: |
   cargo build --locked --release --features diagnostics
 run: |
