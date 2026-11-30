@@ -14,7 +14,7 @@ description: |
 language: lean
 url: https://github.com/leanprover/con-leche
 ref: master
-rev: 4d3983423b57b7aa127118e1677517e5b40b959e
+rev: ac26ce1b1888592fb5677145bd033836deb19835
 build: lake build con-leche
 threads: 4
 run: .lake/build/bin/con-leche --verified --jobs=4 "$IN"
