@@ -42,7 +42,7 @@ description: |
 language: rust
 url: https://github.com/leanprover/con-ron
 ref: renovation
-rev: f3f04b0f229095940703ee3aa03bb5a9de001156
+rev: 9447ffce8733b8171bb23d81bedc84c962f64214
 threads: 4
 # Nothing but a Rust toolchain and a C compiler (for the mimalloc allocator the
 # unverified binaries use by default); every pin the checker needs — con-leche's
