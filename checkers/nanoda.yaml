@@ -21,7 +21,7 @@ description: |
 language: rust
 url: https://github.com/ammkrn/nanoda_lib
 ref: master
-rev: 0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929
+rev: 7aa17cf6d5aca6a298db935f5a317076db2d1e25
 build: |
   cargo build --release
   cat > config.json <<__END__
