@@ -7,12 +7,14 @@ description: |
   It reconstructs admitted inductive families (including bounded indexed
   identity and direct unary recursion), recursors, projection certificates
   and the pinned renovated quotient package from source declarations.
+  Bounded universe comparison uses exhaustive zero/positive partitions;
+  checked Nat literal and source-derived eta support remain conservative.
   Unsupported declarations or conversions are declined. The launcher
   rejects witnessed invalid Unicode encodings and inconsistent inductive
   block membership, explicitly declines inputs larger than 10 MiB, and
   passes all other bytes unchanged to the independent checker. It consults
   no external checker at runtime. Full Mathlib acceptance is not established.
-version: "beta-2026-12-01"
+version: "beta-2026-12-01-frontier"
 language: rust
 threads: 1
 timeout: 120
@@ -22,8 +24,8 @@ declines:
   - perf/grind-ring-5
   - perf/gf3-matrix-product
 url: https://github.com/metalogiclabs/nucleus
-ref: research/renovation-qualified-20261201
-rev: ebee4f8bfa92c6c4d249ce903ad54dadec3e8f7a
+ref: research/renovation-frontier-qualified-20261201
+rev: a432781c2c200d51850e91f364b51f7ff34ea0f9
 build: |
   cargo build --locked --release --features diagnostics
 run: |
