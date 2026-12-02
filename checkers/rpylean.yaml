@@ -1,10 +1,10 @@
-version: "v2026.11.14"
+version: "v2026.12.2"
 description: |
   **rpylean** - A Lean type checker written in (R)Python.
 language: python
 url: https://github.com/Julian/rpylean
 ref: main
-rev: 5ae0a33b1ea24f48607306810c70f049e19c59e5
+rev: 6407dda49a52b19a196be6929346b3e46fa4891b
 build: |
   git clone --filter=blob:none https://github.com/pypy/pypy
   cat > .env <<__END__
