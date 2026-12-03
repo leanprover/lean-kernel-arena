@@ -41,9 +41,9 @@ description: |
   reference it reads, and builds the quotient package and every recursor
   itself before comparing them with the file.
 language: rust
-version: "0.2.7"
+version: "0.2.8"
 url: https://github.com/jasisz/gruszka
-ref: v0.2.7
+ref: v0.2.8
 rev: 1eb4f7e219bf32b8c5189f9ca0781f8775bbc1ae
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.5.1 --locked --root "$PWD/.susz"
