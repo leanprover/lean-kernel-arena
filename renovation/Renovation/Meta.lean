@@ -355,19 +355,17 @@ def levelParamsOf (ls : List Level) : List Name :=
 
 /--
 A test of the level equation `l₁ = l₂`: a definition of type `Sort (l₁ + 1)` whose value is
-`Sort l₂`. A good one is a test of complete level comparison, which the toolchain does not have yet
-(see `addAheadDecl`).
+`Sort l₂`.
 -/
 def levelEqTest (name : Name) (outcome : Outcome) (descr : String) (l₁ l₂ : Level) : CoreM Unit := do
   let decl : Declaration := .defnDecl {
     name, levelParams := levelParamsOf [l₁, l₂], type := .sort (.succ l₁), value := .sort l₂
     hints := .opaque, safety := .safe }
-  addTestCaseDeclCore descr decl outcome (ahead := outcome matches .good)
+  addTestCaseDeclCore descr decl outcome
 
 /--
 A test of the level inequality `l₂ ≤ l₁`: an inductive type in `Sort (l₁ + 1)` whose constructor
-has a field of type `Sort l₂`, which is allowed if `l₂ + 1 ≤ l₁ + 1`. A good one is a test of
-complete level comparison, which the toolchain does not have yet.
+has a field of type `Sort l₂`, which is allowed if `l₂ + 1 ≤ l₁ + 1`.
 -/
 def levelLeTest (name : Name) (outcome : Outcome) (descr : String) (l₁ l₂ : Level) : CoreM Unit := do
   let ps := levelParamsOf [l₁, l₂]
@@ -379,11 +377,10 @@ def levelLeTest (name : Name) (outcome : Outcome) (descr : String) (l₁ l₂ : 
     hasLargeElim := true }] false
   let decl := mkDecl l₁
   match outcome with
-  | .good =>
-    if ((← getEnv).toKernelEnv.addDecl (← getOptions) decl).toBool then
-      logWarning "the kernel accepts this test of a change ahead of the toolchain; make it an ordinary one"
-  | .bad => assertKernelRejects decl
-  -- The constants of the same type in `Sort (max l₁ l₂ + 1)`, which the kernel accepts, with the
-  -- type of `decl`
-  addConstInfos (← badInductiveConsts decl (mkDecl (.max l₁ l₂)))
+  | .good => addDecl decl
+  | .bad =>
+    assertKernelRejects decl
+    -- The constants of the same type in `Sort (max l₁ l₂ + 1)`, which the kernel accepts, with the
+    -- type of `decl`
+    addConstInfos (← badInductiveConsts decl (mkDecl (.max l₁ l₂)))
   registerTestCase { decls := #[name], outcome, description := descr }

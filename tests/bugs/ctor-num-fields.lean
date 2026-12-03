@@ -26,6 +26,8 @@ run_cmd liftTermElabM do
   let ci : ConstantInfo := .ctorInfo { cv with numFields := 0 }
   modifyEnv (replaceConst · ci)
 
+-- The kernel rejects this since the renovation, but the test is about checkers that do not.
+set_option debug.skipKernelTC true in
 theorem h : S.mk true = S.mk false := rfl
 
 public theorem bad : False :=

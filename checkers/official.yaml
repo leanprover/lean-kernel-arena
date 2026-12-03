@@ -1,10 +1,11 @@
-version: "pr-16595-a8ad4db"
+version: "nightly-2026-12-03"
 description: |
-  The official Lean 4 kernel checker implementation, from the PR release of the
-  kernel renovation ([lean4#16595](https://github.com/leanprover/lean4/pull/16595))
-  at a8ad4db, which handles the inductive flags of export format 3.2.0.
+  The official Lean 4 kernel checker implementation, from the first nightly
+  release with the kernel renovation's inductive flags
+  ([Lean PR #16595](https://github.com/leanprover/lean4/pull/16595)), which
+  handles export format 3.2.0.
 language: cpp
 build: |
-  echo leanprover/lean4-pr-releases:pr-release-16595-a8ad4db > lean-toolchain
+  echo leanprover/lean4:nightly-2026-12-03 > lean-toolchain
   lean --version
 run: leanchecker --from-export "$IN"

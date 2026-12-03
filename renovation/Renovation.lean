@@ -627,9 +627,9 @@ inductive NPImpTree : Prop where
 
 Universe levels are compared completely: an equation or inequality of levels holds if it holds for
 every assignment of natural numbers to the universe parameters, where `imax a b` is `0` if `b` is
-`0` and `max a b` otherwise. (Before, kernels normalized levels incompletely, and these were corner
-cases.) The toolchain does not compare levels completely yet, so the good tests here are added
-without checking them; the bad ones are false for some assignment.
+`0` and `max a b` otherwise ([Lean PR #15198](https://github.com/leanprover/lean4/pull/15198)).
+(Before, kernels normalized levels incompletely, and these were corner cases.) The bad tests are
+false for some assignment.
 
 Each equation `l₁ = l₂` is a definition of type `Sort (l₁ + 1)` whose value is `Sort l₂`; each
 inequality `l₂ ≤ l₁` is an inductive type in `Sort (l₁ + 1)` with a field of type `Sort l₂`.
@@ -703,8 +703,9 @@ end Levels
 
 Any two elements of a unit-like type are definitionally equal. A type is unit-like if it is a
 structure with `hasEta` whose fields are all of unit-like types or proofs, or a function type into a
-unit-like type ([Lean PR #15372](https://github.com/leanprover/lean4/pull/15372)). The toolchain does not have this yet ([Lean PR #15372](https://github.com/leanprover/lean4/pull/15372) was reverted in
-[Lean PR #16443](https://github.com/leanprover/lean4/pull/16443)), so these are added without checking them.
+unit-like type ([Lean PR #15372](https://github.com/leanprover/lean4/pull/15372), reverted in
+[Lean PR #16443](https://github.com/leanprover/lean4/pull/16443) and relanded in
+[Lean PR #16896](https://github.com/leanprover/lean4/pull/16896)).
 -/
 
 structure UnitField where
@@ -720,20 +721,20 @@ structure Mixed (A B : Type) where
   e : A = B
 
 /-- Unit-like eta for a function type: any two `p q : α → Unit` are equal. -/
-ahead_good_thm unitLikePi : ∀ (α : Type) (p q : α → Unit), p = q :=
+good_thm unitLikePi : ∀ (α : Type) (p q : α → Unit), p = q :=
   fun α p q => unchecked (Eq.refl q)
 
 /-- Unit-like eta for a structure whose only field is of type `Unit`. -/
-ahead_good_thm unitLikeStruct : ∀ (p q : UnitField), p = q := fun p q => unchecked (Eq.refl q)
+good_thm unitLikeStruct : ∀ (p q : UnitField), p = q := fun p q => unchecked (Eq.refl q)
 
 /-- Unit-like eta for a structure in `Type` whose only field is a proof of `True`. -/
-ahead_good_thm unitLikeProofField : ∀ (p q : ProofField), p = q := fun p q => unchecked (Eq.refl q)
+good_thm unitLikeProofField : ∀ (p q : ProofField), p = q := fun p q => unchecked (Eq.refl q)
 
 /--
 Unit-like eta for a structure whose fields are proofs, `Unit`, and (after instantiating the
 parameters) a function into a unit-like structure.
 -/
-ahead_good_thm unitLikeNested : ∀ (p q : Mixed Nat (Bool → UnitField)), p = q :=
+good_thm unitLikeNested : ∀ (p q : Mixed Nat (Bool → UnitField)), p = q :=
   fun p q => unchecked (Eq.refl q)
 
 structure BoolField where
@@ -801,7 +802,7 @@ bad_thm etaRecNoEta : ∀ (f : NEPair → Bool),
 
 /-! ## Quotients live in `Sort (max 1 u)` ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023))
 
-With [Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), the kernel declares `Quot.{u} {α : Sort u} (r : α → α → Prop) : Sort (max 1 u)`
+With [Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), merged as part of Lean PR #16595, the kernel declares `Quot.{u} {α : Sort u} (r : α → α → Prop) : Sort (max 1 u)`
 rather than `… : Sort u`, so that quotients of propositions are types, not propositions.
 -/
 
