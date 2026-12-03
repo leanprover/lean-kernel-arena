@@ -20,9 +20,9 @@ description: |
   `.aver-version` (0.38.0) from crates.io, and optimizes the module for speed with
   Binaryen's `wasm-opt`.
 language: aver
-version: "0.2.3"
+version: "0.2.4"
 url: https://github.com/jasisz/pestka
-ref: v0.2.3
+ref: v0.2.4
 rev: 667826b4b9971254f254769b095a8c9fde5ecce8
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.5.0 --locked --root "$PWD/.susz"
