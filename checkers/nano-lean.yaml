@@ -3,7 +3,7 @@ description: |
 language: rust
 url: https://github.com/sdiehl/nano-lean
 ref: v0.4.6
-rev: c335ffc897d4d519b51e5547688cfd417c74f605
+rev: c0b4239d0ab38f9e2bbaad3ef1cd75a782c98c03
 build: scripts/pgo.sh
 run: target/release/nl-fast -q -j 4 "$IN"
 threads: 4
