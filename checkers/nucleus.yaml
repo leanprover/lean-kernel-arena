@@ -20,13 +20,16 @@ description: |
   eta-enabled recursor majors are rebuilt from typed receivers and their
   projected fields; incomplete computation remains a decline.
   The complete quotient package is checked on the migrated December 3 nightly.
+  Migrated receiver reconstruction recognizes the December 3 nightly profile.
+  The transport boundary also checks generated declaration identities, universe
+  arity and scope, binder scope and safe declaration dependencies.
   Family reconstruction recognizes a checked transparent identity on Sort at
   its typed universe instantiation. Unsupported declarations or conversions are declined. The launcher
   rejects witnessed invalid Unicode encodings and inconsistent inductive
   block membership, explicitly declines inputs larger than 10 MiB, and
   passes all other bytes unchanged to the independent checker. It consults
   no external checker at runtime. Full Mathlib acceptance is not established.
-version: "beta-2026-12-04-quotient"
+version: "beta-2026-12-05-combined"
 language: rust
 threads: 1
 timeout: 120
@@ -36,8 +39,8 @@ declines:
   - perf/grind-ring-5
   - perf/gf3-matrix-product
 url: https://github.com/metalogiclabs/nucleus
-ref: research/renovation-quotient-qualified-20261204
-rev: b13a80877bd2a8d09f7c7b866d8d2447b84ca786
+ref: research/combined-compatibility-20261205
+rev: ae088a86a40fcd7ad20e9cc2fed8c7c24e8a5da7
 build: |
   cargo build --locked --release --features diagnostics
 run: |
