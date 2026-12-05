@@ -41,8 +41,8 @@ description: |
   supervision from Joachim Breitner at the Lean FRO.
 language: rust
 url: https://github.com/leanprover/con-ron
-ref: renovation
-rev: 9447ffce8733b8171bb23d81bedc84c962f64214
+ref: master
+rev: a2c1972733ddc4cd44365a83c7c2b2995e9c4a69
 threads: 4
 # Nothing but a Rust toolchain and a C compiler (for the mimalloc allocator the
 # unverified binaries use by default); every pin the checker needs — con-leche's

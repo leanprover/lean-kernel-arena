@@ -13,8 +13,8 @@ description: |
   axioms and declines streams that use others.
 language: lean
 url: https://github.com/leanprover/con-leche
-ref: renovation
-rev: afdc393f31f494fdfe86f76ae53f98097224e4f3
+ref: master
+rev: e93680820f518c341ef632aa456bd66fe421c8fc
 build: lake build con-leche
 threads: 4
 run: .lake/build/bin/con-leche --verified --jobs=4 "$IN"
