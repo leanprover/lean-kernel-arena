@@ -1,0 +1,8 @@
+description: |
+  Alien is an independent Lean 4 kernel checker written in Common Lisp, using normalization by evaluation.
+language: common-lisp
+url: https://github.com/tani/alien
+ref: main
+rev: 76b6f97ea0c75b33fbb3aa23e5271b301528c573
+build: nix develop -c make build
+run: GC_THREADS=0 ./build/alien "$IN"
