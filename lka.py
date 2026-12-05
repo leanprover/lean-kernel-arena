@@ -86,6 +86,7 @@ REPO_URL = "https://github.com/leanprover/lean-kernel-arena"
 LANGUAGES = {
     "aver": ("Aver", "aver.svg"),
     "cobol": ("COBOL", "cobol.svg"),
+    "common-lisp": ("Common Lisp", "common-lisp.svg"),
     "cpp": ("C++", "cpp.svg"),
     "csharp": ("C#", "csharp.svg"),
     "fortran": ("Fortran", "fortran.svg"),
