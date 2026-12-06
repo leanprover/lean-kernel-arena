@@ -2,8 +2,8 @@ description: |
   A parallel Lean 4 kernel written in Rust using hash-consing and de Bruijn indices
 language: rust
 url: https://github.com/sdiehl/nano-lean
-ref: v0.4.3
-rev: 0416e760d60c2d33b06ffdb878a50ea458a17277
+ref: v0.4.6
+rev: c0b4239d0ab38f9e2bbaad3ef1cd75a782c98c03
 build: scripts/pgo.sh
 run: target/release/nl-fast -q -j 4 "$IN"
 threads: 4
