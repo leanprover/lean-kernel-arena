@@ -3,6 +3,6 @@ description: |
 language: common-lisp
 url: https://github.com/tani/alien
 ref: main
-rev: 9579465e9c4dbd0e13053e5ca7f2aa17f5582e70
+rev: 13cd627417c91985ff593a705c3945602a09f19d
 build: nix develop -c make build
 run: GC_THREADS=0 ./build/alien "$IN"
