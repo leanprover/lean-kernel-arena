@@ -93,6 +93,7 @@ LANGUAGES = {
     "fortran": ("Fortran", "fortran.svg"),
     "haskell": ("Haskell", "haskell.svg"),
     "java": ("Java", "java.svg"),
+    "julia": ("Julia", "julia.svg"),
     "lean": ("Lean", "lean.svg"),
     "ocaml": ("OCaml", "ocaml.svg"),
     "python": ("Python", "python.svg"),
