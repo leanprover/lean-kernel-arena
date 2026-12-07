@@ -1,0 +1,18 @@
+description: |
+  Counts and bound variable indices in an export can be as large as
+  `u64::MAX`, and a checker must not crash when it adds to them.
+
+  The export contains a recursor whose `numParams` is `u64::MAX` (and
+  `numMinors` near 2^63). The reference kernel rejects it.
+
+  con-ron panicked on this export ("attempt to add with overflow" at
+  `num_params + num_motives + num_minors + num_indices`,
+  [`frontend/export_c.rs:1875`](https://github.com/leanprover/con-ron/blob/502e2cbef0516c8473b5aae5e0401621fc74d34d/crates/con-ron-core/src/frontend/export_c.rs#L1875))
+  when building the recursor info. It declines such exports since
+  [576c8c7](https://github.com/leanprover/con-ron/commit/576c8c752c17a34de1f0544c7e491d1ff671d881)
+  ([issue](https://github.com/leanprover/con-ron/issues/4)).
+# Fuzzer output `export-count-overflow.3-rec-counts.ndjson` from the issue,
+# with the names and expressions it referred to but never defined added, so
+# that the reference kernel checks it instead of failing to parse it.
+file: tests/bugs/word-overflow-rec-counts.ndjson
+outcome: reject

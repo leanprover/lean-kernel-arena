@@ -1,0 +1,19 @@
+description: |
+  Counts and bound variable indices in an export can be as large as
+  `u64::MAX`, and a checker must not crash when it adds to them.
+
+  The export contains a recursor whose type contains the bound variable with
+  index `u64::MAX`. The reference kernel rejects it.
+
+  con-ron panicked on this export ("attempt to add with overflow" at `i +
+  amount`,
+  [`arena/expr_ops.rs:1138`](https://github.com/leanprover/con-ron/blob/502e2cbef0516c8473b5aae5e0401621fc74d34d/crates/con-ron-core/src/arena/expr_ops.rs#L1138))
+  when lifting bound variables while reading the recursor. It declines such
+  exports since
+  [576c8c7](https://github.com/leanprover/con-ron/commit/576c8c752c17a34de1f0544c7e491d1ff671d881)
+  ([issue](https://github.com/leanprover/con-ron/issues/4)).
+# Fuzzer output `bvar-index-overflow.2-lift.ndjson` from the issue, with the
+# names and expressions it referred to but never defined added, so that the
+# reference kernel checks it instead of failing to parse it.
+file: tests/bugs/word-overflow-bvar-lift.ndjson
+outcome: reject
