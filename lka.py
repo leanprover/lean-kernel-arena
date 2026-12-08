@@ -1315,9 +1315,10 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
         print(f"  Error: Test {name} uses 'multiple' flag but this is only valid with 'run' field")
         return False
 
-    print(f"Creating test: {name} (type: {test_type}{'multiple' if multiple else ''})")
+    print(f"Creating test: {name} (type: {test_type}{', multiple' if multiple else ''})")
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    output_file: Path | None = None
     if multiple:
         # For multiple tests, output directory is testname/ instead of testname.ndjson
         final_output_dir = output_dir / name
@@ -1331,7 +1332,7 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
 
     cache_key = test_cache_key(test)
     cached_stats = None
-    if cache_dir is not None and cache_key is not None:
+    if not multiple and cache_dir is not None and cache_key is not None and output_file is not None:
         cached_stats = restore_cached_test(name, cache_key, cache_dir, output_file)
 
     # Produce .ndjson file(s) based on test type
@@ -2012,7 +2013,7 @@ def load_tests() -> list[dict]:
             # The .ndjson file may be absent, e.g. when only the stats files were
             # fetched from a CI artifact; such tests can still be shown on the
             # website, but not be run or included in the tarball.
-            ndjson_file = stats_file.parent / (stats_file.stem.replace('.stats', '') + '.ndjson')
+            ndjson_file = stats_file.parent / (stats_file.name.removesuffix('.stats.json') + '.ndjson')
             test_data["file"] = ndjson_file if ndjson_file.exists() else None
             tests.append(test_data)
 
@@ -2147,7 +2148,7 @@ def compute_checker_stats(checker: dict, tests: list[dict], results: dict) -> di
 def get_build_metadata() -> dict:
     """Get build metadata including timestamp, git revision, and GitHub action info."""
     metadata = {
-        "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "git_revision": None,
         "git_revision_short": None,
         "github_url": None,
