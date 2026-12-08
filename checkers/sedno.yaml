@@ -7,9 +7,9 @@ description: |
   it over a minute on four cores, and the larger libraries are out of reach.
 language: sed
 url: https://github.com/jasisz/sedno
-ref: v2.0.0
-rev: e08a66d40ad606a749e10b34d0d3421ac9b7bf22
-version: "2.0.0"
+ref: v2.0.1
+rev: 4e340331d18e8167718dd834bdf5eccf89616971
+version: "2.0.1"
 threads: 4
 build: command -v sed
 run: bin/arena-run "$IN" 4
