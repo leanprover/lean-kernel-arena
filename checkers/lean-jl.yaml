@@ -1,0 +1,10 @@
+description: |
+  A Lean 4 kernel checker in Julia that checks NDJSON exports using normalization by evaluation.
+language: julia
+url: https://github.com/tani/Lean.jl
+ref: main
+rev: 2a76b1d63b1e82362dfff6c7b1af38434e573965
+build: |
+  julia -O3 --min-optlevel=3 --inline=yes --startup-file=no --threads=1 --project=. -e 'using Lean'
+run: |
+  exec julia -O3 --min-optlevel=3 --inline=yes --startup-file=no --threads=1 --project=. bin/check.jl "$IN"

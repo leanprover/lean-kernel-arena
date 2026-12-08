@@ -4,6 +4,10 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
+      julia = (pkgs.callPackage (import "${nixpkgs}/pkgs/development/compilers/julia/generic-bin.nix" {
+        version = "1.14.0-beta2";
+        sha256.x86_64-linux = "sha256-b5LCluH1V0X9qtuvWTIGrj05z5hoQ6cVOjFEmCV/zEo=";
+      }) { }).overrideAttrs { doInstallCheck = false; };
     in
     {
       devShell.${system} = pkgs.stdenv.mkDerivation rec {
@@ -33,6 +37,7 @@
           texlive.combined.scheme-basic
           dotnet-sdk_10
           jdk
+          julia
         ];
       };
     };
