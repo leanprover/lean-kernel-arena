@@ -11,7 +11,7 @@
     },
     "language": {
       "type": "string",
-      "enum": ["aver", "cobol", "common-lisp", "cpp", "csharp", "fortran", "haskell", "java", "julia", "lean", "ocaml", "python", "rust", "solidity", "tex", "vow", "x86"],
+      "enum": ["aver", "cobol", "common-lisp", "cpp", "csharp", "fortran", "haskell", "java", "julia", "lean", "ocaml", "python", "rust", "sed", "solidity", "tex", "vow", "x86"],
       "description": "The (dominant) implementation language of the checker, shown as a logo on the website. To add a language, extend this list, `LANGUAGES` in `lka.py` and add a logo to `templates/static/lang/`."
     },
     "description": {

@@ -1,0 +1,61 @@
+description: |
+  A Lean kernel written in sed. Every kernel decision is a sed rule; the
+  shell around it only starts sed and sorts files.
+  The export is turned into sed pages, one per node, and four sed processes
+  rewrite one line per declaration until it says ACCEPT or REJECT.
+  It declines what it does not read or hold. It is slow: Init.Prelude takes
+  it over a minute on four cores, and the larger libraries are out of reach.
+language: sed
+url: https://github.com/jasisz/sedno
+ref: v2.0.1
+rev: 4e340331d18e8167718dd834bdf5eccf89616971
+version: "2.0.1"
+threads: 4
+build: command -v sed
+run: bin/arena-run "$IN" 4
+timeout: 400
+declines:
+  # the libraries beyond Init.Prelude (time limits 220 to 4120 s)
+  - init
+  - std
+  - mathlib
+  - cslib
+  - cedar
+  - con-leche
+  - navier-stokes-euler
+  - reachability
+  # tests/perf: no verdict within the test's limit (40 to 360 s) on an M2;
+  # provisional, the reduction machine is being worked on
+  - perf/app-lam
+  - perf/beta-ladder
+  - perf/church-numerals
+  - perf/discarded-argument-match
+  - perf/discarded-argument
+  - perf/fueled-chain
+  - perf/gf3-matrix-product
+  - perf/grind-field-kernel-cancel
+  - perf/grind-ring-5
+  - perf/irrelevance-before-evaluation
+  - perf/ite-taken-branch
+  - perf/let-fold
+  - perf/let-ladder
+  - perf/loop-unfolded-once
+  - perf/magma-list-deep-n21
+  - perf/magma-list-deep-n36
+  - perf/magma-list-pair-n21
+  - perf/magma-list-pair-n7
+  - perf/proj-lazy-struct
+  - perf/prop-struct-projections
+  - perf/repeated-subproblem
+  - perf/shared-subterm
+  - perf/shift-cascade
+  - perf/short-circuit-and
+  - perf/unfold-before-literal-fallback
+  - perf/unfold-before-literal
+  - perf/ite-taken-branch-bad
+  - perf/loop-unfolded-once-bad
+  - perf/proj-applied-struct-arg-bad
+  - perf/proj-applied-struct-bad
+  - perf/refute-cheap-last
+  - perf/short-circuit-and-bad
+  - perf/unfold-before-literal-bad
