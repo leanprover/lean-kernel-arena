@@ -12,7 +12,7 @@ Sources:
 * `vow`: the icon from [vow-lang.com](https://vow-lang.com), scaled to 64×64.
 * `lean`: redrawn after the stacked L∃∀N mark on
   [lean-lang.org](https://lean-lang.org).
-* `cobol` (a punched card) and `x86` (a CPU chip) have no official logo and
+* `cobol` (a punched card), `sed` (a substitution) and `x86` (a CPU chip) have no official logo and
   were drawn for this site.
 
 Logos are drawn into a square box of the same size whatever their aspect
