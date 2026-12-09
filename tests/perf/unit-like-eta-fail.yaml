@@ -1,0 +1,27 @@
+description: |
+  The declaration to check is
+
+      ∀ p a b, c (p 0 a) + … + c (p (n-1) a)  =  c (p 0 b) + … + c (p (n-1) b)
+
+  where `c : T → Nat` ignores its argument and `a b : T` are variables.
+  Each summand is decided by first comparing the arguments `p i a` and
+  `p i b`, which fails, and then unfolding `c`. That gives n failing
+  subproblems, all at the type `T`.
+
+  `T` is not unit-like, but with unit-like eta extended to Pi types and
+  to structures whose fields are unit-like or proofs, it takes some work to
+  see that: its field `app : ∀ i, Wrap (Chain d i) (Chain d (i+1))` is a
+  function into a structure with a field of type
+  `Chain d i → Chain d (i+1)`, and the codomain `Chain d (i+1)` unfolds to
+  `Fin (i+2)` in d steps. Under the binder `i`, a checker that does not
+  remember its answer for `T` pays these d steps for every one of the n
+  failing subproblems: **Θ(n·d)** instead of **Θ(n + d)**.
+
+  n=20000 and d=200 in the Lean source. Distilled from the slowdown of
+  `Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous` after
+  <https://github.com/leanprover/lean4/pull/16896>.
+leanfile: tests/perf/unit-like-eta-fail.lean
+export-decls: ["unit_like_eta_fail"]
+outcome: accept
+compare-perf: true
+timeout: 40
