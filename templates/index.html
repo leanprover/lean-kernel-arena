@@ -213,6 +213,7 @@ details.page-details > summary h3 {
             <tr>
                 <th rowspan="2" style="vertical-align: bottom;">Checker</th>
                 <th rowspan="2"></th>
+                <th rowspan="2" style="vertical-align: bottom;" title="Commit date of the checker's revision">Date</th>
                 <th rowspan="2" style="vertical-align: bottom;">Version</th>
                 <th rowspan="2" class="spacer-col"></th>
                 <th colspan="3" class="text-center" title="Invalid proofs, expected to be rejected">✋</th>
@@ -240,7 +241,8 @@ details.page-details > summary h3 {
             <tr>
                 <td><a href="checker/{{ checker.name }}/">{{ checker.name }}</a></td>
                 <td class="lang-col">{{ language_icon(checker.language, root_path) }}</td>
-                <td>{{ checker.version }}</td>
+                <td style="white-space: nowrap;">{{ checker.commit_date[:10] if checker.commit_date else '' }}</td>
+                <td>{{ checker.version or '' }}</td>
                 <td class="spacer-col"></td>
                 <td class="text-center {% if checker.stats.reject_correct > 0 %}bg-success{% endif %}">{{ checker.stats.reject_correct or '' }}</td>
                 <td class="text-center {% if checker.stats.reject_wrong > 0 %}bg-error{% endif %}">{{ checker.stats.reject_wrong or '' }}</td>
