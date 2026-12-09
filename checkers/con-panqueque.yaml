@@ -22,15 +22,14 @@ description: |
   front end, then a fork, with each process checking the records it claims
   off a shared counter (the pool step is one more stated assumption).
   Like con-leche and con-ron, it declines (exit 2) a stream with an axiom
-  con-leche does not support. It also declines a `Nat` literal of more than
-  36 digits, which it does not support yet.
+  con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "8db227e"
+version: "7f5aad8"
 language: lean
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: 8db227e9df54d5bc8e176b823bc50a725e1e3682
+rev: 7f5aad8302b98dca16887fa6a67b79549eb7d989
 threads: 4
 # The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
 # build needs no Lean: the Makefile downloads the CakeML compiler release
