@@ -1,0 +1,37 @@
+description: |
+  **fast-lean-kernel** is an independent Lean 4 proof checker written in pure Rust
+  with a 100% `#![forbid(unsafe_code)]` library core (verified zero-I/O on
+  `wasm32-unknown-unknown --no-default-features` with 4 pure-Rust core crates and
+  zero `build.rs` / proc-macros). Developed with AI assistance under human
+  supervision.
+
+  Key architectural components:
+
+  - **Value-domain explicit-stack Lazy NbE**: iterative weak-head normalization
+    (`whnf`), bidirectional type inference (`infer_type`), and value-level
+    definitional equality (`is_def_eq_val`) over compact 24-byte `NbeVal` nodes
+    with call-local tracing NbE GC and zero OS stack recursion.
+  - **Structural hash-consing**: cache-aligned 16-byte `ExprHot` terms, universe
+    levels, and hierarchical names interned in a shared `GlobalArena`, paired with
+    worker-local expression pools, NbE values/environments/spines, and scratch
+    arenas.
+  - **DAG parallel scheduler**: dependency-aware declaration DAG with
+    expression-weighted work-stealing across four worker threads (`-j 4`) and a
+    sharded monotonic cross-thread session cache (`MonotonicSessionCache`),
+    preserving exact declaration-order visibility.
+
+  It parses raw `lean4export` v3.1.0 NDJSON directly via a bounded `O_NOFOLLOW`
+  regular-file reader (recursive duplicate-key rejection, no `serde`, no `mmap`,
+  no external preprocessor, and no subprocesses). Under `--strict-arena`, exit
+  codes conform strictly to the Arena contract: `0` accept, `1` reject (including
+  `unsafe` and `partial` declarations), and `2` decline (`Lean.trustCompiler`,
+  `Lean.ofReduceBool`, `Lean.ofReduceNat`). Release builds compile with
+  `panic = "abort"` so allocation failure or fatal abort exits via `SIGABRT`
+  rather than colliding with exit code `1` (reject).
+language: rust
+url: https://github.com/goldbach-proofs-resources/fast-lean-kernel
+ref: main
+rev: 174fbb27bcd5474d2c85ffa77a313b3bb9ea4575
+threads: 4
+build: cargo build --release --locked
+run: ./target/release/fast-lean-kernel --strict-arena -j 4 "$IN"
