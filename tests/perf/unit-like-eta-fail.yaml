@@ -19,7 +19,7 @@ description: |
 
   n=20000 and d=200 in the Lean source. Distilled from the slowdown of
   `Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous` after
-  <https://github.com/leanprover/lean4/pull/16896>.
+  [Lean PR #16896](https://github.com/leanprover/lean4/pull/16896).
 leanfile: tests/perf/unit-like-eta-fail.lean
 export-decls: ["unit_like_eta_fail"]
 outcome: accept
