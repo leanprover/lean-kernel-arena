@@ -3,16 +3,20 @@ description: |
   shell around it only starts sed and sorts files.
   The export is turned into sed pages, one per node, and four sed processes
   rewrite one line per declaration until it says ACCEPT or REJECT.
-  It declines what it does not read or hold. It is slow: Init.Prelude takes
-  it over a minute on four cores, and the larger libraries are out of reach.
+  It declines what it does not read or hold.
+  On the Arena it runs on [sedes](https://github.com/jasisz/sedes), a sed
+  written in Rust whose output is byte for byte that of GNU sed 4.10 (C
+  locale), or a refusal; it knows nothing about Sedno. Sedno gives the same
+  verdicts on GNU sed and BSD sed, only slower. Init.Prelude takes it about
+  ten seconds on four cores; the larger libraries are out of reach.
 language: sed
 url: https://github.com/jasisz/sedno
-ref: v2.0.1
-rev: 4e340331d18e8167718dd834bdf5eccf89616971
-version: "2.0.1"
+ref: v2.1.0
+rev: dad9da6fe67160bce1016a91a6f6595a97bc3719
+version: "2.1.0"
 threads: 4
-build: command -v sed
-run: bin/arena-run "$IN" 4
+build: cargo install sedes-sed --version 0.3.0 --locked --root "$PWD/.sedes"
+run: SED="$PWD/.sedes/bin/sedes" bin/arena-run "$IN" 4
 timeout: 400
 declines:
   # the libraries beyond Init.Prelude (time limits 220 to 4120 s)
@@ -24,18 +28,17 @@ declines:
   - con-leche
   - navier-stokes-euler
   - reachability
-  # tests/perf: no verdict within the test's limit (40 to 360 s) on an M2;
-  # provisional, the reduction machine is being worked on
+  # tests/perf: no verdict within the test's limit (40 to 360 s) on an M2
+  # on sedes, or a decline (a closure of over 99 values: app-lam,
+  # beta-ladder); provisional, the reduction machine is being worked on
   - perf/app-lam
   - perf/beta-ladder
-  - perf/church-numerals
   - perf/discarded-argument-match
   - perf/discarded-argument
   - perf/fueled-chain
   - perf/gf3-matrix-product
   - perf/grind-field-kernel-cancel
   - perf/grind-ring-5
-  - perf/irrelevance-before-evaluation
   - perf/ite-taken-branch
   - perf/let-fold
   - perf/let-ladder
