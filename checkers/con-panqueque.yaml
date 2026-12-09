@@ -21,22 +21,20 @@ description: |
   Here it runs as the pool program with four worker processes: one shared
   front end, then a fork, with each process checking the records it claims
   off a shared counter (the pool step is one more stated assumption).
-  After a rejection only, the entry script declines (exit 2) a stream that
-  declares an axiom con-leche declines, as con-leche and
-  con-ron do; that step never produces an accept.
+  Like con-leche and con-ron, it declines (exit 2) a stream with an axiom
+  con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "000d7f3"
+version: "2161ef0"
 language: lean
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: 000d7f30565a333157ac10e24231540a1dbe676b
+rev: 2161ef0a722a1bfd71c912fe630b5f89ec2a681a
 threads: 4
 # The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
 # build needs no Lean: the Makefile downloads the CakeML compiler release
 # (checked against its SHA-256), compiles the program with `cake --pancake`
 # (about 6 minutes) and links the C harness. Needs curl, make and a C compiler;
-# Linux x86-64 only. The entry script also needs python3 (for the axiom scan
-# after a rejection).
+# Linux x86-64 only.
 build: make -C pancake checker_pool
 run: PNK_JOBS=4 scripts/arena-run.sh "$IN"
