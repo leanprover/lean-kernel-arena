@@ -25,11 +25,11 @@ description: |
   con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "2161ef0"
+version: "38f93cd"
 language: lean
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: 2161ef0a722a1bfd71c912fe630b5f89ec2a681a
+rev: 38f93cdb35e67d9c715d20c03daaaf28e7e3d726
 threads: 4
 # The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
 # build needs no Lean: the Makefile downloads the CakeML compiler release
