@@ -7,7 +7,7 @@
   "properties": {
     "version": {
       "type": "string",
-      "description": "Version identifier for the checker. If omitted but both `ref` and `rev` are present, the arena will display `ref (rev7)` where `rev7` is the last 7 characters of `rev`."
+      "description": "Version identifier for the checker, such as a release number. The arena shows it next to the commit date of `rev`."
     },
     "language": {
       "type": "string",
