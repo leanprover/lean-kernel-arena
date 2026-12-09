@@ -1,0 +1,39 @@
+description: |
+  [**con-panqueque**](https://github.com/flamingoponderado/con-panqueque) is
+  [con-leche](https://github.com/leanprover/con-leche) ported to
+  [Pancake](https://cakeml.org/pancake), the low-level language of the CakeML
+  project, following [con-ron](https://github.com/leanprover/con-ron)'s design
+  (hash-consed terms named by handles, a persistent tier for the environment
+  and a scratch tier per declaration).
+
+  The checker is a Pancake program written and verified in Lean, using
+  [Flapjack](https://github.com/flamingoponderado/flapjack)'s Lean model of
+  Pancake's semantics. The theorem `main_pipeline_prelude` states that if
+  the program accepts an input, con-leche's frontend parses it and
+  con-leche's pure checker accepts it, so con-leche's consistency theorem
+  (no accepted proof of `False`) carries over. It rests on stated
+  assumptions: Flapjack's model matching the CakeML compiler (`cake
+  --pancake`, which compiles the emitted program here), a small C harness
+  (input, memory mapping, the process pool) and Lean's runtime hashes. It
+  does not prove the converse: a rejection may mean an unsupported feature
+  or an exhausted resource.
+
+  Here it runs as the pool program with four worker processes: one shared
+  front end, then a fork, with each process checking the records it claims
+  off a shared counter (the pool step is one more stated assumption).
+
+  Experimental research code, written by AI (Claude) under human guidance.
+version: "b9fe142"
+language: lean
+url: https://github.com/flamingoponderado/con-panqueque
+ref: main
+rev: b9fe142c5aeb281a34113d2fa90831be82a0e95a
+threads: 4
+# The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
+# build needs no Lean: the Makefile downloads the CakeML compiler release
+# (checked against its SHA-256), compiles the program with `cake --pancake`
+# (about 6 minutes) and links the C harness. Needs curl, make and a C compiler;
+# Linux x86-64 only. The checker reads its Nat-operation pins from
+# pins/pins.ndjson, relative to the repository root.
+build: make -C pancake checker_pool
+run: PNK_JOBS=4 CONPANQUEQUE_PINS=pins/pins.ndjson pancake/build/checker_pool < "$IN"
