@@ -400,8 +400,16 @@ def _run_process(
     )
 
     def kill_group():
+        if hasattr(os, "killpg") and hasattr(signal, "SIGKILL"):
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+                return
+            except ProcessLookupError:
+                return
+            except PermissionError:
+                pass
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
+            proc.kill()
         except ProcessLookupError:
             pass
 
@@ -577,13 +585,6 @@ def measure_perf_with_fallback(
             except Exception:
                 pass
 
-            # Clean up temporary files
-            try:
-                os.unlink(perf_tmp_path)
-                os.unlink(time_tmp_path)
-            except Exception:
-                pass
-
             # Extract metrics with fallbacks
             metrics["wall_time"] = perf_metrics.get("duration_time", time.time() - start_wall_time)
             metrics["cpu_time"] = perf_metrics.get("task-clock", 0.0)
@@ -599,6 +600,12 @@ def measure_perf_with_fallback(
         except Exception:
             # If perf+time fails completely, fall back to basic measurement
             use_perf = False
+        finally:
+            for tmp_path in (perf_tmp_path, time_tmp_path):
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
 
     if not use_perf:
         # Final fallback: run normally and measure wall time only
@@ -782,7 +789,7 @@ def run_lean4export(lean4export_bin: Path, module_name: str, export_decls: list 
         # Quote each decl for shell safety
         decls = " ".join(shlex.quote(str(d)) for d in export_decls)
         cmd += f" -- {decls}"
-    cmd += f" > {out_file}"
+    cmd += f" > {shlex.quote(str(out_file))}"
 
     result = run_cmd(cmd, cwd=cwd, shell=True, print_on_failure=True)
     if result.returncode != 0:
@@ -1265,7 +1272,7 @@ def store_cached_test(name: str, key: str, cache_dir: Path, output_file: Path, s
     with open(entry_dir / f"{key}.stats.json.tmp", "w") as f:
         json.dump(stats, f, indent=2)
     for old in entry_dir.iterdir():
-        if old.name.split(".", 1)[0] != key:
+        if not old.is_dir() and old.name.split(".", 1)[0] != key:
             old.unlink()
     tmp.rename(entry_dir / f"{key}.ndjson")
     (entry_dir / f"{key}.stats.json.tmp").rename(entry_dir / f"{key}.stats.json")
@@ -1417,11 +1424,14 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
         env = os.environ.copy()
 
         if multiple:
-            # For multiple tests, $OUT points to a temporary directory
+            # Remove any leftover staged outputs from an aborted previous build
+            if tmp_output_dir.exists():
+                shutil.rmtree(tmp_output_dir)
             tmp_output_dir.mkdir(parents=True, exist_ok=True)
             env["OUT"] = str(tmp_output_dir)
         else:
-            # For single tests, $OUT points to the output file
+            # For single tests, $OUT points to a clean temporary output file
+            tmp_file.unlink(missing_ok=True)
             env["OUT"] = str(tmp_file)
 
         result = run_cmd(run_cmd_str, cwd=work_dir, shell=True, env=env, print_on_failure=True)
