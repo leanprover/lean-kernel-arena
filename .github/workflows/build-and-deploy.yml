@@ -334,11 +334,13 @@ jobs:
       # still around, and whose results then differ from the reused ones.
       # Each is downloaded by name into a directory of its own (download-artifact
       # with a pattern unpacks a single match without one). A checker job that
-      # failed has no artifact.
+      # failed has no artifact. The checkers are read from the matrix staged
+      # by ci-select, rather than passed in the environment, which is too
+      # small for the matrix when all checkers run on all tests.
       - name: Fetch checker results
         run: |
           gh run download "$GITHUB_RUN_ID" --name results-reused --dir _artifacts/results-reused
-          for checker in $(jq -r '.[].checker' <<< "$MATRIX"); do
+          for checker in $(jq -r '.[].checker' _artifacts/results-reused/_build/ci-select.json); do
             if ! gh run download "$GITHUB_RUN_ID" --name "results-$checker" --dir "_artifacts/results-$checker"; then
               echo "::warning::No results of checker $checker"
               rm -rf "_artifacts/results-$checker"
@@ -346,7 +348,6 @@ jobs:
           done
         env:
           GH_REPO: ${{ github.repository }}
-          MATRIX: ${{ needs.select.outputs.matrix }}
 
       - name: Fetch test stats
         uses: actions/download-artifact@v8
