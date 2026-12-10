@@ -872,7 +872,7 @@ def load_yaml_files(directory: Path, schema_name: str) -> list[dict]:
             data["_file"] = file.name
             # Derive name from relative path (without .yaml extension)
             # e.g. tests/perf/app-lam.yaml -> "perf/app-lam"
-            data["name"] = str(file.relative_to(directory).with_suffix(""))
+            data["name"] = file.relative_to(directory).with_suffix("").as_posix()
 
             items.append(data)
     return items
@@ -907,11 +907,39 @@ def load_checkers() -> list[dict]:
     """Load all checker definitions, filtering out disabled ones."""
     all_checkers = load_yaml_files(get_project_root() / "checkers", "checker")
     for checker in all_checkers:
-        # Normalize `declines` (a single test name or a list) to a list
+        # Normalize `declines` (a single pattern or a list) to a list
         declines = checker.get("declines", [])
         checker["declines"] = [declines] if isinstance(declines, str) else declines
     # Filter out disabled checkers
     return [checker for checker in all_checkers if not checker.get("disable", False)]
+
+
+def _declines_whole_multiple(checker: dict, test_name: str) -> bool:
+    """Return whether `checker` declines all subtests of a `multiple` test."""
+    for pattern in checker.get("declines", []):
+        if pattern.endswith("/*") and fnmatch.fnmatchcase(test_name, pattern[:-2]):
+            return True
+    return False
+
+
+def checker_declines_test(checker: dict, test_name: str, parent_name: str | None = None) -> bool:
+    """Return whether a checker's `declines` patterns match a test or its parent."""
+    names = (test_name, parent_name) if parent_name else (test_name,)
+    for pattern in checker.get("declines", []):
+        for name in names:
+            if fnmatch.fnmatchcase(name, pattern):
+                return True
+    return False
+
+
+def declined_test_names(checker: dict, test_names, multiple_names=()) -> list[str]:
+    """Expand a checker's `declines` patterns against known base test names."""
+    multiple_set = set(multiple_names)
+    return [
+        name for name in sorted(test_names)
+        if checker_declines_test(checker, name)
+        or (name in multiple_set and _declines_whole_multiple(checker, name))
+    ]
 
 
 def find_test_by_name(name: str) -> dict | None:
@@ -943,9 +971,9 @@ def find_items_by_pattern(pattern: str, item_type: str) -> list[dict]:
     else:
         raise ValueError(f"Invalid item_type: {item_type}")
 
-    # If pattern contains glob characters, use glob matching
+    # If pattern contains glob characters, use case-sensitive glob matching
     if any(char in pattern for char in ['*', '?', '[', ']']):
-        return [item for item in items if fnmatch.fnmatch(item["name"], pattern)]
+        return [item for item in items if fnmatch.fnmatchcase(item["name"], pattern)]
     else:
         # Exact match
         return [item for item in items if item["name"] == pattern]
@@ -1551,8 +1579,8 @@ def cmd_build_test(args: argparse.Namespace) -> int:
     if args.name:
         # For building, we need to find from base tests, not expanded tests
         base_tests = load_test_descriptions()
-        # Use pattern matching on test descriptions
-        tests = [test for test in base_tests if any(fnmatch.fnmatch(test["name"], name) for name in args.name)]
+        # Use case-sensitive pattern matching on test descriptions
+        tests = [test for test in base_tests if any(fnmatch.fnmatchcase(test["name"], name) for name in args.name)]
 
         if not tests:
             print(f"No tests found matching pattern(s): {', '.join(args.name)}")
@@ -1574,10 +1602,15 @@ def cmd_build_test(args: argparse.Namespace) -> int:
         if checker is None:
             print(f"No checker found: {args.skip_declined_by}")
             return 1
-        declines = set(checker.get("declines", []))
-        skipped = [test["name"] for test in tests if test["name"] in declines]
+        skipped = [
+            test["name"]
+            for test in tests
+            if checker_declines_test(checker, test["name"])
+            or (test.get("multiple") and _declines_whole_multiple(checker, test["name"]))
+        ]
         if skipped:
-            tests = [test for test in tests if test["name"] not in declines]
+            skipped_set = set(skipped)
+            tests = [test for test in tests if test["name"] not in skipped_set]
             print(f"Skipping {len(skipped)} test(s) declined by {checker['name']}: {', '.join(skipped)}")
 
     if not tests:
@@ -1719,8 +1752,8 @@ def run_checker_on_test(checker: dict, test: dict, build_dir: Path, tests_dir: P
     test_name = test["name"]
     checker_run_cmd = checker["run"]
 
-    # Tests listed in the checker's `declines` are declined without running
-    if test_name in checker.get("declines", []):
+    # Tests matched by the checker's `declines` patterns are declined without running
+    if checker_declines_test(checker, test_name, multiple_test_parent(test)):
         return write_declined_result(checker_name, test_name, results_dir, provenance)
 
     # Use the file path stored in the test dict
@@ -1847,20 +1880,34 @@ def cmd_run_checker(args: argparse.Namespace) -> int:
         if skipped_checker_names:
             print(f"Skipping {len(skipped_checker_names)} checker(s) that weren't built: {', '.join(skipped_checker_names)}")
 
-    # The source hashes of all tests, recorded with each result
-    test_hashes = test_source_hashes()
+    # The source hashes of all tests and known multiple tests
+    test_descriptions = load_test_descriptions()
+    test_hashes = {test["name"]: source_hash(test, "tests") for test in test_descriptions}
+    multiple_test_names = {test["name"] for test in test_descriptions if test.get("multiple")}
 
-    def selected(test_name: str) -> bool:
-        """Whether a test is among those given by --test; the subtests of a
-        `multiple` test are also given by the name of the test itself."""
+    def selected(test_name: str, unbuilt_multiple: bool = False) -> bool:
+        """Whether a test is among those given by --test; subtests of a `multiple`
+        test also match the parent test name, and unbuilt declined `multiple`
+        parents match patterns selecting their subtests."""
         names = [test_name, base_test_name(test_name, test_hashes)]
-        return any(fnmatch.fnmatch(name, pattern) for name in names if name for pattern in args.test)
+        if any(fnmatch.fnmatchcase(name, pattern) for name in names if name for pattern in args.test):
+            return True
+        if unbuilt_multiple:
+            return any(
+                "/" in pattern and fnmatch.fnmatchcase(test_name, pattern.rsplit("/", 1)[0])
+                for pattern in args.test
+            )
+        return False
 
     # Determine which tests to run, among all built tests
     tests = load_tests()
     if args.test:
         tests = [test for test in tests if selected(test["name"])]
-        if not tests and not any(selected(name) for checker in checkers for name in checker["declines"]):
+        if not tests and not any(
+            selected(name, unbuilt_multiple=(name in multiple_test_names))
+            for checker in checkers
+            for name in declined_test_names(checker, test_hashes, multiple_test_names)
+        ):
             print(f"No tests found matching pattern(s): {', '.join(args.test)}")
             return 1
 
@@ -1927,10 +1974,14 @@ def cmd_run_checker(args: argparse.Namespace) -> int:
         # built tests (e.g. because `build-test --skip-declined-by` skipped
         # building them).
         built_test_names = {test["name"] for test in tests}
-        for declined_name in checker.get("declines", []):
+        for test in tests:
+            parent = multiple_test_parent(test)
+            if parent is not None:
+                built_test_names.add(parent)
+        for declined_name in declined_test_names(checker, test_hashes, multiple_test_names):
             if declined_name in built_test_names:
                 continue
-            if args.test and not selected(declined_name):
+            if args.test and not selected(declined_name, unbuilt_multiple=(declined_name in multiple_test_names)):
                 continue
             print(f"Declining {declined_name} for {checker['name']} (declared in checker configuration) [⊘]")
             results.append(write_declined_result(checker["name"], declined_name, results_dir, provenance(checker, declined_name)))
@@ -2442,6 +2493,28 @@ def summarize_correctness(result_list: list[dict]) -> dict:
     return counts
 
 
+def expand_declined_multiple(results: dict, tests: list[dict]) -> dict:
+    """Expand a declined result on a `multiple` parent test (recorded when its
+    subtests were not built) across each of its actual subtests."""
+    test_names = {test["name"] for test in tests}
+    subtests_by_parent: dict[str, list[str]] = {}
+    for test in tests:
+        parent = multiple_test_parent(test)
+        if parent is not None:
+            subtests_by_parent.setdefault(parent, []).append(test["name"])
+
+    expanded = {}
+    for (checker_name, test_name), result in results.items():
+        subtests = subtests_by_parent.get(test_name)
+        if test_name in test_names or result.get("status") != "declined" or not subtests:
+            expanded[(checker_name, test_name)] = result
+            continue
+        for name in subtests:
+            if (checker_name, name) not in results:
+                expanded[(checker_name, name)] = {**result, "test": name}
+    return expanded
+
+
 def collect_results_data() -> dict:
     """Collect checkers, tests, results and build metadata into a single
     JSON-serializable structure.
@@ -2452,7 +2525,7 @@ def collect_results_data() -> dict:
     """
     checkers = load_checkers()
     tests = load_tests()
-    results = load_results()
+    results = expand_declined_multiple(load_results(), tests)
 
     # The commit date of a checker is recorded with its results (see
     # `cmd_run_checker`); take it from those of its current source.
@@ -2620,6 +2693,11 @@ def cmd_build_site(args: argparse.Namespace) -> int:
     if args.results:
         with open(args.results, "r") as f:
             results_data = json.load(f)
+        expanded = expand_declined_multiple(
+            {(r["checker"], r["test"]): r for r in results_data.get("results", [])},
+            results_data.get("tests", []),
+        )
+        results_data["results"] = [expanded[key] for key in sorted(expanded)]
     else:
         results_data = collect_results_data()
 
