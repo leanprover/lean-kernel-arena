@@ -1,6 +1,7 @@
 description: |
-  **fast-lean-kernel** is an independent Lean 4 proof checker written in pure Rust
-  with a 100% `#![forbid(unsafe_code)]` library core (verified zero-I/O on
+  **Sieve** ([fast-lean-kernel](https://github.com/goldbach-proofs-resources/fast-lean-kernel))
+  is an independent Lean 4 proof checker written in pure Rust with a 100%
+  `#![forbid(unsafe_code)]` library core (verified zero-I/O on
   `wasm32-unknown-unknown --no-default-features` with 4 pure-Rust core crates and
   zero `build.rs` / proc-macros). Developed with AI assistance under human
   supervision.
@@ -31,7 +32,7 @@ description: |
 language: rust
 url: https://github.com/goldbach-proofs-resources/fast-lean-kernel
 ref: main
-rev: 174fbb27bcd5474d2c85ffa77a313b3bb9ea4575
+rev: 7c05122f1b66366a09a942e6b33134c0c9e852bc
 threads: 4
 build: cargo build --release --locked
 run: ./target/release/fast-lean-kernel --strict-arena -j 4 "$IN"
