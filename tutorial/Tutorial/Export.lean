@@ -37,15 +37,21 @@ def initStateCached (env : Environment) (cliOptions : List String := []) : M Uni
 /-- Like `M.run`, but with smaller HashMap capacities suitable for small exports.
 The defaults in `State` are tuned for full Mathlib export (10M expressions etc.)
 and are wasteful when called repeatedly for small test cases. -/
-def M.runSmall (env : Environment) (act : M α) : IO α :=
-  StateT.run' (s := {
+def M.runSmall (env : Environment) (act : M α) : IO α := do
+  let out ← IO.mkRef ByteArray.empty
+  let a ← StateT.run' (s := {
     visitedExprs := HashMap.emptyWithCapacity 1024
     visitedNames := HashMap.emptyWithCapacity 256 |>.insert .anonymous 0
     visitedLevels := HashMap.emptyWithCapacity 64 |>.insert .zero 0
     noMDataExprs := HashMap.emptyWithCapacity 256
   }) do
-    ReaderT.run (r := { env }) do
+    ReaderT.run (r := { env, out }) do
       act
+  -- The exporter writes its output to stdout in chunks; this is the rest
+  let stdout ← IO.getStdout
+  stdout.write (← out.get)
+  stdout.flush
+  return a
 
 /--
 Renames a name according to `renamings`, also renaming prefixes, so that renaming `Foo` to `Bar`

@@ -9,24 +9,32 @@ writes the per-inductive feature flags.
 -/
 
 /-- Like `M.run`, but with HashMap capacities suitable for small exports. -/
-def M.runSmall (env : Environment) (act : M α) : IO α :=
-  StateT.run' (s := {
+def M.runSmall (env : Environment) (act : M α) : IO α := do
+  let out ← IO.mkRef ByteArray.empty
+  let a ← StateT.run' (s := {
     visitedExprs := HashMap.emptyWithCapacity 1024
     visitedNames := HashMap.emptyWithCapacity 256 |>.insert .anonymous 0
     visitedLevels := HashMap.emptyWithCapacity 64 |>.insert .zero 0
     noMDataExprs := HashMap.emptyWithCapacity 256
   }) do
-    ReaderT.run (r := { env }) do
+    ReaderT.run (r := { env, out }) do
       act
+  -- The exporter writes its output to stdout in chunks; this is the rest
+  let stdout ← IO.getStdout
+  stdout.write (← out.get)
+  stdout.flush
+  return a
 
 /--
-The constants that exporting `roots` from `env` writes out: their dependencies, and with an
+The constants that exporting `roots` from `env` may write out: their dependencies, and with an
 inductive type its whole block, constructors and recursors, and with a quotient the whole `Quot`
-package.
+package. Also the constants that the exporter writes out for a literal (`dumpNatDeps` and so on),
+which the kernel's rules for literals use without their occurring in the terms.
 -/
 partial def exportClosure (env : Kernel.Environment) (roots : Array Name) :
     PersistentHashMap Name ConstantInfo := Id.run do
-  let mut todo := roots.toList
+  let mut todo := roots.toList ++
+    [``Nat, ``Char.ofNat, ``String.ofList, ``String, ``ByteArray, ``UInt8.ofNat]
   let mut acc : PersistentHashMap Name ConstantInfo := {}
   while true do
     let n :: rest := todo | break

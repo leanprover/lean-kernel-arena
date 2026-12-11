@@ -24,15 +24,21 @@ The others are about the other changes of the renovation:
   [#15374](https://github.com/leanprover/lean4/pull/15374));
 * `Quot` living in `Sort (max 1 u)` rather than `Sort u`, so that quotients of propositions are
   types ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), merged as part of
-  Lean PR #16595).
+  Lean PR #16595);
+* byte array literals `b"…"` and their reduction, and the export of their bytes as lowercase
+  hexadecimal ([Lean PR #16917](https://github.com/leanprover/lean4/pull/16917)).
 
 The tests are written out like the tutorial tests, with the exporter that ships with the
 toolchain.
 
 ## Toolchain
 
-The project is pinned to `nightly-2026-12-03`, the first nightly release with Lean PR #16595.
-The generator checks that its kernel accepts every good test and rejects every bad one.
+The project is pinned to the PR release of
+[Lean PR #17122](https://github.com/leanprover/lean4/pull/17122) (at `fdd4cd2`), which is based on
+master after Lean PRs #16595 and #16917, until a nightly release has all of them. The generator
+checks that its kernel accepts every good test and rejects every bad one. Some tests of how a
+checker reads the export (`good_edited_thm`, `bad_edited_thm`) are written out from a good
+declaration and then edited.
 
 A test of a change that the toolchain does not have yet can be added with `ahead_good_thm`,
 which adds it without the kernel checking it, and warns once the kernel accepts it. There are no

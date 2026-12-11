@@ -25,8 +25,14 @@ def addAheadDecl (decl : Lean.Declaration) : CoreM Unit := do
   withOptions (fun o => debug.skipKernelTC.set o true) do
     addDecl decl
 
+/--
+Adds `decl` as a test case: a good one must be accepted by the kernel, a bad one rejected. With
+`edits`, the export is edited (see `TestCase.edits`) and the test registered with outcome
+`registered` instead.
+-/
 def addTestCaseDeclCore (descr? : Option String) (decl : Lean.Declaration) (outcome : Outcome)
-    (ahead := false) : CoreM Unit := do
+    (ahead := false) (edits : List (String × String) := []) (registered := outcome) :
+    CoreM Unit := do
   match outcome with
   | .good => if ahead then addAheadDecl decl else addDecl decl
   | .bad =>
@@ -35,8 +41,9 @@ def addTestCaseDeclCore (descr? : Option String) (decl : Lean.Declaration) (outc
       addDecl decl
   registerTestCase {
     decls := decl.getNames.toArray
-    outcome := outcome
+    outcome := registered
     description := descr?
+    edits
   }
 
 open TSyntax.Compat in
@@ -46,7 +53,8 @@ def getDescr (descr? : Option (TSyntax ``plainDocComment)) : CoreM (Option Strin
 
 open TSyntax.Compat in -- due to plainDocComments vs. docComment
 def elabAndAddTestCaseDecl (descr? : Option (TSyntax ``plainDocComment)) (name : TSyntax ``declId)
-    (type : Term) (value : Term) (outcome : Outcome) (declKind : ConstantKind) (ahead := false) :
+    (type : Term) (value : Term) (outcome : Outcome) (declKind : ConstantKind) (ahead := false)
+    (edits : List (String × String) := []) (registered := outcome) :
     CommandElabM Unit := liftTermElabM do
   let descrStr? ← getDescr descr?
   let (declName, lparams) ← match name with
@@ -70,7 +78,7 @@ def elabAndAddTestCaseDecl (descr? : Option (TSyntax ``plainDocComment)) (name :
       | .thm => pure <| .thmDecl {
           name := declName, levelParams := lparams, type := typeExpr, value := valueExpr }
       | _ => throwError "Unsupported declaration kind in test case: {repr declKind}"
-    addTestCaseDeclCore descrStr? decl outcome (ahead := ahead)
+    addTestCaseDeclCore descrStr? decl outcome (ahead := ahead) (edits := edits) (registered := registered)
 
 elab descr?:(plainDocComment)? "good_def " name:declId ":" type:term ":=" value:term : command => do
   elabAndAddTestCaseDecl descr? name type value Outcome.good ConstantKind.defn
@@ -83,6 +91,22 @@ elab descr?:(plainDocComment)? "good_thm " name:declId ":" type:term ":=" value:
 
 elab descr?:(plainDocComment)? "bad_thm " name:declId ":" type:term ":=" value:term : command => do
   elabAndAddTestCaseDecl descr? name type value Outcome.bad ConstantKind.thm
+
+/--
+A theorem that the kernel accepts, whose export is then edited (`export_edit "old" => "new"`, see
+`TestCase.edits`): a bad test of how a checker reads the export.
+-/
+elab descr?:(plainDocComment)? "bad_edited_thm " name:declId ":" type:term ":=" value:term
+    edits:(" export_edit " str " => " str)+ : command => do
+  let edits := edits.toList.map fun e => (e.raw[1].isStrLit?.get!, e.raw[3].isStrLit?.get!)
+  elabAndAddTestCaseDecl descr? name type value Outcome.good ConstantKind.thm (edits := edits)
+    (registered := .bad)
+
+/-- Like `bad_edited_thm`, for an edit that a checker must accept. -/
+elab descr?:(plainDocComment)? "good_edited_thm " name:declId ":" type:term ":=" value:term
+    edits:(" export_edit " str " => " str)+ : command => do
+  let edits := edits.toList.map fun e => (e.raw[1].isStrLit?.get!, e.raw[3].isStrLit?.get!)
+  elabAndAddTestCaseDecl descr? name type value Outcome.good ConstantKind.thm (edits := edits)
 
 /-- A good theorem testing a change ahead of the toolchain; see `addAheadDecl`. -/
 elab descr?:(plainDocComment)? "ahead_good_thm " name:declId ":" type:term ":=" value:term : command => do

@@ -5,7 +5,8 @@ description: |
   [Lean PR #16595](https://github.com/leanprover/lean4/pull/16595), in export format 3.2.0, which a checker must check and must not
   recompute; and also complete level comparison ([Lean PR #15198](https://github.com/leanprover/lean4/pull/15198)), the extended eta rules
   (Lean PRs [#15371](https://github.com/leanprover/lean4/pull/15371), [#15372](https://github.com/leanprover/lean4/pull/15372), [#15373](https://github.com/leanprover/lean4/pull/15373), [#15374](https://github.com/leanprover/lean4/pull/15374)) and `Quot` living in
-  `Sort (max 1 u)` ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), merged as part of Lean PR #16595).
+  `Sort (max 1 u)` ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023), merged as part of Lean PR #16595),
+  and byte array literals ([Lean PR #16917](https://github.com/leanprover/lean4/pull/16917)).
 dir: renovation
 multiple: true
 # Each test is tiny, but andMajorNoWhnf makes a checker that reduces the major

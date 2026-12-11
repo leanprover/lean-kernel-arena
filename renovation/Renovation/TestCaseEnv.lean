@@ -9,6 +9,8 @@ structure TestCase where
   decls : Array Name
   outcome : Outcome
   description : Option String
+  /-- Replacements in the text of the export, each of a text that occurs exactly once. -/
+  edits : List (String × String) := []
 
 initialize testCaseCounter : EnvExtension Nat ←
   registerEnvExtension (pure 1) (asyncMode := .sync)
@@ -39,5 +41,14 @@ def registerTestCase (testCase : TestCase) : CoreM Unit := do
   let stream := IO.FS.Stream.ofHandle h
   IO.withStdout stream do
     exportDeclsFromEnv (← getEnv) testCase.decls
+  h.flush
+  unless testCase.edits.isEmpty do
+    let mut text ← IO.FS.readFile filename
+    for (old, new) in testCase.edits do
+      let n := (text.splitOn old).length - 1
+      unless n == 1 do
+        throwError "the export has {n} occurrences of {old}, not one"
+      text := text.replace old new
+    IO.FS.writeFile filename text
   if let some descr := testCase.description then
     IO.FS.writeFile infofilename <| Json.pretty <| .mkObj [ ("description", .str descr) ]

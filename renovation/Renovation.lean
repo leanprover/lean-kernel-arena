@@ -871,3 +871,89 @@ good_thm quotLiftMk : ∀ (P : Prop) (r : P → P → Prop) (α : Sort 1) (f : P
 bad_thm quotLiftTrans : ∀ (P : Prop) (r : P → P → Prop) (α : Sort 1) (f : P → α)
     (h : ∀ x y, r x y → f x = f y) (q : Quot r) (z : P), Quot.lift f h q = f z :=
   fun P r α f h q z => unchecked (Eq.refl (Quot.lift f h q))
+
+/-! ## Byte array literals
+
+With [Lean PR #16917](https://github.com/leanprover/lean4/pull/16917), `Lean.Expr` has byte array
+literals `b"…"` of type `ByteArray`, exported as `{"ie": n, "byteArrayVal": "<lowercase hex>"}`. The
+kernel evaluates `ByteArray.size` and `ByteArray.getAsNat!` on them natively; `ByteArray` and
+`String` have eta, and the first field of a byte array literal reduces to `Array.mk` of its bytes
+(as `UInt8.ofNat`), that of a string literal to the byte array literal of its UTF-8 encoding.
+-/
+
+/-- `ByteArray.size` of a byte array literal. -/
+good_thm byteArraySize : (b"abc").size = 3 := rfl
+
+/-- `ByteArray.size` of the empty byte array literal, exported as `""`. -/
+good_thm byteArraySizeEmpty : (b"").size = 0 := rfl
+
+/-- `ByteArray.getAsNat!` of a byte array literal. -/
+good_thm byteArrayGet : (b"abc").getAsNat! 1 = 98 := rfl
+
+/-- `ByteArray.getAsNat!` of a byte array literal at bytes `0x00`, `0x7f`, `0x80` and `0xff`. -/
+good_thm byteArrayGetHex : (b"\x00\x7f\x80\xff").getAsNat! 3 = 255 := rfl
+
+/-- `ByteArray.getAsNat!` out of bounds is `0`. -/
+good_thm byteArrayGetOutOfBounds : (b"abc").getAsNat! 3 = 0 := rfl
+
+/-- `ByteArray.size` of a byte array literal, wrong. -/
+bad_thm byteArraySizeWrong : (b"abc").size = 4 := unchecked (Eq.refl 4)
+
+/-- `ByteArray.getAsNat!` of a byte array literal, off by one. -/
+bad_thm byteArrayGetWrong : (b"abc").getAsNat! 1 = 97 := unchecked (Eq.refl 97)
+
+/-- `ByteArray.getAsNat!` out of bounds is `0`, not the byte at the index modulo the size. -/
+bad_thm byteArrayGetOutOfBoundsWrong : (b"abc").getAsNat! 3 = 97 := unchecked (Eq.refl 97)
+
+/-- Two different byte array literals are not equal. -/
+bad_thm byteArrayNe : b"ab" = b"ac" := unchecked (Eq.refl b"ab")
+
+/-- A byte array literal is equal to the constructor application of its bytes. -/
+good_thm byteArrayMk : b"\x01\xff" = ByteArray.mk ⟨[1, 255]⟩ := rfl
+
+/-- The first field of a byte array literal is the array of its bytes. -/
+good_thm byteArrayData : (b"\x01\xff").data = ⟨[1, 255]⟩ := rfl
+
+/-- A recursor applied to a byte array literal eta-expands it. -/
+good_thm byteArrayCasesOn :
+    ByteArray.casesOn (motive := fun _ => Nat) b"abc" (fun d => d.size) = 3 := rfl
+
+/-- `decide` of the equality of two byte array literals. -/
+good_thm byteArrayDecide : decide (b"ab" = b"ab") = true ∧ decide (b"ab" = b"ac") = false :=
+  ⟨rfl, rfl⟩
+
+/-- The first field of a string literal is the byte array literal of its UTF-8 encoding. -/
+good_thm stringToByteArray : "aé".toByteArray = b"a\xc3\xa9" := rfl
+
+/-- The bytes of a string literal are its UTF-8 encoding, not one byte per character. -/
+bad_thm stringToByteArrayLatin1 : "aé".toByteArray = b"a\xe9" := unchecked (Eq.refl b"a\xe9")
+
+/-- The bytes of a string literal, by `ByteArray.size`. -/
+good_thm stringToByteArraySize : "aé".toByteArray.size = 3 := rfl
+
+/--
+A byte array literal whose hexadecimal digits are escaped in the JSON string: `"\u0061b"` is
+`"ab"`.
+-/
+good_edited_thm byteArrayHexEscaped : (b"\xab").getAsNat! 0 = 171 := rfl
+  export_edit "\"byteArrayVal\":\"ab\"" => "\"byteArrayVal\":\"\\u0061b\""
+
+/-- A byte array literal with uppercase hexadecimal digits, which the export format does not allow. -/
+bad_edited_thm byteArrayHexUpper : (b"\xab").getAsNat! 0 = 171 := rfl
+  export_edit "\"byteArrayVal\":\"ab\"" => "\"byteArrayVal\":\"AB\""
+
+/-- A byte array literal with an odd number of hexadecimal digits. -/
+bad_edited_thm byteArrayHexOdd : (b"\xab").size = 1 := rfl
+  export_edit "\"byteArrayVal\":\"ab\"" => "\"byteArrayVal\":\"abc\""
+
+/-- A byte array literal with characters that are not hexadecimal digits. -/
+bad_edited_thm byteArrayHexNonHex : (b"\xab").size = 1 := rfl
+  export_edit "\"byteArrayVal\":\"ab\"" => "\"byteArrayVal\":\"zz\""
+
+/-- A byte array literal with a `0x` prefix. -/
+bad_edited_thm byteArrayHexPrefix : (b"\xab").getAsNat! 0 = 171 := rfl
+  export_edit "\"byteArrayVal\":\"ab\"" => "\"byteArrayVal\":\"0xab\""
+
+/-- A byte array literal given as a JSON array of numbers rather than a string. -/
+bad_edited_thm byteArrayNotString : (b"\xab").getAsNat! 0 = 171 := rfl
+  export_edit "\"byteArrayVal\":\"ab\"" => "\"byteArrayVal\":[171]"
