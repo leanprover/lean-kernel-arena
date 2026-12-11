@@ -21,7 +21,7 @@ description: |
     sharded monotonic cross-thread session cache (`MonotonicSessionCache`),
     preserving exact declaration-order visibility.
 
-  It parses raw `lean4export` v3.1.0 NDJSON directly via a bounded `O_NOFOLLOW`
+  It parses raw `lean4export` v3.1.0 NDJSON directly via a bounded streaming
   regular-file reader (recursive duplicate-key rejection, no `serde`, no `mmap`,
   no external preprocessor, and no subprocesses). Under `--strict-arena`, exit
   codes conform strictly to the Arena contract: `0` accept, `1` reject (including
@@ -32,7 +32,7 @@ description: |
 language: rust
 url: https://github.com/goldbach-proofs-resources/fast-lean-kernel
 ref: main
-rev: 7c05122f1b66366a09a942e6b33134c0c9e852bc
+rev: 41d90a1e8789f1fe0aa4ec28b46d4fc12b4d62ec
 threads: 4
 build: cargo build --release --locked
-run: ./target/release/fast-lean-kernel --strict-arena -j 4 "$IN"
+run: ./target/release/fast-lean-kernel --strict-arena -j 4 -- "$IN"
