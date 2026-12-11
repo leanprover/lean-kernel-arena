@@ -33,10 +33,9 @@ toolchain.
 
 ## Toolchain
 
-The project is pinned to the PR release of
-[Lean PR #17122](https://github.com/leanprover/lean4/pull/17122) (at `fdd4cd2`), which is based on
-master after Lean PRs #16595 and #16917, until a nightly release has all of them. The generator
-checks that its kernel accepts every good test and rejects every bad one. Some tests of how a
+The project is pinned to `nightly-2026-12-11`, the first nightly release with Lean PRs #16595,
+#16917 and [#17122](https://github.com/leanprover/lean4/pull/17122) (which fixes `leanchecker`'s
+replay of declarations that use byte array literals). The generator checks that its kernel accepts every good test and rejects every bad one. Some tests of how a
 checker reads the export (`good_edited_thm`, `bad_edited_thm`) are written out from a good
 declaration and then edited.
 
