@@ -563,6 +563,37 @@ bad_thm nEPairMajorEta : ∀ (A : Type) (f : Nat → Bool → A) (x : NEPair),
     @Eq A (NEPair.rec f (NEPair.mk (proj% NEPair 0 x) (proj% NEPair 1 x))) (NEPair.rec f x) :=
   fun A f x => unchecked (Eq.refl (NEPair.rec (motive := fun _ => A) f x))
 
+/--
+Structure eta on the major premise of `And.rec`, reducing it: `And.rec f x` is `f x.1 x.2`. Unlike
+`andMajorEta`, this does not follow from proof irrelevance.
+-/
+good_thm andMajorEtaIota : ∀ (P Q : Prop) (A : Type) (f : P → Q → A) (x : P ∧ Q),
+    @Eq A (And.rec f x) (f x.1 x.2) :=
+  fun P Q A f x => unchecked (Eq.refl (f x.1 x.2))
+
+/--
+A structure like `PSigma`, in `Sort (max u v)`, with projections, eta and large elimination: it is a
+proposition for `u` and `v` zero.
+-/
+good_inductive { hasProjections := true, hasEta := true, hasLargeElim := true } in
+inductive PSigmaLike.{u, v} (α : Sort u) (β : α → Sort v) : Sort (max u v) where
+  | mk (fst : α) (snd : β fst)
+
+/--
+Structure eta on the major premise of the recursor of `PSigmaLike.{0, 0}`, which is a proposition
+(its sort `Sort (max 0 0)` is `Prop`), reducing it.
+-/
+good_thm pSigmaLikePropMajorEta : ∀ (P : Prop) (Q : P → Prop) (A : Type) (f : ∀ p, Q p → A)
+    (x : PSigmaLike.{0, 0} P Q),
+    @Eq A (PSigmaLike.rec f x) (f (proj% PSigmaLike 0 x) (proj% PSigmaLike 1 x)) :=
+  fun P Q A f x => unchecked (Eq.refl (f (proj% PSigmaLike 0 x) (proj% PSigmaLike 1 x)))
+
+/-- Like `pSigmaLikePropMajorEta`, for `PSigmaLike.{1, 1}`, which is a type. -/
+good_thm pSigmaLikeTypeMajorEta : ∀ (P : Type) (Q : P → Type) (A : Type) (f : ∀ p, Q p → A)
+    (x : PSigmaLike.{1, 1} P Q),
+    @Eq A (PSigmaLike.rec f x) (f (proj% PSigmaLike 0 x) (proj% PSigmaLike 1 x)) :=
+  fun P Q A f x => unchecked (Eq.refl (f (proj% PSigmaLike 0 x) (proj% PSigmaLike 1 x)))
+
 /-! ## Nested inductive types -/
 
 /-
