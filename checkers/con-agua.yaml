@@ -33,7 +33,7 @@ description: |
 language: x86
 url: https://github.com/leanprover/con-agua
 ref: master
-rev: 9697251dbf4a50479d3f3c3f0a6870d6b569eb2a
+rev: 441cbb6f09afb815024693053f818f079321989a
 threads: 4
 build: make
 run: ./checker --jobs=4 "$IN"
