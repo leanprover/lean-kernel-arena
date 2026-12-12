@@ -1,0 +1,17 @@
+description: |
+  Proof of `False` from a string literal (`"x"`) referencing an `unsafe` `String` declaration.
+
+  Companion to `bad-prelude/unsafe-nat-false`: declares `inductive False : Prop`,
+  defines `unsafe def String : Prop := False`, and proves `theorem bad : False := "x"`.
+  A checker that infers `String` directly from `strVal` without looking up `String`
+  and checking its safety/declaration accepts this false proof.
+
+  Reported in [Julian/rpylean#40](https://github.com/Julian/rpylean/issues/40)
+  and [jasisz/gruszka#5](https://github.com/jasisz/gruszka/issues/5).
+  Placed in `bad-prelude/` because it redefines `String` (`Init.Prelude`) as
+  `unsafe def String : Prop := False`. `leanchecker --from-export` rejects it
+  because it does not add unsafe declarations to the environment.
+# Hand-written export file (lean4export format 3.1.0, Lean v4.36.0 header):
+# Lean will not emit `theorem bad : False := "x"` without a compatible String.
+file: tests/bad-prelude/unsafe-string-false.ndjson
+outcome: reject
