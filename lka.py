@@ -68,7 +68,7 @@ TEST_CACHE_VERSION = 1
 # CI uses to decide whether an earlier result can be reused. Bump it to
 # invalidate all earlier results, e.g. when the way checkers are run or their
 # results are measured changes.
-RESULTS_VERSION = 2
+RESULTS_VERSION = 3
 
 # The canonical location of the published site. Used for the "other rounds"
 # link, which has to be absolute: archived rounds are served from
@@ -366,6 +366,98 @@ class BoundedOutput:
         return kept_head.decode(errors="replace") + note + kept_tail.decode(errors="replace")
 
 
+class TreeMemorySampler:
+    """Samples the memory of a whole process tree.
+
+    GNU time's %M is the largest RSS of any single process, so for a checker
+    that runs as several processes (e.g. one forked worker per CPU) it
+    reports the memory of one worker, not of the run. This sampler sums the
+    proportional set size (PSS, from /proc/PID/smaps_rollup) over the
+    processes below the measured one and keeps the largest sum it sees.
+    PSS divides each page among the processes that map it, so pages shared
+    after fork() count once in the sum; for a single process PSS is its RSS
+    less what it shares with other programs (e.g. libc).
+
+    The root of the tree and its direct children (the `perf` and `time`
+    wrappers) are left out. Only Linux has smaps_rollup; elsewhere `peak`
+    stays 0.
+    """
+
+    # Seconds between samples: INTERVAL, or longer if a sample takes longer
+    # than that. Reading smaps_rollup walks the page tables under the
+    # process's mmap lock (~0.1 s for 8 workers with 2.6 GB in total), so
+    # sampling slows a checker that faults or maps memory meanwhile: on
+    # rpylean/mathlib, 0.02 s cost +7% wall time, 0.25 s +3% and found
+    # within 2-5% of the cgroup's memory.peak.
+    INTERVAL = 0.25
+    COST_FACTOR = 1
+
+    def __init__(self):
+        self.peak = 0
+        self._stop = threading.Event()
+        self._thread = None
+
+    @staticmethod
+    def available() -> bool:
+        return os.path.exists("/proc/self/smaps_rollup")
+
+    @staticmethod
+    def _pss(pid: int) -> int:
+        try:
+            with open(f"/proc/{pid}/smaps_rollup") as f:
+                for line in f:
+                    if line.startswith("Pss:"):
+                        return int(line.split()[1]) * 1024
+        except (OSError, ValueError, IndexError):
+            pass
+        return 0
+
+    @staticmethod
+    def _children() -> dict[int, list[int]]:
+        children: dict[int, list[int]] = {}
+        for entry in os.listdir("/proc"):
+            if not entry.isdigit():
+                continue
+            try:
+                with open(f"/proc/{entry}/stat") as f:
+                    stat = f.read()
+                # The command name may contain spaces and parentheses
+                ppid = int(stat[stat.rfind(")") + 2:].split()[1])
+            except (OSError, ValueError, IndexError):
+                continue
+            children.setdefault(ppid, []).append(int(entry))
+        return children
+
+    def _sample(self, root: int):
+        children = self._children()
+        stack = [g for c in children.get(root, []) for g in children.get(c, [])]
+        total = 0
+        while stack:
+            pid = stack.pop()
+            total += self._pss(pid)
+            stack.extend(children.get(pid, []))
+        self.peak = max(self.peak, total)
+
+    def start(self, root: int):
+        if not self.available():
+            return
+
+        def run():
+            while not self._stop.is_set():
+                started = time.monotonic()
+                self._sample(root)
+                cost = time.monotonic() - started
+                self._stop.wait(max(self.INTERVAL, self.COST_FACTOR * cost))
+
+        self._thread = threading.Thread(target=run, daemon=True)
+        self._thread.start()
+
+    def stop(self):
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join()
+
+
 def _run_process(
     cmd: str | list[str],
     cwd: Path | None = None,
@@ -374,6 +466,7 @@ def _run_process(
     capture_output: bool = True,
     timeout: float | None = None,
     bound_output: bool = False,
+    sampler: TreeMemorySampler | None = None,
 ) -> subprocess.CompletedProcess:
     """Like subprocess.run, but with a timeout that kills the whole process group.
 
@@ -398,6 +491,8 @@ def _run_process(
         # ourselves; otherwise Ctrl-C would no longer reach the child.
         start_new_session=timeout is not None,
     )
+    if sampler is not None:
+        sampler.start(proc.pid)
 
     def kill_group():
         try:
@@ -440,6 +535,9 @@ def _run_process(
         if timeout is not None:
             kill_group()
         raise
+    finally:
+        if sampler is not None:
+            sampler.stop()
     result = subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
     result.timed_out = timed_out
     return result
@@ -462,7 +560,10 @@ def measure_perf_with_fallback(
     Metrics dict contains:
     - wall_time: Wall clock time in seconds
     - cpu_time: CPU time in seconds (measured via perf task-clock)
-    - max_rss: Maximum RSS in bytes (measured via GNU time)
+    - max_rss: Peak memory in bytes: the larger of GNU time's maximum RSS
+      (the largest single process) and the peak of the summed PSS of all
+      processes of the command (see `TreeMemorySampler`), so that a checker
+      running as several processes is charged for all of them
     - instructions: Instruction count (measured via perf)
 
     If `timeout` (in seconds) is given and exceeded, the command is killed and
@@ -521,7 +622,9 @@ def measure_perf_with_fallback(
             perf_env = (env or os.environ).copy()
             perf_env["LC_ALL"] = "C"  # Ensure perf outputs valid JSON
 
-            # Run with nested perf + time
+            # Run with nested perf + time, sampling the memory of the
+            # processes below them
+            sampler = TreeMemorySampler()
             result = _run_process(
                 full_cmd,
                 cwd=cwd,
@@ -530,6 +633,7 @@ def measure_perf_with_fallback(
                 capture_output=capture_output,
                 timeout=timeout,
                 bound_output=bound_output,
+                sampler=sampler,
             )
 
             # Parse perf output
@@ -582,12 +686,13 @@ def measure_perf_with_fallback(
             metrics["cpu_time"] = perf_metrics.get("task-clock", 0.0)
             metrics["instructions"] = perf_metrics.get("instructions", 0)
 
-            # Extract max RSS from GNU time
+            # Peak memory: GNU time sees the largest single process, the
+            # sampler the sum over all processes
             try:
                 max_rss_kb = int(time_metrics.get("max_rss_kb", "0"))
-                metrics["max_rss"] = max_rss_kb * 1024  # Convert KB to bytes
             except Exception:
-                metrics["max_rss"] = 0
+                max_rss_kb = 0
+            metrics["max_rss"] = max(max_rss_kb * 1024, sampler.peak)  # bytes
 
         except Exception:
             # If perf+time fails completely, fall back to basic measurement
