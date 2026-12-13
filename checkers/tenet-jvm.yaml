@@ -29,8 +29,8 @@ description: |
 language: java
 url: https://github.com/keithadler/tenet-jvm
 ref: main
-rev: 030f734975ab32c7ad8d27e37c4f1c6e2e88171d
-version: "0.1.6"
+rev: 778a9d05783cfd411fddb17b23eae4d77c0c1d89
+version: "0.1.7"
 
 # One worker: declarations are checked in order, in one thread. The JVM's own helper threads (garbage
 # collector, JIT) are not counted, so the default of one CPU slot is the honest declaration.
