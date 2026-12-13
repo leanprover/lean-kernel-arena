@@ -17,7 +17,8 @@
           elan
           rustc
           cargo
-          llvmPackages_21.libllvm
+          # llvm-profdata for PGO builds must match the LLVM version of rustc
+          rustc.llvmPackages.libllvm
           perf
           libffi
           libffi.dev
