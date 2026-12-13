@@ -120,6 +120,9 @@ jobs:
         run: "true"
         shell: 'nix develop -c bash -euxo pipefail {0}'
 
+      - name: Remove broken elan toolchains
+        uses: ./.github/actions/prune-elan-toolchains
+
       - name: Check perf support
         run: |
           echo "=== System info ==="
@@ -256,6 +259,9 @@ jobs:
       - name: Setup nix shell
         run: "true"
         shell: 'nix develop -c bash -euxo pipefail {0}'
+
+      - name: Remove broken elan toolchains
+        uses: ./.github/actions/prune-elan-toolchains
 
       - name: Generate tests
         run: ./lka.py build-test --cache ${{ github.event_name == 'pull_request' && '--skip-ci' || '' }}

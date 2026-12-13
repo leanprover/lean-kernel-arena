@@ -1,0 +1,24 @@
+name: Remove broken elan toolchains
+description: |
+  The elan from nixpkgs patches the ELF interpreter (and rpath) of every
+  toolchain it installs to point at the glibc of that nixpkgs. The toolchains
+  in ~/.elan survive on the cache volume, so after a nixpkgs bump they point
+  at a glibc that is no longer in the Nix store, and running them fails with
+  "No such file or directory". This removes such toolchains, so that elan
+  installs them again (and patches them for the current glibc).
+
+  Use it after the nix shell is set up, as only then is the current glibc in
+  the Nix store.
+runs:
+  using: composite
+  steps:
+    - name: Remove toolchains that do not run
+      shell: bash
+      run: |
+        shopt -s nullglob
+        for toolchain in ~/.elan/toolchains/*; do
+          if ! "$toolchain/bin/lean" --version > /dev/null 2>&1; then
+            echo "Removing broken toolchain $toolchain"
+            rm -rf "$toolchain"
+          fi
+        done
