@@ -23,7 +23,7 @@ language: aver
 version: "0.3.3"
 url: https://github.com/jasisz/pestka
 ref: v0.3.3
-rev: e293dada38f822c9aa2b18d0c4a27b391d741df0
+rev: b1fa46a330dfae72b877ebb0715423e5ab1df757
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
   cargo install aver-lang --version "$(cat .aver-version)" --locked --features wasm --root "$PWD/.aver"
