@@ -44,7 +44,7 @@ language: rust
 version: "0.3.5"
 url: https://github.com/jasisz/gruszka
 ref: v0.3.5
-rev: 237aaf26ab762486b713d889f53e35206ff578aa
+rev: 5f61b5dceaacf54d9ef0ef8585c370f3498e7278
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
