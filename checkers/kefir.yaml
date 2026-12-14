@@ -7,13 +7,14 @@ description: |
   environment-based evaluator with call-by-need sharing; anything it cannot
   confirm is rechecked by a substitution-based checker. Hot definitions get
   reduction rules derived from their own bodies. Recursors are re-derived and
-  must match the export exactly. Single-threaded.
-version: "9c69e55"
+  must match the export exactly. Single-threaded. Built with profile-guided
+  optimization trained on Init.Prelude and a wide-arithmetic file of its own.
+version: "9f2ddbe"
 language: rust
 url: https://github.com/dmitrykorolev/kefir
 ref: main
-rev: 9c69e55d0d15dafd450dd75ee8d3c7ba65fb72ff
+rev: 9f2ddbe16f394b36112cb49e52bdf50e9b95d824
 build: |
-  RUSTFLAGS="-C target-cpu=native" cargo build --release --locked
+  nix develop -c sh scripts/pgo.sh
 run: ./target/release/kefir --axiom-policy=allow-all-declared-axioms
 threads: 1
