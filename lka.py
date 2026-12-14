@@ -578,7 +578,9 @@ def measure_perf_with_fallback(
                 pass
 
             # Extract metrics with fallbacks
-            metrics["wall_time"] = perf_metrics.get("duration_time", time.time() - start_wall_time)
+            # Recent perf versions (7.3) report a duration_time of 0 for a
+            # workload without -a, so measure the wall time ourselves then
+            metrics["wall_time"] = perf_metrics.get("duration_time") or (time.time() - start_wall_time)
             metrics["cpu_time"] = perf_metrics.get("task-clock", 0.0)
             metrics["instructions"] = perf_metrics.get("instructions", 0)
 
