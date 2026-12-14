@@ -517,9 +517,9 @@ def measure_perf_with_fallback(
             perf_env = (env or os.environ).copy()
             perf_env["LC_ALL"] = "C"  # Ensure perf outputs valid JSON
 
-            # Run with nested perf + time. The wall time is measured here: perf's
-            # duration_time is 0 for a workload without -a (perf 7.3), and -a
-            # would count task-clock and instructions system-wide.
+            # Run with nested perf + time. The wall time is measured here: perf 7.3
+            # reports a duration_time of 0 when counting it with other events
+            # (probably since Linux commit 0b18bced5444).
             start_wall_time = time.time()
             result = _run_process(
                 full_cmd,
