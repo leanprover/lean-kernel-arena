@@ -519,7 +519,7 @@ def measure_perf_with_fallback(
 
             # Run with nested perf + time. The wall time is measured here: perf 7.3
             # reports a duration_time of 0 when counting it with other events
-            # (probably since Linux commit 0b18bced5444).
+            # (since Linux commit 0b18bced5444).
             start_wall_time = time.time()
             result = _run_process(
                 full_cmd,
