@@ -102,6 +102,9 @@ section pre {
         {% if checker.version %}
         · <strong>Version:</strong> {{ checker.version }}
         {% endif %}
+        {% if checker.commit_date %}
+        · <strong>Date:</strong> {{ checker.commit_date[:10] }}
+        {% endif %}
         {% if checker_links.declaration_url %}
         · <a href="{{ checker_links.declaration_url }}" target="_blank">📄 Declaration</a>
         {% endif %}

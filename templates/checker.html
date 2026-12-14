@@ -28,17 +28,15 @@
     <header>
         <h2>Checker "{{ checker.name }}"</h2>
     </header>
+    {% set sep = joiner(' · ') %}
     <p>
-        {% if checker.language in languages %}<strong>Language:</strong> {{ language_icon(checker.language, root_path) }} {{ languages[checker.language][0] }}{% if checker.version or checker_links.declaration_url or checker_links.source_url %} · {% endif %}{% endif %}
-        {% if checker.version %}<strong>Version:</strong> {{ checker.version }}{% endif %}
-        {% if checker.version and (checker_links.declaration_url or checker_links.source_url) %} · {% endif %}
-        {% if checker_links.declaration_url %}
-        <a href="{{ checker_links.declaration_url }}" target="_blank">📄 Declaration</a>
-        {% endif %}
-        {% if checker_links.declaration_url and checker_links.source_url %} · {% endif %}
-        {% if checker_links.source_url %}
-        <a href="{{ checker_links.source_url }}" target="_blank">🔗 Source</a>
-        {% endif %}
+        {% if checker.language in languages %}{{ sep() }}<strong>Language:</strong> {{ language_icon(checker.language, root_path) }} {{ languages[checker.language][0] }}{% endif %}
+        {% if checker.version %}{{ sep() }}<strong>Version:</strong> {{ checker.version }}{% endif %}
+        {% if checker.ref %}{{ sep() }}<strong>Ref:</strong> <code>{{ checker.ref }}</code>{% endif %}
+        {% if checker.rev %}{{ sep() }}<strong>Rev:</strong> <code title="{{ checker.rev }}">{{ checker.rev[:7] }}</code>{% endif %}
+        {% if checker.commit_date %}{{ sep() }}<strong>Date:</strong> {{ checker.commit_date[:10] }}{% endif %}
+        {% if checker_links.declaration_url %}{{ sep() }}<a href="{{ checker_links.declaration_url }}" target="_blank">📄 Declaration</a>{% endif %}
+        {% if checker_links.source_url %}{{ sep() }}<a href="{{ checker_links.source_url }}" target="_blank">🔗 Source</a>{% endif %}
     </p>
 
     {% if checker.description %}

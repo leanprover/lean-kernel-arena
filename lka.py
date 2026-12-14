@@ -69,7 +69,7 @@ TEST_CACHE_VERSION = 1
 # CI uses to decide whether an earlier result can be reused. Bump it to
 # invalidate all earlier results, e.g. when the way checkers are run or their
 # results are measured changes.
-RESULTS_VERSION = 1
+RESULTS_VERSION = 2
 
 # The canonical location of the published site. Used for the "other rounds"
 # link, which has to be absolute: archived rounds are served from
@@ -87,15 +87,19 @@ REPO_URL = "https://github.com/leanprover/lean-kernel-arena-beta"
 LANGUAGES = {
     "aver": ("Aver", "aver.svg"),
     "cobol": ("COBOL", "cobol.svg"),
+    # Alien logo by Conrad Barski, public domain: https://www.lisperati.com/logo.html
+    "common-lisp": ("Common Lisp", "common-lisp.png"),
     "cpp": ("C++", "cpp.svg"),
     "csharp": ("C#", "csharp.svg"),
     "fortran": ("Fortran", "fortran.svg"),
     "haskell": ("Haskell", "haskell.svg"),
     "java": ("Java", "java.svg"),
+    "julia": ("Julia", "julia.svg"),
     "lean": ("Lean", "lean.svg"),
     "ocaml": ("OCaml", "ocaml.svg"),
     "python": ("Python", "python.svg"),
     "rust": ("Rust", "rust.svg"),
+    "sed": ("sed", "sed.svg"),
     "solidity": ("Solidity", "solidity.svg"),
     "tex": ("TeX", "tex.svg"),
     "vow": ("Vow", "vow.png"),
@@ -574,13 +578,6 @@ def measure_perf_with_fallback(
             except Exception:
                 pass
 
-            # Clean up temporary files
-            try:
-                os.unlink(perf_tmp_path)
-                os.unlink(time_tmp_path)
-            except Exception:
-                pass
-
             # Extract metrics with fallbacks
             metrics["wall_time"] = perf_metrics.get("duration_time", time.time() - start_wall_time)
             metrics["cpu_time"] = perf_metrics.get("task-clock", 0.0)
@@ -596,6 +593,12 @@ def measure_perf_with_fallback(
         except Exception:
             # If perf+time fails completely, fall back to basic measurement
             use_perf = False
+        finally:
+            for tmp_path in (perf_tmp_path, time_tmp_path):
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
 
     if not use_perf:
         # Final fallback: run normally and measure wall time only
@@ -779,7 +782,7 @@ def run_lean4export(lean4export_bin: Path, module_name: str, export_decls: list 
         # Quote each decl for shell safety
         decls = " ".join(shlex.quote(str(d)) for d in export_decls)
         cmd += f" -- {decls}"
-    cmd += f" > {out_file}"
+    cmd += f" > {shlex.quote(str(out_file))}"
 
     result = run_cmd(cmd, cwd=cwd, shell=True, print_on_failure=True)
     if result.returncode != 0:
@@ -858,30 +861,6 @@ def load_yaml_files(directory: Path, schema_name: str) -> list[dict]:
     if not directory.exists():
         return items
 
-    def _derive_checker_version(config: dict) -> str | None:
-        """Derive a checker version string.
-
-        If the checker YAML omits `version` but has both `ref` and `rev`, use
-        "<ref> (<first 7 of rev>)". For the default branch (master/main) the
-        branch name carries no information, so just use the short revision.
-        """
-        version = config.get("version")
-        if isinstance(version, str) and version.strip():
-            return version
-
-        ref = config.get("ref")
-        rev = config.get("rev")
-        if not (isinstance(rev, str) and rev.strip()):
-            return None
-        rev_short = rev.strip()[:7]
-
-        if not (isinstance(ref, str) and ref.strip()):
-            return rev_short
-        ref = ref.strip()
-        if ref in ("master", "main"):
-            return rev_short
-        return f"{ref} ({rev_short})"
-
     # Sort files alphabetically to avoid dependency on filesystem order
     # Search recursively so tests can be organized in subdirectories
     for file in sorted(directory.rglob("*.yaml")):
@@ -896,14 +875,28 @@ def load_yaml_files(directory: Path, schema_name: str) -> list[dict]:
             # e.g. tests/perf/app-lam.yaml -> "perf/app-lam"
             data["name"] = str(file.relative_to(directory).with_suffix(""))
 
-            # Backwards-compatible default: derive checker version from ref+rev.
-            if schema_name == "checker" and not data.get("version"):
-                derived_version = _derive_checker_version(data)
-                if derived_version:
-                    data["version"] = derived_version
-
             items.append(data)
     return items
+
+
+def checker_commit_date(checker: dict, build_dir: Path) -> str | None:
+    """The commit date (not the author date) of the pinned revision of a
+    checker fetched from git, in UTC and ISO 8601 format, read from its
+    checkout in build_dir. It is recorded with the results of the checker
+    (see `cmd_run_checker`), so that the site can show it without fetching
+    the checker itself."""
+    rev = checker.get("rev")
+    src_dir = build_dir / checker["name"] / "src"
+    if not (checker.get("url") and rev and (src_dir / ".git").exists()):
+        return None
+    result = subprocess.run(
+        ["git", "show", "--no-patch", "--date=iso-strict-local", "--format=%cd", f"{rev}^{{commit}}"],
+        cwd=src_dir, capture_output=True, text=True, env={**os.environ, "TZ": "UTC"},
+    )
+    if result.returncode != 0:
+        print(f"  Could not determine the commit date of {checker['name']}: {result.stderr.strip()}")
+        return None
+    return result.stdout.strip() or None
 
 
 def load_test_descriptions() -> list[dict]:
@@ -1331,9 +1324,10 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
         print(f"  Error: Test {name} uses 'multiple' flag but this is only valid with 'run' field")
         return False
 
-    print(f"Creating test: {name} (type: {test_type}{'multiple' if multiple else ''})")
+    print(f"Creating test: {name} (type: {test_type}{', multiple' if multiple else ''})")
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    output_file: Path | None = None
     if multiple:
         # For multiple tests, output directory is testname/ instead of testname.ndjson
         final_output_dir = output_dir / name
@@ -1347,7 +1341,7 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
 
     cache_key = test_cache_key(test)
     cached_stats = None
-    if cache_dir is not None and cache_key is not None:
+    if not multiple and cache_dir is not None and cache_key is not None and output_file is not None:
         cached_stats = restore_cached_test(name, cache_key, cache_dir, output_file)
 
     # Produce .ndjson file(s) based on test type
@@ -1441,7 +1435,10 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
         env = os.environ.copy()
 
         if multiple:
-            # For multiple tests, $OUT points to a temporary directory
+            # For multiple tests, $OUT points to a temporary directory; remove
+            # any leftover outputs of an interrupted earlier run
+            if tmp_output_dir.exists():
+                shutil.rmtree(tmp_output_dir)
             tmp_output_dir.mkdir(parents=True, exist_ok=True)
             env["OUT"] = str(tmp_output_dir)
         else:
@@ -1631,7 +1628,7 @@ def cmd_build_test(args: argparse.Namespace) -> int:
 def build_checker(checker: dict, build_dir: Path) -> bool:
     """Build a single checker."""
     name = checker["name"]
-    version = checker.get("version", "unknown")
+    version = checker.get("version") or checker.get("rev") or "unknown"
     build_cmd = checker.get("build")
 
     print(f"Building checker: {name} (version: {version})")
@@ -1898,15 +1895,20 @@ def cmd_run_checker(args: argparse.Namespace) -> int:
 
     def provenance(checker: dict, test_name: str) -> dict:
         base_name = base_test_name(test_name, test_hashes)
-        return {
+        data = {
             "checker_hash": checker["source_hash"],
             "test_hash": test_hashes[base_name] if base_name else None,
             **run_info,
         }
+        # Metadata of the checker itself, which only its checkout knows
+        if checker["commit_date"]:
+            data["checker_commit_date"] = checker["commit_date"]
+        return data
 
     results = []
     for checker in checkers:
         checker["source_hash"] = source_hash(checker, "checkers")
+        checker["commit_date"] = checker_commit_date(checker, build_dir)
         for test in tests:
             print(f"Running {checker['name']} on {test['name']}...", end="\n" if VERBOSE else " ")
             result = run_checker_on_test(checker, test, build_dir, tests_dir, results_dir, provenance(checker, test["name"]))
@@ -2032,7 +2034,7 @@ def load_tests() -> list[dict]:
             # The .ndjson file may be absent, e.g. when only the stats files were
             # fetched from a CI artifact; such tests can still be shown on the
             # website, but not be run or included in the tarball.
-            ndjson_file = stats_file.parent / (stats_file.stem.replace('.stats', '') + '.ndjson')
+            ndjson_file = stats_file.parent / (stats_file.name.removesuffix('.stats.json') + '.ndjson')
             test_data["file"] = ndjson_file if ndjson_file.exists() else None
             tests.append(test_data)
 
@@ -2167,7 +2169,7 @@ def compute_checker_stats(checker: dict, tests: list[dict], results: dict) -> di
 def get_build_metadata() -> dict:
     """Get build metadata including timestamp, git revision, and GitHub action info."""
     metadata = {
-        "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "git_revision": None,
         "git_revision_short": None,
         "github_url": None,
@@ -2494,6 +2496,19 @@ def collect_results_data() -> dict:
     checkers = load_checkers()
     tests = load_tests()
     results = expand_declined_multiple(load_results(), tests)
+
+    # The commit date of a checker is recorded with its results (see
+    # `cmd_run_checker`); take it from those of its current source.
+    for checker in checkers:
+        checker_hash = source_hash(checker, "checkers")
+        checker["commit_date"] = next(
+            (result["checker_commit_date"] for result in results.values()
+             if result["checker"] == checker["name"]
+             and result.get("checker_hash") == checker_hash
+             and result.get("checker_commit_date")),
+            None,
+        )
+
     return {
         "meta": get_build_metadata(),
         "checkers": [
