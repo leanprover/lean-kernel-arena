@@ -1,5 +1,5 @@
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   outputs = { self, nixpkgs }:
     let
       system = "x86_64-linux";
@@ -17,7 +17,8 @@
           elan
           rustc
           cargo
-          llvmPackages_21.libllvm
+          # llvm-profdata for PGO builds must match the LLVM version of rustc
+          rustc.llvmPackages.libllvm
           perf
           libffi
           libffi.dev
