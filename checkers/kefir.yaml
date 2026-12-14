@@ -9,11 +9,11 @@ description: |
   reduction rules derived from their own bodies. Recursors are re-derived and
   must match the export exactly. Single-threaded. Built with profile-guided
   optimization trained on Init.Prelude and a wide-arithmetic file of its own.
-version: "9f2ddbe"
+version: "cc34a75"
 language: rust
 url: https://github.com/dmitrykorolev/kefir
 ref: main
-rev: 9f2ddbe16f394b36112cb49e52bdf50e9b95d824
+rev: cc34a75d9081ac708f9ce1ec9c97e1de7376d214
 build: |
   nix develop -c sh scripts/pgo.sh
 run: ./target/release/kefir --axiom-policy=allow-all-declared-axioms
