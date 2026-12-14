@@ -460,7 +460,7 @@ def measure_perf_with_fallback(
         Tuple of (subprocess result, metrics dict)
 
     Metrics dict contains:
-    - wall_time: Wall clock time in seconds
+    - wall_time: Wall clock time in seconds (measured here, around the command)
     - cpu_time: CPU time in seconds (measured via perf task-clock)
     - max_rss: Maximum RSS in bytes (measured via GNU time)
     - instructions: Instruction count (measured via perf)
@@ -468,9 +468,6 @@ def measure_perf_with_fallback(
     If `timeout` (in seconds) is given and exceeded, the command is killed and
     the result has `timed_out` set to True.
     """
-    # Record wall time manually as fallback
-    start_wall_time = time.time()
-
     # Try to use perf if available
     metrics = {}
     use_perf = False
@@ -499,7 +496,6 @@ def measure_perf_with_fallback(
             # Build nested command: perf stat ... -- time -f "..." -o tmpfile -- original_command
             perf_cmd = [
                 "perf", "stat", "-j", "-o", perf_tmp_path,
-                "-e", "duration_time",  # wall-clock time
                 "-e", "task-clock",     # cpu time
                 "-e", "instructions",   # instruction count
                 "--"
@@ -521,7 +517,10 @@ def measure_perf_with_fallback(
             perf_env = (env or os.environ).copy()
             perf_env["LC_ALL"] = "C"  # Ensure perf outputs valid JSON
 
-            # Run with nested perf + time
+            # Run with nested perf + time. The wall time is measured here: perf's
+            # duration_time is 0 for a workload without -a (perf 7.3), and -a
+            # would count task-clock and instructions system-wide.
+            start_wall_time = time.time()
             result = _run_process(
                 full_cmd,
                 cwd=cwd,
@@ -531,6 +530,7 @@ def measure_perf_with_fallback(
                 timeout=timeout,
                 bound_output=bound_output,
             )
+            wall_time = time.time() - start_wall_time
 
             # Parse perf output
             perf_metrics = {}
@@ -548,7 +548,7 @@ def measure_perf_with_fallback(
                                     value = float(data["counter-value"])
                                     unit = data.get("unit", "")
 
-                                    if event in ["duration_time", "task-clock"]:
+                                    if event == "task-clock":
                                         # Time events are in nanoseconds by default
                                         if unit == "msec":
                                             value *= 1e-3
@@ -578,9 +578,7 @@ def measure_perf_with_fallback(
                 pass
 
             # Extract metrics with fallbacks
-            # Recent perf versions (7.3) report a duration_time of 0 for a
-            # workload without -a, so measure the wall time ourselves then
-            metrics["wall_time"] = perf_metrics.get("duration_time") or (time.time() - start_wall_time)
+            metrics["wall_time"] = wall_time
             metrics["cpu_time"] = perf_metrics.get("task-clock", 0.0)
             metrics["instructions"] = perf_metrics.get("instructions", 0)
 
@@ -603,6 +601,7 @@ def measure_perf_with_fallback(
 
     if not use_perf:
         # Final fallback: run normally and measure wall time only
+        start_wall_time = time.time()
         result = _run_process(
             cmd,
             cwd=cwd,
