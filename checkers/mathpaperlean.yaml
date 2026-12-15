@@ -1,0 +1,15 @@
+description: |
+  MathPaperLean is an experimental C++20 checker for Lean 4 exports.
+  It compares expressions with pending substitutions before constructing
+  the substituted terms. Inconclusive comparisons use the full conversion
+  procedure. The Arena invocation treats input axioms as premises and
+  checks the original theorem bodies in a single pass.
+  Developed with OpenAI Codex.
+version: "2.0.0-alpha6"
+language: cpp
+url: https://github.com/Alexispap/MathPaperLean
+ref: main
+rev: 5ca8b89095cf21b78b2d25812b98f66bdc082ae7
+build: make -j1 CXX=g++ LTO=-flto=1 mathpaperlean2
+run: 'exec ./mathpaperlean2 --stream --jobs 1 --test-premises "$IN"'
+threads: 1
