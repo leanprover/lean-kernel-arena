@@ -138,8 +138,10 @@ description: |
   **cured** (PLAN.md part 243): mean now exits 0 on the 632,966-line compact prefix in 42.77 s / 2,169,996 kB
   (previously exit 1 in 42.0-42.9 s / 2.15-2.18 GB, a wrong reject), and exits 0 on the minimized 1,797-record
   cone where it previously exited 1. Disclosed rather than glossed: because the scan no longer stops there,
-  mean produces **no verdict inside the 4 GB / 600 s lane on the full compact export** — `timeout` at
-  600.17 s / 2,842,328 kB (bean: 600.45 s / 3,472,184 kB). A wall is not a claim about the export.
+  mean produces **no verdict inside the 4 GB / 600 s lane on the full compact export** — at the current
+  `rev` a `timeout` at 600.09 s / 1,662,392 kB (at `ae27ea119fe8` it was 600.17 s / 2,842,328 kB; bean was
+  600.45 s / 3,472,184 kB and now aborts at the 4 GB ceiling at 464.74 s / 3,721,892 kB). A wall is not a
+  claim about the export.
   RE-MEASURED 2026-12-12 at `ae27ea119fe8` (grh battery, PLAN part 343; exit codes only): the 84,681 prefix
   accepts in 2.11 s / 178,888 kB at 2 GB; the 632,966 prefix still ACCEPTS at the 4 GB envelope — 339.08 s /
   3,302,364 kB (the `f81452e9`-era wall was 42.77 s; part of the drift is P8b's kernel-side memo memory, part is
@@ -149,6 +151,17 @@ description: |
   at 4 GB (549.36 s / 3,634,916 kB); the full compact and readable exports abort at the 2 GB ceiling in ~48 s
   (134; peaks 1.60-1.62 GB) instead of riding the 600 s wall — class moved from wall to memory, verdict direction
   unchanged. Peak RSS remains the comparable metric.
+  RE-MEASURED 2026-12-15 at `9e31386af7a6` (P9f context-return cure + P9g C3 stuck-ness memo landed; grh
+  battery, PLAN part 437; exit codes only): the 84,681 prefix accepts in 3.02 s / 157,804 kB at 2 GB; the
+  632,966 prefix ACCEPTS at both envelopes now — 78.13 s / 1,213,216 kB at 4 GB (the `ae27ea119fe8` drift
+  to 339.08 s / 3,302,364 kB is fully recovered) and — a class flip — 76.62 s / 1,232,660 kB ACCEPT at
+  2 GB (was a 134 abort); the 904,402 prefix aborts at 2 GB (134 at 535.99 s / 1,646,828 kB) and rides
+  the wall at 4 GB (no verdict by 900.10 s / 1,742,220 kB under a 900 s harness cap) instead of the
+  previous 456.31 s abort; on the whole compact export the class moves back from memory to wall at both
+  envelopes (2 GB: 600.08 s / 1,617,912 kB; 4 GB: 600.09 s / 1,662,392 kB); on the whole readable export
+  mean aborts at 2 GB (134 at 530.04 s / 1,639,912 kB); the challenge-export rows stay as measured at
+  `ae27ea119fe8` — that asset is no longer on the measurement box and was not re-run at this head
+  (PLAN part 397 skip note). Peak RSS remains the comparable metric.
   (b) the divergence at declaration 904,402 (`thm Fintype.subsingleton`) is **closed at this head** (open
   at every earlier head; history kept): mean previously exited 1 on the minimized 114,981-record / 6.71 MB
   cone while our leanchecker 4.36.0 exited 0 — re-measured 2026-12-12 at `ae27ea119fe8`: mean exit 1 in
@@ -204,7 +217,7 @@ description: |
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
-rev: 5943ac4d75402e666891f78cae2ad02e4fa798a0
+rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
   # Re-pinned 2026-12-14c to the P9f-cure head 5943ac4d7540 — CI-CONFIRMED (CI 49423912719 GREEN, 0 failed steps;
   # five-leg gate green incl. all 227 pins; locgate kernel 939 / kernel+mean 1,618 code-only; the shared kernel
   # carries the P9f cure, mean's own tier is unchanged by it). Chain beneath: the P9c head 5b2751cdd6ff

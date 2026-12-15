@@ -168,22 +168,30 @@ description: |
   (42.77 s / 2,169,996 kB), and the minimized 1,797-record / 108 KB cone exits 0 in both where both exited 1
   before. **The honest consequence is disclosed rather than glossed:** because bean no longer stops at line
   632,966, it now walks much further and **produces no verdict inside the 4 GB / 600 s lane on the full
-  exports** — bean `timeout` at 600.45 s / 3,472,184 kB and mean `timeout` at 600.17 s / 2,842,328 kB on the
-  whole compact export (94.9 M lines), and bean hits the 4 GB ceiling at 461.11 s / 3,727,160 kB on the
-  904,402-line prefix. A timeout and an allocation abort are envelope artifacts, not claims about the export.
-  RE-MEASURED 2026-12-12 at `ae27ea119fe8` (grh battery, PLAN part 343; exit codes only; lane 2 GB / 600 s, 4 GB
-  where noted): the 84,681 prefix still accepts (bean 1.53 s / 187,628 kB; mean 2.11 s / 178,888 kB; leanchecker
-  0.35 s). The 632,966 prefix: bean ACCEPTS at the 4 GB envelope (123.25 s / 3,241,124 kB) but aborts at the 2 GB
-  ceiling (exit 134, 55.09 s / peak 1,735,304 kB; same-session rep 56.78 s — a memory-class decline, not a wrong
-  verdict). The pre-P8 battery row there was exit 0 at 2 GB, so the 2 GB headroom cost of P8b is real: the 1M whnf
-  memo caps landed to keep the pinned CI loop-reject inside its 30 s lane (parts 324/328) spend roughly 1.5 GB
-  more on grh-scale scans; at this head the loop pin itself measures 17.14 s / 736,480 kB and every pinned-corpus
-  wall is in-lane (fueled 148.23 s, grind 21.99 s, deep-n21 58.58 s, pair-n7 79.76 s). On the 904,402 prefix bean
-  aborts at both envelopes (2 GB 134; 4 GB 134 at 174.44 s / 3,735,396 kB) and mean at 4 GB (456.31 s /
-  3,620,608 kB); on the whole compact and readable exports bean and mean now hit the 2 GB ceiling in ~48-57 s
-  (134; peaks 1.60-1.74 GB) instead of running the 600 s time wall — the failure class moved from wall to memory,
-  not the verdict direction; the challenge export likewise aborts for bean at 2 GB and for mean at 4 GB (549.36 s
-  / 3,634,916 kB) while leanchecker 4.36.0 accepts it in 37.70 s / 576,920 kB.
+  exports** — bean aborts at the 4 GB ceiling on the whole compact export (94.9 M lines) at 464.74 s /
+  3,721,892 kB, and mean rides the wall (`timeout` 600.09 s / 1,662,392 kB). A timeout and an allocation
+  abort are envelope artifacts, not claims about the export.
+  RE-MEASURED 2026-12-15 at `9e31386af7a6` (P9f context-return cure + P9g C3 stuck-ness memo landed; grh
+  battery, PLAN part 437; exit codes only; lane 2 GB / 600 s, 4 GB where noted): the 84,681 prefix accepts
+  (bean 1.56 s / 187,056 kB; mean 3.02 s / 157,804 kB; leanchecker 0.35 s). The 632,966 prefix: bean
+  ACCEPTS at the 4 GB envelope in 44.87 s / 2,013,464 kB (was 123.25 s / 3,241,124 kB at `ae27ea119fe8`)
+  but still aborts at the 2 GB ceiling (134, 45.41 s / 1,732,240 kB — a memory-class decline, not a wrong
+  verdict; the P8b memo-cap headroom cost of part 343 remains, slightly improved). mean now ACCEPTS at
+  both envelopes: 78.13 s / 1,213,216 kB at 4 GB (was 339.08 s / 3,302,364 kB) and — a class flip —
+  76.62 s / 1,232,660 kB at 2 GB (was a 134 abort). On the 904,402 prefix bean aborts at both envelopes
+  (2 GB 134 at 44.36 s / 1,732,676 kB; 4 GB 134 at 465.13 s / 3,721,768 kB) and mean aborts at 2 GB
+  (134 at 535.99 s / 1,646,828 kB) while at 4 GB it now rides the wall (no verdict by 900.10 s /
+  1,742,220 kB under a 900 s harness cap; timeout-class at the 600 s lane) instead of the previous 4 GB
+  abort at 456.31 s / 3,620,608 kB — deeper walking, no verdict either way. On the whole compact export
+  bean hits the 2 GB ceiling at 39.55 s / 1,731,100 kB and mean rides the 600 s wall (124-class, 600.08 s
+  / 1,617,912 kB) — mean's failure class moved from memory back to wall on compact at this head. On the
+  whole readable export both abort at the 2 GB ceiling: bean 134 at 73.78 s / 1,731,872 kB, mean 134 at
+  530.04 s / 1,639,912 kB. Pinned-corpus walls at this head are all in-lane (loop-reject pin 18.04 s /
+  744,328 kB in its fast mode — this fixture is bimodal at 18–31.5 s across runs, disclosed; fueled
+  162.13 s, grind 25.54 s, deep-n21 59.95 s / 1,168,208 kB, pair-n7 80.00 s). The challenge-export rows
+  stay as measured at `ae27ea119fe8` (bean 2 GB abort; mean 2 GB 47.41 s, 4 GB 549.36 s / 3,634,916 kB) —
+  that asset is no longer on the measurement box and was not re-run at this head (PLAN part 397 skip
+  note); leanchecker 4.36.0 accepts it in 37.70 s / 576,920 kB.
   (b) **Divergence #3 — open at every head before 2026-12-14, CLOSED at this head**: declaration 904,402,
   `thm Fintype.subsingleton`,
   minimized by a cone-closure tool to 114,981 records / 6.71 MB, where bean and mean both previously exited 1
@@ -196,10 +204,12 @@ description: |
   `Nat.mul_assoc` telescope meeting bean-local open replacements built in the wrong relative world. bean
   and mean now exit 0 on the cone family: sub_cone / sub_cone_min / readable_cone904402 each flipped 1 -> 0,
   each lean-adjudicated with our leanchecker 4.36.0 exit 0 on the same solutions, and a 227-pin A/B
-  differential sweep across the old/new binaries showed zero verdict regressions.
+  differential sweep across the old/new binaries showed zero verdict regressions. Re-certified 2026-12-15
+  at `9e31386af7a6`: all six cone fixtures exit 0 (bean 2.75 / 2.75 / 0.02 s; mean 4.74 / 4.78 / 0.11 s;
+  PLAN part 437 cert ladder).
   (c) Two earlier divergences stay fixed and are re-confirmed by this landing: the `hints:"abbrev"` family at
   readable/compact 84,681 and Sutherland-original 84,207 (era-aware interning, increment 12) — the 84,681
-  compact prefix still exits 0 in 1.39 s / 176 kB, so the cure did not re-open it — and record 1,299,897
+  compact prefix still exits 0 (1.56 s / 187,056 kB at `9e31386af7a6`), so the cure did not re-open it — and record 1,299,897
   (faithful 4.36 universe-level semantics, increment 13').
   (d) **Reference labelling** (repo owner ruling, PLAN.md part 242): "the reference" means the arena's
   *published* rows. These grh exports are not arena tests, so no published row exists for them, and every
@@ -207,7 +217,8 @@ description: |
   published result.
   (e) No **false-accept** divergence is currently known, and on the pinned corpus bean's verdicts now coincide
   fixture-by-fixture with the arena reference's: 123 accept, 77 reject, 2 with no verdict on either side (measured
-  2026-12-09 at this head, PLAN.md part 274). What remains open is over-strictness in the ordinary sense (bean
+  2026-12-09 at this head, PLAN.md part 274; re-confirmed 2026-12-15 at `9e31386af7a6`, where all 227 pins
+  match their expected verdicts, PLAN part 437). What remains open is over-strictness in the ordinary sense (bean
   rejects where the reference accepts, item (b)) and, disclosed in (g), abstention where the reference has a verdict.
   The class that was once unsound — false accepts — was found once and closed: measured 2026-12-07 on
   the arena's LIVE corpus (each export sha256-matched to its published test), bean accepted two exports that
@@ -285,7 +296,7 @@ description: |
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
-rev: 5943ac4d75402e666891f78cae2ad02e4fa798a0
+rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
   # Re-pinned 2026-12-14c to the P9f-cure head 5943ac4d7540 — CI-CONFIRMED (CI 49423912719 GREEN, 0 failed steps;
   # five-leg gate green: runtest 0, corpora all 227, bare ocamlopt 3,487,400 B, locgate 537/939/1476/1617
   # code-only; crowbar 10,000,000 runs per family rc=0, 10/10 PASS). Landing chain beneath: the P9c head
