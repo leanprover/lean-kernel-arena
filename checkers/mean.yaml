@@ -50,11 +50,11 @@
 # surfaces as crash class 3, never a verdict).
 description: |
   **mean** — the industrial-scale sibling of `bean`: the *same* audited
-  1,300-line shared kernel functor (`Kernel.Make`, the identical code bean
-  audits) over an 812-line tier: a Zarith-based hash-consing backend,
+  1,307-line shared kernel functor (`Kernel.Make`, the identical code bean
+  audits) over an 864-line tier: a Zarith-based hash-consing backend,
   an id-indexed streaming scanner sized for the 93M-fragment grh-compact export
   (pure-map cold tables since P6a), a shared DAG scheduler, and a streaming
-  driver: 2,164 audited lines total (1,617 on the code-only gate metric). What the audited code actually calls, in full: **Zarith** for Nat
+  driver: 2,171 audited lines total (1,619 on the code-only gate metric). What the audited code actually calls, in full: **Zarith** for Nat
   bignums (`Z.add/Z.mul/Z.of_string`, decimal literals), **hc** for hash-consing
   (one canonical node per distinct structure — a Lean export is an arena DAG and a
   plain ADT re-expands it), and **yojson** as the NDJSON ingest layer (bean's
@@ -108,9 +108,10 @@ description: |
   lane); the owner ruled on 2026-12-09 to restore its `slow-ok` tag and to raise the slow lane's ceiling from
   4 GB to 6 GB (PLAN.md parts 267-268). mean's own verdict on that fixture is unchanged by the ruling.
   **This draft remains on publication hold**, pending the owner's sign-off to submit. mean's heavy-fixture
-  walls are from the 2026-12-08 batch at `5cf18d76` on byte-identical tiers (grind-ring-5 23.45 s / 1,210,484 kB,
-  fueled-chain 146.38 s / 2,943,672 kB, magma-list-deep-n21 67.39 s / 1,046,268 kB, magma-list-pair-n7 154.22 s /
-  2,311,192 kB; magma-list-deep-n36 rides the full 600 s lane without a verdict, 600.07 s / 2,287,932 kB;
+  walls were re-measured 2026-12-15 at `9e31386af7a6` (4 GB envelope, exit codes only; PLAN part 437):
+  grind-ring-5 50.56 s / 1,015,232 kB, fueled-chain 243.41 s / 1,735,188 kB, magma-list-deep-n21 106.67 s /
+  788,928 kB, magma-list-pair-n7 166.15 s / 1,250,488 kB; magma-list-deep-n36 and magma-list-pair-n21 ride
+  the full 600 s lane without a verdict (600.12 s / 1,243,776 kB and 600.08 s / 1,371,844 kB);
   reject/decline codes identical to bean's). Peak RSS, not wall, is the comparable metric on this
   box: the same bean binary on pair-n7 measured 180.53 s and 74.75 s the same day at peaks agreeing to 0.03 %. grh-lean torture (P5; rows below re-measured at the landing commit with the context-alignment cure in place, PLAN.md part 243): Sernau's
   compact export (5.17 GB, 94.9M lines) produces **no verdict** for mean inside the 4 GB / 600 s lane —
@@ -179,7 +180,8 @@ description: |
   (e) No **false-accept** divergence is currently known, and on the pinned corpus mean's verdicts coincide with
   the arena reference's exactly — through the 404-row bean<->mean differential (0 divergences, 0 crashes) and
   bean's fixture-by-fixture agreement with leanchecker (123 accept / 77 reject / 2 no-verdict on both sides;
-  measured 2026-12-09 at this head, PLAN.md part 274). What is open is over-strictness (item (b) on the grh
+  measured 2026-12-09 at the then-head, PLAN.md part 274; re-confirmed 2026-12-15 at `9e31386af7a6`, where all
+  227 pins match (PLAN part 437). What is open is over-strictness (item (b) on the grh
   exports, and a live-corpus instance in bean's item (b)) and, disclosed rather than glossed, **abstention
   where the reference has a verdict** — now CURED: on the arena's LIVE corpus mean and bean both used to exit 2 on
   `bad/bugs/rec-type-proof-irrel` ("recursor synthesis mismatch", 0.02 s) while our leanchecker 4.36.0 exits 1
@@ -211,14 +213,26 @@ description: |
     structurally identical expressions can be different physical nodes; physical node identity is therefore not a
     maintained invariant past that boundary. Judgment is content-based throughout and no verdict depends on it: at
     10,000,000 fuzz runs per family the intern-recycle churn was observable as a `whnf-idempotent` representation
-    difference, and the landed cure at this rev (kernel stuck sites returning the source expression when nothing
-    foreign is carried, PLAN part 422) removes that observation outright - the campaign is now 10/10 PASS at that
-    depth. The intern-table boundary itself is unchanged and is a memory-bounding choice, not an oversight.
+    difference, and the landed cures at this rev — kernel stuck sites returning the source expression when nothing
+    foreign is carried (PLAN part 422) plus the C3 stuck-ness memo that answers cached stuck queries with the
+    CURRENT input expression (PLAN parts 435/437) — remove that observation: at this rev the `whnf-idempotent`
+    family runs 10,000,000 fuzz runs with zero counterexamples. Crowbar coverage at this rev is stated under the
+    owner-named standing crowbar envelope (ruling 2026-12-15: a capped 7.4 GB / 1200 s leg — the uncapped 10 M
+    campaign needs more resident memory than the current measurement host can safely supply): the campaign ends
+    with families 1–7 PASS, zero FAILs, then an allocation abort inside family 8 (`differential-defeq`, whose
+    demand at 10 M exceeds ~7.1 GB at any head we have measured — the same death envelope as the previous head on
+    the same host). Uncapped 10/10 PASS at this depth was demonstrated at the previous rev `5943ac4d7540` on a
+    roomier host (2026-12-14). The intern-table boundary itself is unchanged and is a memory-bounding choice,
+    not an oversight.
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
 rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
-  # Re-pinned 2026-12-14c to the P9f-cure head 5943ac4d7540 — CI-CONFIRMED (CI 49423912719 GREEN, 0 failed steps;
+  # Re-pinned 2026-12-15 to the P9g-C3 head 9e31386af7a6 — CI-CONFIRMED (run 49621438660 GREEN: attempt 1 red on
+  # the flip-fixture dice, ONE named honest rerun, attempt 2 GREEN all steps, plus a third clean attempt; five-leg
+  # gate green incl. all 227 pins; locgate kernel 940 / kernel+mean 1,619 code-only; the shared kernel carries the
+  # P9f cure plus the P9g C3 stuck-ness memo, mean's own tier unchanged). Prior pin: the P9f-cure head
+  # 5943ac4d7540 — CI-CONFIRMED (CI 49423912719 GREEN, 0 failed steps;
   # five-leg gate green incl. all 227 pins; locgate kernel 939 / kernel+mean 1,618 code-only; the shared kernel
   # carries the P9f cure, mean's own tier is unchanged by it). Chain beneath: the P9c head 5b2751cdd6ff
   # (CI 49274098373 GREEN) atop the P9d M3

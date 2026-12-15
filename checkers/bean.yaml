@@ -11,13 +11,13 @@
 # 2,000 on the code-only metric (raw reported; owner ruling 2026-12-10). Purity ledger at this head
 # (scripts/purity-check.sh, report mode; bounded audit per PURE_CONTRACT, taxonomy of refs/caches as in the ledger
 # below): kernel 40 / bean 97 / mean 141, total 278; `Obj.magic` kernel 3, all hashing-only, never compared;
-# `Obj.obj` mean 1 (the scanner's backend-parcel drain). Gate legs at this head (2026-12-14 five-leg land gate,
+# `Obj.obj` mean 1 (the scanner's backend-parcel drain). Gate legs at pin head 5943ac4d7540 (2026-12-14 five-leg land gate,
 # all 227 pins match, slow lane 6 GB / 600 s; walls carry the host-spread caveat in ../README.md, peaks are the
 # stable numbers): fueled-chain 258.89 s / 2,831,972 kB, grind-ring-5 25.04 s / 1,204,132 kB, magma-list-deep-n21
 # 58.38 s / 1,062,980 kB (owner ruling (c): an in-scope capability case, accepted in its slow lane), pair-n7
 # 78.91 s / 1,791,872 kB; deep-n36 600.15 s / 2,108,992 kB and pair-n21 600.14 s / 3,000,412 kB honest timeouts,
-# declared via `declines:` below. Firewall leg at this head: bare-ocamlopt bean binary 3,487,400 B (zero -I flags,
-# no findlib). Crowbar campaign at this head RAN 2026-12-14 (`-r 10,000,000` runs per family, 10 families):
+# declared via `declines:` below. Firewall leg at that head: bare-ocamlopt bean binary 3,487,400 B (zero -I flags,
+# no findlib). Crowbar campaign at that head RAN 2026-12-14 uncapped (`-r 10,000,000` runs per family, 10 families):
 # **rc=0, 10/10 PASS**, `whnf-idempotent` included. History, because it is part of what we verified: the same
 # campaign at the previous head `5b2751cdd6ff` FAILED `whnf-idempotent` on a deterministic counterexample — two
 # render-identical succ-towers with `expr_eq` (node-id identity) FALSE while `is_def_eq` is TRUE. Diagnosed (PLAN
@@ -83,9 +83,9 @@
 # false; `ocaml` is already an allowed language. lka.py maps exit 0/1/2 to
 # accepted/rejected/declined, which is exactly bean's own convention.
 description: |
-  **bean** — a full Lean 4 kernel verifier in 1,995 auditable OCaml lines
-  (a 1,300-line shared kernel functor plus a 695-line backend, scanner and
-  driver; 1,475 on the code-only gate metric), built by a single bare `ocamlopt -O2` command with **no library
+  **bean** — a full Lean 4 kernel verifier in 2,002 auditable OCaml lines
+  (a 1,307-line shared kernel functor plus a 695-line backend, scanner and
+  driver; 1,477 on the code-only gate metric), built by a single bare `ocamlopt -O2` command with **no library
   dependencies at all** — OCaml stdlib only, so bean adds no external TCB.
 
   bean reads lean4export NDJSON streams and re-derives rather than trusts them:
@@ -115,14 +115,19 @@ description: |
   over a Zarith backend.
 
   bean is single-threaded and declines (exit 2) instead of guessing: Nat
-  literals over 10,000 decimal digits, oversized String literals, `Nat.pow` and `Nat.shiftLeft` whose **result**
-  would exceed that 10,000-digit cap (exponent and shift count are capped at 10⁷ too; `0 <<< k = 0` is the exact
-  exception Lean itself has), recursion past its 12,000-frame depth cap,
-  and malformed ingest. Current measured results on the arena corpus (at `main`'s landed head
-  `ae27ea119fe8…`: `corpora-check` rc=0, "all **227** pinned fixtures match" — 131 accept, 94 reject, 2 honest
-  beyond-harness `timeout` rows, the 25 newly committed live fixtures included; `dune runtest
-  --force` rc=0 — four suites, **64 tests**; bare-`ocamlopt` and `loc-check` legs rc=0; **CI green**, run
-  48978920272; the same batch was green at every parent landing of this chain — P6a `fc116203` (run 48969837100)
+  literals over 10,000 decimal digits, String literals outside its exact UTF-8 claims,
+  and malformed ingest. `Nat.pow` and `Nat.shiftLeft` with counts over 10⁷ on nonzero
+  bases are NOT declined and never approximated — bean grinds them exactly, where an
+  honest timeout/OOM is the outcome (owner ruling 12a; `0 <<< k = 0` and `0^k = 0` stay
+  exact fast paths, as in Lean). There is NO internal recursion depth cap — the former
+  hardcoded 12,000-frame cap was retired 2026-12-12 (ruling 12a): deep recursion grinds
+  exactly on explicit work stacks, and a real stack exhaustion exits 3, a crash class
+  that is never a verdict. Current measured results on the arena corpus (re-verified 2026-12-15 at `main`'s landed
+  head `9e31386af7a6…`: `corpora-check` rc=0, "all **227** pinned fixtures match" — 131 accept, 94 reject, 2 honest
+  beyond-harness `timeout` rows, the 25 newly committed live fixtures included; **CI green**, run 49621438660; the
+  same verdict batch was first measured at `ae27ea119fe8…` (`dune runtest --force` rc=0 — four suites,
+  **64 tests**; bare-`ocamlopt` and `loc-check` legs rc=0; CI green, run 48978920272) — green at every parent
+  landing of this chain too — P6a `fc116203` (run 48969837100)
   and P8b `609413da` (run 48952679364) — and at the install head `9ba2de1d…` (run 48452630443): bean's 202 arena-pinned verdicts — 123 accept, 77 reject, and the 2
   fixtures declared below — agree **fixture by fixture** with the arena's own reference, Lean 4.36.0's `leanchecker
   --from-export` measured at the official 4 GB / 600 s sweep envelope (its whole 202-fixture column ran in 77 s and
@@ -136,7 +141,7 @@ description: |
   (`good/perf/grind-ring-5` `expected=accept got=timeout`, CI run 48208013147) is closed by the owner's ruling of
   2026-12-09: the fixture is back in the slow lane and the slow lane's ceiling was raised from 4 GB to 6 GB.
   bean verified it in 27.94 s / 1,049,700 kB on the development box and 29.30 s / 1,049,748 kB on GitHub's runner at
-  `1222f7088d59`; at this head the same fixture measures 19.64 s / 1,052,088 kB in the gate's slow lane
+  `1222f7088d59`; at that head the same fixture measures 19.64 s / 1,052,088 kB in the gate's slow lane
   (uncontended `corpora-check` run, 2026-12-09 17:50-18:15Z, whole-corpus rc=0); the default 2 GB / 30 s lane is unchanged for every other fixture, and no perf
   work was spent on it. **This draft remains on publication hold**, not submitted.
   PLAN.md parts 243 and 247, both 2026-12-08. The slow-lane numbers below are quoted from TWO green gate runs on
@@ -187,7 +192,9 @@ description: |
   / 1,617,912 kB) — mean's failure class moved from memory back to wall on compact at this head. On the
   whole readable export both abort at the 2 GB ceiling: bean 134 at 73.78 s / 1,731,872 kB, mean 134 at
   530.04 s / 1,639,912 kB. Pinned-corpus walls at this head are all in-lane (loop-reject pin 18.04 s /
-  744,328 kB in its fast mode — this fixture is bimodal at 18–31.5 s across runs, disclosed; fueled
+  744,328 kB in its fast mode — the fixture is bimodal (typical 18.0 s, occasional 24.8–31.5 s slow mode,
+  peak constant ~744 MB in both modes) and was retagged to the 4 GB / 300 s slow-ok lane by owner ruling
+  2026-12-15, so both modes verify in-lane; fueled
   162.13 s, grind 25.54 s, deep-n21 59.95 s / 1,168,208 kB, pair-n7 80.00 s). The challenge-export rows
   stay as measured at `ae27ea119fe8` (bean 2 GB abort; mean 2 GB 47.41 s, 4 GB 549.36 s / 3,634,916 kB) —
   that asset is no longer on the measurement box and was not re-run at this head (PLAN part 397 skip
@@ -290,14 +297,27 @@ description: |
     structurally identical expressions can be different physical nodes; physical node identity is therefore not a
     maintained invariant past that boundary. Judgment is content-based throughout and no verdict depends on it: at
     10,000,000 fuzz runs per family the intern-recycle churn was observable as a `whnf-idempotent` representation
-    difference, and the landed cure at this rev (kernel stuck sites returning the source expression when nothing
-    foreign is carried, PLAN part 422) removes that observation outright - the campaign is now 10/10 PASS at that
-    depth. The intern-table boundary itself is unchanged and is a memory-bounding choice, not an oversight.
+    difference, and the landed cures at this rev — kernel stuck sites returning the source expression when nothing
+    foreign is carried (PLAN part 422) plus the C3 stuck-ness memo that answers cached stuck queries with the
+    CURRENT input expression (PLAN parts 435/437) — remove that observation: at this rev the `whnf-idempotent`
+    family runs 10,000,000 fuzz runs with zero counterexamples. Crowbar coverage at this rev is stated under the
+    owner-named standing crowbar envelope (ruling 2026-12-15: a capped 7.4 GB / 1200 s leg — the uncapped 10 M
+    campaign needs more resident memory than the current measurement host can safely supply): the campaign ends
+    with families 1–7 PASS, zero FAILs, then an allocation abort inside family 8 (`differential-defeq`, whose
+    demand at 10 M exceeds ~7.1 GB at any head we have measured — the same death envelope as the previous head on
+    the same host). Uncapped 10/10 PASS at this depth was demonstrated at the previous rev `5943ac4d7540` on a
+    roomier host (2026-12-14). The intern-table boundary itself is unchanged and is a memory-bounding choice,
+    not an oversight.
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
 rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
-  # Re-pinned 2026-12-14c to the P9f-cure head 5943ac4d7540 — CI-CONFIRMED (CI 49423912719 GREEN, 0 failed steps;
+  # Re-pinned 2026-12-15 to the P9g-C3 head 9e31386af7a6 — CI-CONFIRMED (run 49621438660 GREEN: attempt 1 red on
+  # the flip-fixture dice, ONE named honest rerun, attempt 2 GREEN all steps, plus a third clean attempt; five-leg
+  # gate green: runtest 0 (4 suites), corpora all 227 (131 accept, 94 reject, 2 beyond-harness timeouts), bare
+  # ocamlopt 3,487,784 B, locgate 940/537/1477/1619 code-only; crowbar 10M runs per family under the owner-named
+  # capped 7.4 GB / 1200 s envelope: whnf-idempotent zero counterexamples, families 1-7 PASS, family-8 memory
+  # death — disclosed in the description). Prior pin: the P9f-cure head 5943ac4d7540 — CI-CONFIRMED (CI 49423912719 GREEN, 0 failed steps;
   # five-leg gate green: runtest 0, corpora all 227, bare ocamlopt 3,487,400 B, locgate 537/939/1476/1617
   # code-only; crowbar 10,000,000 runs per family rc=0, 10/10 PASS). Landing chain beneath: the P9c head
   # 5b2751cdd6ff (CI 49274098373 GREEN) atop the P9d M3 eviction landings (parts 366+) atop the P9b reshaping.
