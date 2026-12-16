@@ -1,1 +1,0 @@
-mutation { t1: resolveReviewThread(input: { threadId: "PRRT_kwDOQ0uF9s7E2_ai" }) { thread { isResolved } } t2: resolveReviewThread(input: { threadId: "PRRT_kwDOQ0uF9s7E3Byn" }) { thread { isResolved } } }
