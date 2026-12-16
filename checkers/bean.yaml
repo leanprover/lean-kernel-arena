@@ -28,7 +28,10 @@ ref: main
 rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
   # CI-confirmed head of `main`: five-leg gate and CI green at this rev; measurements at this rev are recorded in the repo.
 build: |
-  ocamlopt -O2 kernel/kernel.ml bean/bean_backend.ml bean/bean_scanner.ml bean/bean.ml -o bean
+  mkdir -p bean_build
+  cp kernel/kernel.ml bean/bean_backend.ml bean/bean_scanner.ml bean/bean.ml bean_build/
+  cd bean_build && ocamlopt -O2 -o bean kernel.ml bean_backend.ml bean_scanner.ml bean.ml && cd ..
+  cp bean_build/bean ./bean
 # bean exits 2 (which the arena records as `declined`) even on a wrong argument count or an
 # unopenable input, so the run line proves the fixture exists and exits 3 (`error`) otherwise.
 run: 'if [ ! -f "$IN" ]; then echo "bean: fixture not found: $IN" >&2; exit 3; fi; ./bean "$IN"'
