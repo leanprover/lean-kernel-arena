@@ -41,10 +41,10 @@ description: |
   reference it reads, and builds the quotient package and every recursor
   itself before comparing them with the file.
 language: rust
-version: "0.3.5"
+version: "0.3.6"
 url: https://github.com/jasisz/gruszka
-ref: v0.3.5
-rev: 5f61b5dceaacf54d9ef0ef8585c370f3498e7278
+ref: v0.3.6
+rev: bdaa3bd671f9a436fbb9b890cebc753ef8cd849b
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
