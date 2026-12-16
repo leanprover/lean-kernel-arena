@@ -4,77 +4,29 @@
 # are in the repo: https://github.com/paul-snively/mean-bean (README.md, PLAN.md, tests/).
 
 description: |
-  **bean** — a full Lean 4 kernel verifier in about 2,000 auditable OCaml lines
-  (a 1,307-line shared kernel functor plus a 695-line backend, scanner and driver),
-  built by one bare `ocamlopt -O2` command against the OCaml standard library:
-  **zero library dependencies, no external TCB**.
+  **bean**, as in "smol bean," is a full Lean 4 kernel verifier with its top priority
+  being fulfilling the [de Bruijn criterion](https://en.wikipedia.org/wiki/De_Bruijn_criterion).
+  It does so by being 2,000 LOC or less and having no dependencies beyond OCaml's Stdlib.
+  It is intended to be auditable by a CS undergrad who has developed a compiler in OCaml
+  as a term project, worked through [The Little Typer](https://www.amazon.com/Little-Typer-MIT-Press/dp/0262536439/ref=sr_1_1?sr=8-1),
+  and has studied Lean's type system in some depth, in a single sitting atop Ballmer Peak.
+  bean is naïve in that it doesn't make extraordinary efforts to manage memory or use
+  multiple cores. Its intended purpose is primarily educational, although it is a
+  _complete_ verifier in the sense that no features of Lean 4 have been deliberately
+  left unimplemented.
 
-  bean re-derives rather than trusts the export: supplied flags (`isUnsafe`, `k`,
-  structure flags, recursor arities, flattened computation rules) are used only to
-  *decline* (exit 2) what bean does not verify or to *reject* unsafe and partial
-  declarations; the typing rules, inductive and recursor shapes, quotient constants
-  and every computation rule are re-checked kernel-side. Definitional equality
-  follows Lean 4.36's `type_checker.cpp` algorithm — δ-free `whnf_core` at every
-  pair, `lazy_delta` unfolding at stuck pairs, args-first congruence with failure
-  memo and unfold-both fallback, proof irrelevance for `Prop`, structure eta,
-  unit-like types, Nat/String literal extensions — and mirrors its universe-level
-  treatment (`level.cpp`) exactly, including its deliberate incompleteness on raw
-  `imax` nodes. Nat arithmetic (up to 10⁹-limb decimal integers) is computed by
-  bean itself and policed against GMP through the differential with `mean`.
-
-  Verdicts are exit codes: 0 accept, 1 reject, 2 decline. bean abstains rather than
-  guesses (Nat literals over 10,000 decimal digits, String literals outside its
-  exact UTF-8 handling, malformed ingest) and never turns a wall-clock or memory
-  limit into a verdict. There is no recursion-depth cap: deep recursion grinds on an
-  explicit work stack; a true stack exhaustion is a crash class (exit 3), never a
-  verdict.
-
-  Results, measured at this rev. All 227 fixtures pinned in the repo match their
-  expected verdicts (131 accept, 94 reject, 2 declined below); those expectations
-  were set from the arena reference, leanchecker 4.36.0 at the official 4 GB /
-  600 s envelope, and on the 202 fixtures from the released arena corpus bean
-  agrees with that reference fixture by fixture (123 accept / 77 reject / 2 with
-  no verdict on either side). Crowbar fuzz campaign at this rev, 10,000,000 runs
-  per family: `whnf-idempotent` zero counterexamples, families 1–7 PASS; the
-  `differential-defeq` family's memory demand exceeds the fuzzing host's cap and
-  truncates there — disclosed. Four test suites (unit, property, differential,
-  in-process parity) plus the pinned-corpus verdict gate run in CI on every push.
-
-  bean is a reference oracle: deliberately simple, so it is slower than leanchecker.
-  Measured at this rev (peak RSS, not wall, is the reproducible metric on shared
-  hardware): grind-ring-5 25 s / 1.0 GB, magma-list-deep-n21 60 s / 1.2 GB,
-  magma-list-pair-n7 80 s / 1.8 GB, fueled-chain 162 s / 1.7 GB; on fixtures where
-  the arena's own per-test limit is stricter bean would be recorded `timeout`, which
-  is a harness artifact, never a bean verdict.
-
-  Known limitations, disclosed:
-
-  - On the full grh-lean RH export (94.9M lines) bean produces **no verdict** inside
-    4 GB / 600 s — a wall-clock kill or a memory abort, envelope artifacts, not
-    claims about the export. Its first 84,681 lines accept in 1.6 s / 187 MB and its
-    first 632,966 lines accept in 45 s / 2.0 GB; past 904,402 lines bean aborts at
-    both envelopes. (The minimized sub-proofs at those cut points — a 115k-record
-    cone — do verify, exit 0.)
-  - bean interns every expression it builds and recycles each intern table at
-    1,000,000 entries, so past that boundary physical node identity is not a
-    maintained invariant. Judgment is content-based throughout and no verdict
-    depends on node identity; at this rev the 10M-run whnf-idempotent fuzz family
-    is clean. (This boundary once produced a fuzz-visible representation anomaly
-    at an earlier rev; it was diagnosed, cured kernel-side, and the cure is pinned
-    by the fuzz family and the corpus gate.)
-  - Honest defect history: the only false-accept class ever found — three
-    live-corpus exploits (`bugs/quot-bad-type`, `bugs/inductive-split-all`, found
-    2026-12-07 by testing the live corpus against the reference) — was fixed in the
-    shared kernel and is policed today by committed reject pins. Two over-strict
-    rejects (wrong rejects on grh material) and one abstention on a live exploit
-    (`bad/bugs/rec-type-proof-irrel`) were likewise found on the live corpus, cured,
-    and pinned. **No false accept is currently known.**
+  bean has a more ambitious sibling, **mean**, that adds a few libraries to its Trusted
+  Computing Base to support streaming, more sophisticated memory management, and multicore
+  support, aiming to be an industrial-strength Lean 4 kernel, while _still_ being 2,000
+  LOC or less. mean is intended to verify any Lean 4 export given relatively modest amounts
+  of memory, and by satisfying the de Bruijn criterion, to be one of a few Lean 4 verifiers
+  that can be considered definitive by itself, without comparison to any other verifier.
 
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
 rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
-  # CI-confirmed head of `main` (five-leg gate + CI green at this rev; all numbers above measured here).
+  # CI-confirmed head of `main`: five-leg gate and CI green at this rev; measurements at this rev are recorded in the repo.
 build: |
   ocamlopt -O2 kernel/kernel.ml bean/bean_backend.ml bean/bean_scanner.ml bean/bean.ml -o bean
 # bean exits 2 (which the arena records as `declined`) even on a wrong argument count or an

@@ -3,62 +3,30 @@
 # repo: https://github.com/paul-snively/mean-bean (README.md, PLAN.md, tests/).
 
 description: |
-  **mean** — the industrial-scale sibling of `bean`: the *same* audited 1,307-line kernel
-  functor (`Kernel.Make`, byte-identical to the one `bean` audits) over an 864-line backend
-  tier — hash-consing (`hc`), GMP bignums (`zarith`), streaming NDJSON ingest (`yojson`) —
-  for 2,171 audited OCaml lines total. The trust base is declared and version-pinned in the
-  repo (`tcb.lock`: hc 0.5, zarith 1.14, yojson 2.2.2, domainslib 0.5.0; `domainslib` is
-  pinned but uncalled on the default path — the opt-in multi-worker path uses stdlib
-  `Domain.spawn`). So mean verifies a strictly larger program than bean — and that is the
-  point of submitting the pair: one kernel run over a Stdlib-only backend and over a GMP
-  backend cross-police each other on every fixture (a differential test suite runs in CI on
-  every push; a whole-corpus differential sweep spans all 227 pinned fixtures plus live
-  Nat-shape targets with 0 divergences and 0 crashes).
+  **mean**, as in "lean and mean," is a full Lean 4 kernel verifier with its top priority
+  being fulfilling the [de Bruijn criterion](https://en.wikipedia.org/wiki/De_Bruijn_criterion).
+  It does so by being 2,000 LOC or less and having a small Trusted Computing Base of libraries
+  only for purposes of performance engineering.
+  It is intended to be auditable by a CS undergrad who has developed a compiler in OCaml
+  as a term project, worked through [The Little Typer](https://www.amazon.com/Little-Typer-MIT-Press/dp/0262536439/ref=sr_1_1?sr=8-1),
+  and has studied Lean's type system in some depth, in a single sitting atop Ballmer Peak.
+  mean is industrial-strength: it should verify any Lean 4 export in the world, given enough memory,
+  which it manages carefully (streaming, eviction, etc.). mean is a
+  _complete_ verifier in the sense that no features of Lean 4 have been deliberately
+  left unimplemented.
 
-  mean re-derives rather than trusts the export exactly like bean (derive-don't-trust
-  scanner; supplied flags only ever decline or reject). Checking is driven by a **hybrid
-  pipeline**: declaration lines *register* eagerly in wire order while the kernel check is
-  *deferred* to a shared DAG scheduler — a slot becomes claimable once its published
-  dependencies are Done — and each declaration's JSON is released after its check, keeping
-  memory at streaming scale: mean streams the full 94.9M-line grh-lean RH export at about
-  1.6–1.7 GB resident. Today the scheduler runs serially (one worker, reproducing wire
-  order exactly); multi-worker dispatch is opt-in.
-
-  Verdicts are exit codes: 0 accept, 1 reject, 2 decline; a wall-clock kill or an abort is
-  never turned into a verdict.
-
-  Results, measured at this rev: mean reproduces bean's verdicts on all 227 pinned fixtures
-  (131 accept, 94 reject, 2 declined below) — and, through bean's fixture-by-fixture
-  agreement with leanchecker 4.36.0 at the official 4 GB / 600 s envelope (123 accept /
-  77 reject / 2 no-verdict on the 202 released-corpus fixtures), mean agrees with the
-  reference too. Heavy-fixture walls at this rev (4 GB lane): grind-ring-5 51 s, fueled-chain
-  243 s, magma-list-deep-n21 107 s, magma-list-pair-n7 166 s, peaks 0.8–1.7 GB; where the
-  arena's own per-test limit is stricter mean would be recorded `timeout`, a harness artifact,
-  not a verdict. Crowbar fuzz campaign and envelope disclosures are shared with bean
-  (bean.yaml): at this rev 10,000,000 runs per family, `whnf-idempotent` zero
-  counterexamples, families 1–7 PASS, `differential-defeq` truncating on the fuzzing host's
-  memory cap.
-
-  Known limitations, disclosed — the kernel is shared, so bean.yaml's semantic defect record
-  (fixed false-accept exploits, fixed over-strictness and an abstention, no known false
-  accepts at this rev) applies to mean unchanged. mean's own envelope differs:
-
-  - grh-lean RH export: the 84,681-line prefix accepts in 3 s / 158 MB and the 632,966-line
-    prefix in 78 s / 1.2 GB at *both* 2 GB and 4 GB envelopes; the 904,402-line prefix aborts
-    at 2 GB and stays undecided beyond 900 s at 4 GB; the full 94.9M-line export yields **no
-    verdict** inside 4 GB / 600 s (wall-clock kill at ~1.7 GB — an envelope artifact, not a
-    claim about the export; leanchecker 4.36.0 itself fails the same export at the 4 GB
-    virtual envelope with an out-of-memory panic, and needs 2,082 s / 6.5 GB unbounded).
-  - On `perf/gf3-matrix-product` mean declines (0.28 s) rather than crash, refusing before
-    any large allocation; the reference itself has no verdict on those bytes either.
-  - Universe-level ordering follows Lean 4.36's `level.cpp` faithfully, including its
-    deliberate incompleteness on raw `imax` nodes.
+  mean has a less ambitious sibling, **bean**, that drops the libraries supporting streaming,
+  more sophisticated memory management, and multicore
+  support, aiming to be a pedagogical Lean 4 kernel, while _still_ being 2,000
+  LOC or less. Although bean is simple, it is not a toy, and is intended to verify any Lean 4
+  export it can fit in memory, and by satisfying the de Bruijn criterion, to be one of a few Lean 4
+  verifiers that can be considered definitive by itself, without comparison to any other verifier.
 
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
 rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
-  # CI-confirmed head of `main` (five-leg gate + CI green at this rev; all numbers above measured here).
+  # CI-confirmed head of `main`: five-leg gate and CI green at this rev; measurements at this rev are recorded in the repo.
 build: |
   opam install dune zarith hc yojson domainslib
   dune build && cp _build/default/mean/mean.exe ./mean
