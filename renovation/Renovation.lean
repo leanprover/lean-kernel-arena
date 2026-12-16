@@ -728,6 +728,28 @@ run_meta do
   levelLeTest `levelImaxNotGeLeft .bad
     "`u ≤ imax u v` is false: for `u = 1` and `v = 0`, it is `1 ≤ 0`." (.imax u v) u
 
+-- A pair found by Bas: `U = max (imax (u + 1) u) 1` and `V = max U (u + 1)` are both `u + 1`, as
+-- `imax (u + 1) u` is `0` for `u = 0` and `u + 1` otherwise; seeing it takes a case split on `u`.
+private def basU : Level := .max (.imax (.succ u) u) one
+private def basV : Level := .max basU (.succ u)
+
+run_meta do
+  levelEqTest `levelImaxSuccSelfMaxOne .good
+    "`max (imax (u + 1) u) 1 = u + 1`: for `u = 0`, both are `1`; otherwise `imax (u + 1) u` is `u + 1`."
+    basU (.succ u)
+  levelEqTest `levelBasPair .good
+    "`max (imax (u + 1) u) 1 = max (max (imax (u + 1) u) 1) (u + 1)`: both sides are `u + 1`, as seen by a case split on `u = 0`."
+    basU basV
+  levelLeTest `levelBasPairLe .good
+    "`max (max (imax (u + 1) u) 1) (u + 1) ≤ max (imax (u + 1) u) 1`: both sides are `u + 1`."
+    basU basV
+  levelEqTest `levelImaxSuccSelfNot .bad
+    "`imax (u + 1) u = u + 1` is false: for `u = 0`, it is `0 = 1`."
+    (.imax (.succ u) u) (.succ u)
+  levelEqTest `levelBasPairOffByOne .bad
+    "`max (imax (u + 1) u) 1 = u` is false: both sides differ by one for every `u`."
+    basU u
+
 end Levels
 
 /-! ## Eta for unit-like types
