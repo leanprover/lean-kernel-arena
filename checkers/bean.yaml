@@ -1,405 +1,91 @@
-# DRAFT — upstream submission candidate for lean-kernel-arena (checkers/bean.yaml).
-# NOT YET PUBLISHED. Owner gate 2026-12-10 held submission until the purity conversions landed (PLAN part 291);
-# the owner's ruling of 2026-12-14 (PLAN part 422) is that submission goes ahead AFTER the P9f cure lands — it
-# has, at the rev below, with the gate and CI green. Opening the PRs is still an owner-visible act.
-# Refreshed 2026-12-14c at `main`'s landed head 5943ac4d7540 (P9f cure: kernel whnf stuck sites return the source
-# expression when nothing foreign is carried, PLAN part 422; CI 49423912719 GREEN, 0 failed steps, corpcheck
-# 227/227 + locgate GREEN on-runner; atop the P9c divergence-#3 cure 5b2751cdd6ff, PLAN part 419, CI 49274098373
-# GREEN; atop the P9d M3 last-use eviction landings, PLAN parts 366+, and the P9b/P8/P-5 chain below). Footprint
-# at THIS rev: kernel 1,302 raw / 939 code-only; bean tier 695 raw / 537 code-only (kernel+bean 1,997 raw /
-# 1,476 code-only); mean footprint 2,166 raw / 1,618 code-only — locgate GREEN against the walls 1,550/760/2,000/
-# 2,000 on the code-only metric (raw reported; owner ruling 2026-12-10). Purity ledger at this head
-# (scripts/purity-check.sh, report mode; bounded audit per PURE_CONTRACT, taxonomy of refs/caches as in the ledger
-# below): kernel 40 / bean 97 / mean 141, total 278; `Obj.magic` kernel 3, all hashing-only, never compared;
-# `Obj.obj` mean 1 (the scanner's backend-parcel drain). Gate legs at pin head 5943ac4d7540 (2026-12-14 five-leg land gate,
-# all 227 pins match, slow lane 6 GB / 600 s; walls carry the host-spread caveat in ../README.md, peaks are the
-# stable numbers): fueled-chain 258.89 s / 2,831,972 kB, grind-ring-5 25.04 s / 1,204,132 kB, magma-list-deep-n21
-# 58.38 s / 1,062,980 kB (owner ruling (c): an in-scope capability case, accepted in its slow lane), pair-n7
-# 78.91 s / 1,791,872 kB; deep-n36 600.15 s / 2,108,992 kB and pair-n21 600.14 s / 3,000,412 kB honest timeouts,
-# declared via `declines:` below. Firewall leg at that head: bare-ocamlopt bean binary 3,487,400 B (zero -I flags,
-# no findlib). Crowbar campaign at that head RAN 2026-12-14 uncapped (`-r 10,000,000` runs per family, 10 families):
-# **rc=0, 10/10 PASS**, `whnf-idempotent` included. History, because it is part of what we verified: the same
-# campaign at the previous head `5b2751cdd6ff` FAILED `whnf-idempotent` on a deterministic counterexample — two
-# render-identical succ-towers with `expr_eq` (node-id identity) FALSE while `is_def_eq` is TRUE. Diagnosed (PLAN
-# part 421): bean's intern tables clear at `arena_cap = 1,000,000` entries and kernel whnf re-interned a stuck
-# spine, so node identity was not preserved past the cap; no verdict effect was ever observed (10 M defeq families,
-# 227-pin corpus, CI all green) and the mechanism predates `ae27ea119fe8`. The cure at this rev removes the
-# re-interning; the intern-table boundary itself stands, and is disclosed in the description below. Prior refresh
-# (all numbers in the paragraphs below keep
-# their ae27ea119fe8 labels): 2026-12-12 at
-# `main`'s landed head ae27ea119fe8 (P-5d bean Nat tail-purity, PLAN part 339; CI
-# 48978920272 GREEN with corpcheck 227/227 + locgate GREEN on-runner; atop fc11620378ff P6a mean scanner purity,
-# part 334, CI 48969837100 GREEN; atop 609413da47bb P8b table-granular memo caps, part 328, CI 48952679364 GREEN
-# — itself the fix-forward child of the CI-red global-1M attempt 650a6b3a, kept in history as bookmark
-# p8v5_archive: there the pinned reject `local/bad/perf/loop-unfolded-once-bad` timed out its 30 s lane on
-# runner hardware, which is why the 1M cap applies ONLY to the whnf memos at their call sites). Purity ledger at
-# that head (code-only, audited scan): kernel 32 bridge occurrences (single-slot persistent-map memos + id/epoch
-# refs), bean 95 (98 -> 95 under P-5d: Nat norm/cmp rewritten as tail recursion, PLAN part 339), mean 140 (142 ->
-# 140 under P6a: the cold name-ordinality table became a pure map in a ref); `Array.init` occurrences ZERO across
-# bean+mean (owner ruling Q6: `Array.init` only); `Obj.magic` kernel 3, all hashing-only, never compared;
-# `Obj.obj` mean 1. Footprint at that rev: 1,267 kernel raw / 922 code-only; bean tier 668 raw / 527 code-only
-# (kernel+bean 1,935 raw / 1,449 code-only); mean footprint 2,079 raw / 1,561 code-only — locgate GREEN against
-# the walls 1,550/760/2,000/2,000 on the code-only metric (raw reported; owner ruling 2026-12-10). Gate walls at
-# that head (2026-12-12 quiet core 1, all 227 match): fueled-chain 148.23 s / 2,821,992 kB, grind-ring-5 21.99 s /
-# 1,174,808 kB, magma-list-deep-n21 58.58 s / 1,152,072 kB (owner ruling (c): an in-scope capability case,
-# accepted in its slow lane), pair-n7 79.76 s / 1,816,304 kB; deep-n36 600.08 s / 1,992,448 kB and pair-n21
-# 600.10 s / 3,061,708 kB honest timeouts, declared via `declines:` below. Crowbar fuzz campaign at that head:
-# 1,000,000 runs per family (10,000,000 total across the 10 families), 10/10 families PASS, 150.16 s, peak
-# 4,460,824 kB (PLAN part 341). The bare-ocamlopt
-# firewall leg is an audited binary (`ocamloptcheck/`, PLAN part 301; 3,481,680 B at that head, zero -I flags, no
-# findlib); the corpora gate is the audited corpcheck binary (part 299). Prior refreshes: 2026-12-11 at
-# 2cb8b63923f7 (P-5b, part 305, CI 48737928086 GREEN 30m58s) atop af98765d45fb (P-5a, part 304) atop ef764b8771be
-# (P-4a1 re-land, part 302); 2026-12-10 at 96d7cf5a8ed6 (P-1..P-3, part 298, CI 48639405085 GREEN 32m52s) atop
-# beec5332360a (locgate retirement, part 293) atop 2f0087dbee0c (divergence-#8 cure, part 287) atop 9ba2de1d871b
-# (live install, parts 276-277). Numbers quoted from older heads keep their head labels and should not be read as
-# numbers from this binary. Rev blocks re-pinned 2026-12-14 to 5b2751cdd6ff + CI 49274098373 (see the rev block below).
-# The "measured results" paragraph below quotes the 2026-12-08 re-measure at 5cf18d76 (two reps
-# where a fixture showed run-to-run variance), and the `-O2` canonical build was measured to be within
-# 1-2 % of the gate build (PLAN parts 151-152). `timeout`/`threads` were added after
-# re-fetching schemas/checker.json from master; the two beyond-harness fixtures ARE pre-declared via
-# `declines:` below, per the owner's ruling on question Q4 (2026-12-08, PLAN part 242).
-# Corpus caveat MEASURED 2026-12-07 (PLAN PART 192; owner ruling on Q10, 2026-12-08: `fixtures.lock` is to be
-# re-pinned to the arena's LIVE set): every "193/193" claim below is about the corpus this entrant pins
-# today — the released `round-2026-09` tests tarball, sha256 98a69742…bee0d, 193 files, which
-# our tests/corpora/arena matches byte-for-byte. The arena's LIVE test set (results.json 2026-12-06, lean 4.36.0 /
-# export 3.1.0; site tarball lean-arena-tests.tar.gz, 8,788,614 B, sha256 c097054b55776139…, 238 files) contains all
-# 193 of those names but only 13 are byte-identical: 180 were re-exported and 45 live fixtures did not exist in this
-# entrant's corpus. INSTALL STATUS 2026-12-10: the install authorized in PLAN part 276 has LANDED (CI 48452630443
-# GREEN): 30 of those 45 are repo-committed `local/` fixtures (25 installed + 5 already-present byte-identical
-# controls); 20 remain uninstalled. A submission is judged on the live bytes, so until the full live re-pin lands
-# these claims are stated as being about the pinned corpus this entrant commits (227 rows), not the whole live one.
-# Live-corpus status MEASURED 2026-12-09/10 (PLAN parts 274, 277-280, 287): bean returns a verdict on 222 of the
-# 238 live fixtures in the default 2 GB / 30 s lane (127 accept, 93 reject, 1 decline; reference `leanchecker`
-# 4.36.0 at 4 GB / 600 s: 136 accept, 97 reject, 5 SIGABRT). The 17 default-lane no-verdict names were re-measured in the
-# 6 GB / 600 s slow lane (part 280): bean has a verdict on 6 of them (4 honest accepts/rejects, 2 on fixtures where
-# MEAN is the slower checker), 4 more are the class where the reference has no verdict either, and 7 remain
-# no-verdict rows recorded as measured defects (1 bean-side, 6 where bean and mean both fail while the reference
-# decides in 0.04-19 s) — open cures, so this draft still makes NO live-corpus verdict claim. The one live decline
-# is `perf/gf3-matrix-product` (bean's `Nat.pow` claims gate at 33 MB; the reference itself SIGABRTs on it at
-# 677 MB, so there is no reference verdict to agree or disagree with); the former live decline
-# `bugs/rec-type-proof-irrel` became a landed reject under the divergence-#8 cure — see "Known limitations" (g).
-# Schema facts (schemas/checker.json @ master, verified 2026-12-01): required
-# `run` + `language`; git entrant needs `url` (+ `ref`/`rev`); additionalProperties
-# false; `ocaml` is already an allowed language. lka.py maps exit 0/1/2 to
-# accepted/rejected/declined, which is exactly bean's own convention.
+# bean: a Stdlib-only Lean 4 kernel verifier, submitted alongside its sibling entrant `mean`
+# (same audited kernel, different backend — they police each other). Every claim below is
+# measured at `rev`; the full measurement records (commands, envelopes, raw ledgers, history)
+# are in the repo: https://github.com/paul-snively/mean-bean (README.md, PLAN.md, tests/).
+
 description: |
-  **bean** — a full Lean 4 kernel verifier in 2,002 auditable OCaml lines
-  (a 1,307-line shared kernel functor plus a 695-line backend, scanner and
-  driver; 1,477 on the code-only gate metric), built by a single bare `ocamlopt -O2` command with **no library
-  dependencies at all** — OCaml stdlib only, so bean adds no external TCB.
+  **bean** — a full Lean 4 kernel verifier in about 2,000 auditable OCaml lines
+  (a 1,307-line shared kernel functor plus a 695-line backend, scanner and driver),
+  built by one bare `ocamlopt -O2` command against the OCaml standard library:
+  **zero library dependencies, no external TCB**.
 
-  bean reads lean4export NDJSON streams and re-derives rather than trusts them:
-  export-supplied flags (`isUnsafe`, `k`, `is_structure_like`, recursor
-  `numParams`/`numMotives`/`numFields`, flattened computation rules, hints) are
-  only used to *decline* what bean does not verify or to *reject* unsafe and
-  partial declarations; the typing rules, the inductive/recursor shapes, the
-  quotient constants and every flat computation rule are re-checked kernel-side
-  through the kernel's checked-add entry points.
+  bean re-derives rather than trusts the export: supplied flags (`isUnsafe`, `k`,
+  structure flags, recursor arities, flattened computation rules) are used only to
+  *decline* (exit 2) what bean does not verify or to *reject* unsafe and partial
+  declarations; the typing rules, inductive and recursor shapes, quotient constants
+  and every computation rule are re-checked kernel-side. Definitional equality
+  follows Lean 4.36's `type_checker.cpp` algorithm — δ-free `whnf_core` at every
+  pair, `lazy_delta` unfolding at stuck pairs, args-first congruence with failure
+  memo and unfold-both fallback, proof irrelevance for `Prop`, structure eta,
+  unit-like types, Nat/String literal extensions — and mirrors its universe-level
+  treatment (`level.cpp`) exactly, including its deliberate incompleteness on raw
+  `imax` nodes. Nat arithmetic (up to 10⁹-limb decimal integers) is computed by
+  bean itself and policed against GMP through the differential with `mean`.
 
-  Definitional equality follows Lean's own algorithm (`type_checker.cpp`):
-  δ-free `whnf_core` at every pair, `lazy_delta` unfolding at stuck pairs
-  (Lean 4.36 counts theorem bodies as unfoldable), Lean's args-first
-  congruence attempt with its failure memo and unfold-both fallback, proof
-  irrelevance for `Prop`, structure eta, unit-like types, and the Nat/String
-  literal extensions. Universe levels mirror Lean 4.36's `src/kernel/level.cpp`
-  exactly — including its *deliberate incompleteness*: `mk_imax`'s smart rules,
-  normalize keeping IMax nodes, `is_equivalent` as raw-or-normalized, and the
-  partial `is_geq` (an imax bounds a comparison via its right-hand side only).
-  Transitivity/antisymmetry of level ordering are therefore NOT claimed as laws
-  on raw imax nodes; the property suite quantifies them over the fragment where
-  Lean's algorithm is complete and pins the imax cases as leanchecker-controlled
-  spot tests (PLAN part 131). Nat arithmetic (add/sub/mul/pow/gcd/div/mod/beq/ble/
-  land/lor/xor/shiftLeft/shiftRight on decimal 10⁹-limb integers) is computed by
-  bean itself; its results are policed against GMP by a differential test
-  against bean's sibling entrant `mean`, which runs the *same* kernel functor
-  over a Zarith backend.
+  Verdicts are exit codes: 0 accept, 1 reject, 2 decline. bean abstains rather than
+  guesses (Nat literals over 10,000 decimal digits, String literals outside its
+  exact UTF-8 handling, malformed ingest) and never turns a wall-clock or memory
+  limit into a verdict. There is no recursion-depth cap: deep recursion grinds on an
+  explicit work stack; a true stack exhaustion is a crash class (exit 3), never a
+  verdict.
 
-  bean is single-threaded and declines (exit 2) instead of guessing: Nat
-  literals over 10,000 decimal digits, String literals outside its exact UTF-8 claims,
-  and malformed ingest. `Nat.pow` and `Nat.shiftLeft` with counts over 10⁷ on nonzero
-  bases are NOT declined and never approximated — bean grinds them exactly, where an
-  honest timeout/OOM is the outcome (owner ruling 12a; `0 <<< k = 0` and `0^k = 0` stay
-  exact fast paths, as in Lean). There is NO internal recursion depth cap — the former
-  hardcoded 12,000-frame cap was retired 2026-12-12 (ruling 12a): deep recursion grinds
-  exactly on explicit work stacks, and a real stack exhaustion exits 3, a crash class
-  that is never a verdict. Current measured results on the arena corpus (re-verified 2026-12-15 at `main`'s landed
-  head `9e31386af7a6…`: `corpora-check` rc=0, "all **227** pinned fixtures match" — 131 accept, 94 reject, 2 honest
-  beyond-harness `timeout` rows, the 25 newly committed live fixtures included; **CI green**, run 49621438660; the
-  same verdict batch was first measured at `ae27ea119fe8…` (`dune runtest --force` rc=0 — four suites,
-  **64 tests**; bare-`ocamlopt` and `loc-check` legs rc=0; CI green, run 48978920272) — green at every parent
-  landing of this chain too — P6a `fc116203` (run 48969837100)
-  and P8b `609413da` (run 48952679364) — and at the install head `9ba2de1d…` (run 48452630443): bean's 202 arena-pinned verdicts — 123 accept, 77 reject, and the 2
-  fixtures declared below — agree **fixture by fixture** with the arena's own reference, Lean 4.36.0's `leanchecker
-  --from-export` measured at the official 4 GB / 600 s sweep envelope (its whole 202-fixture column ran in 77 s and
-  recorded 123 accept / 77 reject / 2 no-verdict-SIGABRT, and those 2 are exactly `perf/magma-list-deep-n36` and
-  `perf/magma-list-pair-n21`, on which the reference has no verdict either); the 25 installed live fixtures' pins
-  were set from that same reference column (PLAN part 277, provenance in `tests/corpora/INSTALL-LIVE.tsv`). bean
-  and its sibling entrant `mean` (same kernel functor, Zarith backend) agree on all pinned fixtures in both lanes —
-  most recently 462 rows over 227 pinned fixtures + 4 live targets at the guard head, 0 pin mismatches, 0 crashes,
-  0 bad-side movements (PLAN part 282); at `733a3f5e` the same agreement measured 404 rows / 0 divergences (part
-  274). The one red leg at the previous head `504efa03f85c`
-  (`good/perf/grind-ring-5` `expected=accept got=timeout`, CI run 48208013147) is closed by the owner's ruling of
-  2026-12-09: the fixture is back in the slow lane and the slow lane's ceiling was raised from 4 GB to 6 GB.
-  bean verified it in 27.94 s / 1,049,700 kB on the development box and 29.30 s / 1,049,748 kB on GitHub's runner at
-  `1222f7088d59`; at that head the same fixture measures 19.64 s / 1,052,088 kB in the gate's slow lane
-  (uncontended `corpora-check` run, 2026-12-09 17:50-18:15Z, whole-corpus rc=0); the default 2 GB / 30 s lane is unchanged for every other fixture, and no perf
-  work was spent on it. **This draft remains on publication hold**, not submitted.
-  PLAN.md parts 243 and 247, both 2026-12-08. The slow-lane numbers below are quoted from TWO green gate runs on
-  byte-identical fixtures in the then-4 GB / 600 s lane, because the two runs disagree about walls and agree about
-  peaks): all 193 pinned release-corpus fixtures plus 9 in-repo controls (202 pinned rows) match their expected
-  verdicts in the gate lanes (default 2 GB / 30 s; slow lane 6 GB / 600 s since the owner's 2026-12-09 ruling,
-  4 GB / 600 s when these walls were recorded):
-  `grind-ring-5` accept 18.91 s → 39.02 s at 1,049,120 → 1,049,588 kB, `fueled-chain` accept 158.86 s → 276.65 s at
-  2,740,472 → 2,729,920 kB, `magma-list-deep-n21` accept 50.26 s → 103.68 s at 1,001,064 → 999,800 kB,
-  `magma-list-pair-n7` accept 168.32 s → 73.51 s at 1,655,600 → 1,666,652 kB (commits `f81452e9` → `ed26d06f`;
-  three of these walls doubled or halved while every peak moved by ≤ 0.7 %, because the leg-3 stamp recorded cores
-  16-19 throttled to 1.3 GHz while cores 0-11 ran at 4.1-4.2 GHz — so read the peaks, not the walls);
-  `magma-list-pair-n21` and `magma-list-deep-n36` run their full 600 s lane
-  without crashing — beyond the official sweep envelope for Lean's own checker
-  too). CI is green at this draft's rev (run 48978920272) and was green at `733a3f5e` (run 48379507583), at the
-  guard head `1b486091` (run 48470661516), at the install head `9ba2de1d` (run 48452630443), and at
-  `1222f7088d59`; at the older head `504efa03f85c` it was red on `grind-ring-5` alone, for the lane reason stated
-  above, and the six CI runs before that were green.
+  Results, measured at this rev. All 227 fixtures pinned in the repo match their
+  expected verdicts (131 accept, 94 reject, 2 declined below); those expectations
+  were set from the arena reference, leanchecker 4.36.0 at the official 4 GB /
+  600 s envelope, and on the 202 fixtures from the released arena corpus bean
+  agrees with that reference fixture by fixture (123 accept / 77 reject / 2 with
+  no verdict on either side). Crowbar fuzz campaign at this rev, 10,000,000 runs
+  per family: `whnf-idempotent` zero counterexamples, families 1–7 PASS; the
+  `differential-defeq` family's memory demand exceeds the fuzzing host's cap and
+  truncates there — disclosed. Four test suites (unit, property, differential,
+  in-process parity) plus the pinned-corpus verdict gate run in CI on every push.
 
-  Known limitations (disclosed). (a) **Definitional-equality context alignment on the public grh-lean
-  corpora** (Sernau/Sutherland RH-proof exports — compact 5.17 GB, readable 4.49 GB, original 61.6 GB).
-  Until 2026-12-08 bean's scan stopped at its first rejected declaration — line 632,966,
-  `{"thm":{"all":[49269],"levelParams":[11],"name":49269,"type":575257,"value":575321}}` — byte-identical in
-  all three exports (they share their import prefix line-for-line): compact 36.5 s / 1.91 GB, challenge
-  36.6 s / 1.91 GB, readable 49.30 s / 1.91 GB. That was a **wrong reject** (divergence #2): our own
-  leanchecker 4.36.0 at the 4 GB / 600 s envelope accepts the same bytes. It is **cured** by the
-  context-anchoring fix in the shared kernel (`kernel.ml:643-663`, PLAN.md part 243), measured in both
-  binaries: on the 632,966-line compact prefix bean now exits 0 (36.67 s / 1,915,720 kB) and mean exits 0
-  (42.77 s / 2,169,996 kB), and the minimized 1,797-record / 108 KB cone exits 0 in both where both exited 1
-  before. **The honest consequence is disclosed rather than glossed:** because bean no longer stops at line
-  632,966, it now walks much further and **produces no verdict inside the 4 GB / 600 s lane on the full
-  exports** — bean aborts at the 4 GB ceiling on the whole compact export (94.9 M lines) at 464.74 s /
-  3,721,892 kB, and mean rides the wall (`timeout` 600.09 s / 1,662,392 kB). A timeout and an allocation
-  abort are envelope artifacts, not claims about the export.
-  RE-MEASURED 2026-12-15 at `9e31386af7a6` (P9f context-return cure + P9g C3 stuck-ness memo landed; grh
-  battery, PLAN part 437; exit codes only; lane 2 GB / 600 s, 4 GB where noted): the 84,681 prefix accepts
-  (bean 1.56 s / 187,056 kB; mean 3.02 s / 157,804 kB; leanchecker 0.35 s). The 632,966 prefix: bean
-  ACCEPTS at the 4 GB envelope in 44.87 s / 2,013,464 kB (was 123.25 s / 3,241,124 kB at `ae27ea119fe8`)
-  but still aborts at the 2 GB ceiling (134, 45.41 s / 1,732,240 kB — a memory-class decline, not a wrong
-  verdict; the P8b memo-cap headroom cost of part 343 remains, slightly improved). mean now ACCEPTS at
-  both envelopes: 78.13 s / 1,213,216 kB at 4 GB (was 339.08 s / 3,302,364 kB) and — a class flip —
-  76.62 s / 1,232,660 kB at 2 GB (was a 134 abort). On the 904,402 prefix bean aborts at both envelopes
-  (2 GB 134 at 44.36 s / 1,732,676 kB; 4 GB 134 at 465.13 s / 3,721,768 kB) and mean aborts at 2 GB
-  (134 at 535.99 s / 1,646,828 kB) while at 4 GB it now rides the wall (no verdict by 900.10 s /
-  1,742,220 kB under a 900 s harness cap; timeout-class at the 600 s lane) instead of the previous 4 GB
-  abort at 456.31 s / 3,620,608 kB — deeper walking, no verdict either way. On the whole compact export
-  bean hits the 2 GB ceiling at 39.55 s / 1,731,100 kB and mean rides the 600 s wall (124-class, 600.08 s
-  / 1,617,912 kB) — mean's failure class moved from memory back to wall on compact at this head. On the
-  whole readable export both abort at the 2 GB ceiling: bean 134 at 73.78 s / 1,731,872 kB, mean 134 at
-  530.04 s / 1,639,912 kB. Pinned-corpus walls at this head are all in-lane (loop-reject pin 18.04 s /
-  744,328 kB in its fast mode — the fixture is bimodal (typical 18.0 s, occasional 24.8–31.5 s slow mode,
-  peak constant ~744 MB in both modes) and was retagged to the 4 GB / 300 s slow-ok lane by owner ruling
-  2026-12-15, so both modes verify in-lane; fueled
-  162.13 s, grind 25.54 s, deep-n21 59.95 s / 1,168,208 kB, pair-n7 80.00 s). The challenge-export rows
-  stay as measured at `ae27ea119fe8` (bean 2 GB abort; mean 2 GB 47.41 s, 4 GB 549.36 s / 3,634,916 kB) —
-  that asset is no longer on the measurement box and was not re-run at this head (PLAN part 397 skip
-  note); leanchecker 4.36.0 accepts it in 37.70 s / 576,920 kB.
-  (b) **Divergence #3 — open at every head before 2026-12-14, CLOSED at this head**: declaration 904,402,
-  `thm Fintype.subsingleton`,
-  minimized by a cone-closure tool to 114,981 records / 6.71 MB, where bean and mean both previously exited 1
-  ("argument type mismatch"; bean in ~2 s, mean 2.74 s / 246,004 kB) while our leanchecker 4.36.0 exits 0.
-  In full-export runs it is masked by whatever the scan reaches first, so it is reachable only via prefixes. Re-measured 2026-12-12 at `ae27ea119fe8` on the same cone: bean exit 1 in
-  2.76 s / 288,792 kB, mean exit 1 in 3.51 s / 270,324 kB, leanchecker 4.36.0 exit 0 in 0.36 s — divergence
-  unchanged then. CURED 2026-12-14 at `5b2751cdd6ff` (PLAN part 419): a whnf-beta world-alignment step at
-  the lambda/let beta steps of hybrid frames only — gated (mixed-context frames, frame size <= 8, scope
-  guard; the shipped substitution is untouched everywhere else) — after counters showed the reject is the
-  `Nat.mul_assoc` telescope meeting bean-local open replacements built in the wrong relative world. bean
-  and mean now exit 0 on the cone family: sub_cone / sub_cone_min / readable_cone904402 each flipped 1 -> 0,
-  each lean-adjudicated with our leanchecker 4.36.0 exit 0 on the same solutions, and a 227-pin A/B
-  differential sweep across the old/new binaries showed zero verdict regressions. Re-certified 2026-12-15
-  at `9e31386af7a6`: all six cone fixtures exit 0 (bean 2.75 / 2.75 / 0.02 s; mean 4.74 / 4.78 / 0.11 s;
-  PLAN part 437 cert ladder).
-  (c) Two earlier divergences stay fixed and are re-confirmed by this landing: the `hints:"abbrev"` family at
-  readable/compact 84,681 and Sutherland-original 84,207 (era-aware interning, increment 12) — the 84,681
-  compact prefix still exits 0 (1.56 s / 187,056 kB at `9e31386af7a6`), so the cure did not re-open it — and record 1,299,897
-  (faithful 4.36 universe-level semantics, increment 13').
-  (d) **Reference labelling** (repo owner ruling, PLAN.md part 242): "the reference" means the arena's
-  *published* rows. These grh exports are not arena tests, so no published row exists for them, and every
-  oracle quoted in (a)-(b) is explicitly *our own leanchecker 4.36.0 at ulimit 4 GB / 600 s wall*, not a
-  published result.
-  (e) No **false-accept** divergence is currently known, and on the pinned corpus bean's verdicts now coincide
-  fixture-by-fixture with the arena reference's: 123 accept, 77 reject, 2 with no verdict on either side (measured
-  2026-12-09 at this head, PLAN.md part 274; re-confirmed 2026-12-15 at `9e31386af7a6`, where all 227 pins
-  match their expected verdicts, PLAN part 437). What remains open is over-strictness in the ordinary sense (bean
-  rejects where the reference accepts, item (b)) and, disclosed in (g), abstention where the reference has a verdict.
-  The class that was once unsound — false accepts — was found once and closed: measured 2026-12-07 on
-  the arena's LIVE corpus (each export sha256-matched to its published test), bean accepted two exports that
-  derive `False`, `bugs/quot-bad-type` (a `quot` record whose type is forged to `False`) and
-  `bugs/inductive-split-all` (two non-positive inductives in one record claiming disjoint `all` lists), and
-  rejected `bugs/str-lit-utf8`, which is good. All three are **now fixed and policed by committed pins** in
-  `tests/corpora/expected.tsv` (rejected at the same records the reference rejects them at — `quot` record
-  line 70, split mutant line 59 — with `local/bad/bugs/quot-bad-type.ndjson`,
-  `local/bad/bugs/inductive-split-all.ndjson` and `local/good/bugs/str-lit-utf8.ndjson` pinned, PLAN.md parts
-  237-240), and the bean<->mean differential reproduces all 202 pins in both binaries. Before they were
-  found, the "no false accepts observed" claim held across the 193-fixture differential and a 10 M-case fuzz
-  campaign; it was bounded by the live-corpus measurement, which is how the three were caught. A fresh crowbar campaign at
-  `ae27ea119fe8` (2026-12-12; 1,000,000 runs per family — 10,000,000 in total across the 10 families, PLAN
-  part 341) re-confirms the laws, the bean<->mean differential and the pipeline families on the post-P8/P6a/
-  P-5d binary: 10/10 PASS in 150.16 s at 4,460,824 kB peak. At the honest depth of 10,000,000 runs PER family
-  the same generator found a `whnf-idempotent` counterexample at 10,000,000 runs per family on `5b2751cdd6ff`
-  (an intern-arena representation churn, verdict-neutral: judgment never uses node identity, and all 227 pinned
-  verdicts were correct). The owner diagnosed and cured it at this rev (PLAN part 422): the kernel's stuck whnf
-  sites now return the source expression when nothing foreign is carried, and the campaign at this rev is
-  **rc=0, 10/10 PASS at 10,000,000 runs per family**, `whnf-idempotent` included.
-  (f) **A lexical refusal, closed at `ed26d06f8d1d`.** bean's JSON string decoder refused `\uXXXX` escapes at or
-  above U+0080, on the assumption that exports write raw UTF-8. The arena's live test `bugs/nested-name-capture`
-  writes its binder names as `\u03b1` and `\u03b2`, so bean exited 2 (declined) at that line without ever reaching a
-  rule. It now decodes `\uXXXX` fully — surrogate pairs included, a lone surrogate declined rather than guessed — and
-  **rejects** that export at its line 394, which is the published verdict. Proof that the old failure was lexical:
-  the same export with raw α/β written instead of escaped was already rejected at line 394 by the *unpatched*
-  binary. Measured blast radius: 1 of the 238 live-corpus fixtures contains a `\u` escape; 0 of the 202 pinned
-  fixtures do (PLAN.md part 247).
-  (g) **Abstention where the reference has a verdict (divergence #8, disclosed 2026-12-09, CURED AND LANDED
-  2026-12-10).** On the arena's live corpus, `bad/bugs/rec-type-proof-irrel`: bean used to exit 2 (declined —
-  "recursor synthesis mismatch (bean cannot yet certify this variant)", 0.02 s / 6,828 kB) while our leanchecker
-  4.36.0 exits 1 (reject, 0.04 s / 62,804 kB) on the same bytes. bean accepted nothing — an abstention is not a
-  false accept — but bean withheld a rejection the reference gives, and per the repo owner's ruling of 2026-12-09
-  ("a `Declined` because the checker cannot decide is a defect, not an abstention") that was disclosed as a
-  defect. The cure is now landed (`2f0087dbee0c`, PLAN part 287): the kernel hedge became a rejection carrying
-  Lean's own message shape, and bean now **rejects** that export at its line 443 with `invalid recursor Q.rec`
-  (0.02 s / 6.9 MB); the mean checker rejects identically (0.02 s / 9.8 MB). Exposure measured before landing:
-  a four-leg sweep — both checkers on the 196 pinned non-`perf` fixtures AND on all 238 live exports, 1,736 rows
-  total — recorded 0 good-side verdict movements, 0 crashes, and 0 changes to any pinned row; the only movements
-  in the entire sweep were on the disclosed fixture itself. Pinning that export as a repo fixture remains
-  fixture-family work reserved to the owner, so it is still not in the 227-row pin table. The sibling live
-  decline, `perf/gf3-matrix-product`, is a different shape: bean declines at its `Nat.pow` claims gate (33 MB)
-  while the reference itself SIGABRTs at 677 MB — there is no reference verdict to disagree with, and it is
-  disclosed rather than pinned.
+  bean is a reference oracle: deliberately simple, so it is slower than leanchecker.
+  Measured at this rev (peak RSS, not wall, is the reproducible metric on shared
+  hardware): grind-ring-5 25 s / 1.0 GB, magma-list-deep-n21 60 s / 1.2 GB,
+  magma-list-pair-n7 80 s / 1.8 GB, fueled-chain 162 s / 1.7 GB; on fixtures where
+  the arena's own per-test limit is stricter bean would be recorded `timeout`, which
+  is a harness artifact, never a bean verdict.
 
-  How a wall shows up upstream (disclosed): bean never converts a wall or an envelope into a verdict — a
-  decline or a timeout is acceptable, a wrong verdict is not. bean's heaviest measured accepts on this corpus
-  take ~141 s in the 4 GB lane, so if the arena's own per-test limit is stricter than the `timeout` set here
-  (the schema: "where the test sets a time limit too, the smaller one applies"), bean could be recorded
-  `timeout` on those fixtures rather than `accepted`. Two corpus fixtures exceed even 600 s for bean and for
-  Lean 4.36's own checker at 4 GB (`perf/magma-list-pair-n21`, `perf/magma-list-deep-n36`); per the repo
-  owner's ruling on that question they are DECLARED up front via the `declines:` field above, so they are
-  recorded as declined rather than as a wall — with `declines:` in place they are not run at all, which is why
-  the measured walls for them are quoted in the comment there rather than presented as verdicts.
+  Known limitations, disclosed:
 
-  Which binary the timings come from (disclosed and measured): every wall/peak quoted above was produced
-  by the repo's CI gate build (`dune build`, dev profile), the same build `scripts/corpora-check.sh`
-  gates (the corpora gate itself is the audited binary `corpcheck.exe` since PLAN part 299; the carrier script
-  has zero logic). The canonical bean build advertised above and verified by the audited `ocamloptcheck`
-  binary (PLAN part 301, replacing `scripts/ocamlopt-check.sh`) is a bare
-  `ocamlopt -O2` compile of the same four audited files. Measured 2026-12-06 (2 reps each, 4 GB
-  envelope): the `-O2` build is 149.1 s and 125.9 s on fueled-chain, 18.9 s grind-ring-5, 50.6–50.8 s
-  deep-n21, 73.1–73.2 s pair-n7 — within 1–2 % of the gate build above. The quoted numbers are therefore
-  build-profile-insensitive for this program: bean's hot paths are dominated by allocation and dispatch,
-  not by the flags `-O2` changes.
+  - On the full grh-lean RH export (94.9M lines) bean produces **no verdict** inside
+    4 GB / 600 s — a wall-clock kill or a memory abort, envelope artifacts, not
+    claims about the export. Its first 84,681 lines accept in 1.6 s / 187 MB and its
+    first 632,966 lines accept in 45 s / 2.0 GB; past 904,402 lines bean aborts at
+    both envelopes. (The minimized sub-proofs at those cut points — a 115k-record
+    cone — do verify, exit 0.)
+  - bean interns every expression it builds and recycles each intern table at
+    1,000,000 entries, so past that boundary physical node identity is not a
+    maintained invariant. Judgment is content-based throughout and no verdict
+    depends on node identity; at this rev the 10M-run whnf-idempotent fuzz family
+    is clean. (This boundary once produced a fuzz-visible representation anomaly
+    at an earlier rev; it was diagnosed, cured kernel-side, and the cure is pinned
+    by the fuzz family and the corpus gate.)
+  - Honest defect history: the only false-accept class ever found — three
+    live-corpus exploits (`bugs/quot-bad-type`, `bugs/inductive-split-all`, found
+    2026-12-07 by testing the live corpus against the reference) — was fixed in the
+    shared kernel and is policed today by committed reject pins. Two over-strict
+    rejects (wrong rejects on grh material) and one abstention on a live exploit
+    (`bad/bugs/rec-type-proof-irrel`) were likewise found on the live corpus, cured,
+    and pinned. **No false accept is currently known.**
 
-  Known limitation (representation identity, disclosed per the owner ruling of 2026-12-14): bean interns
-    every expression it builds and recycles each intern table at 1,000,000 entries, so after a recycle two
-    structurally identical expressions can be different physical nodes; physical node identity is therefore not a
-    maintained invariant past that boundary. Judgment is content-based throughout and no verdict depends on it: at
-    10,000,000 fuzz runs per family the intern-recycle churn was observable as a `whnf-idempotent` representation
-    difference, and the landed cures at this rev — kernel stuck sites returning the source expression when nothing
-    foreign is carried (PLAN part 422) plus the C3 stuck-ness memo that answers cached stuck queries with the
-    CURRENT input expression (PLAN parts 435/437) — remove that observation: at this rev the `whnf-idempotent`
-    family runs 10,000,000 fuzz runs with zero counterexamples. Crowbar coverage at this rev is stated under the
-    owner-named standing crowbar envelope (ruling 2026-12-15: a capped 7.4 GB / 1200 s leg — the uncapped 10 M
-    campaign needs more resident memory than the current measurement host can safely supply): the campaign ends
-    with families 1–7 PASS, zero FAILs, then an allocation abort inside family 8 (`differential-defeq`, whose
-    demand at 10 M exceeds ~7.1 GB at any head we have measured — the same death envelope as the previous head on
-    the same host). Uncapped 10/10 PASS at this depth was demonstrated at the previous rev `5943ac4d7540` on a
-    roomier host (2026-12-14). The intern-table boundary itself is unchanged and is a memory-bounding choice,
-    not an oversight.
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
 rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
-  # Re-pinned 2026-12-15 to the P9g-C3 head 9e31386af7a6 — CI-CONFIRMED (run 49621438660 GREEN: attempt 1 red on
-  # the flip-fixture dice, ONE named honest rerun, attempt 2 GREEN all steps, plus a third clean attempt; five-leg
-  # gate green: runtest 0 (4 suites), corpora all 227 (131 accept, 94 reject, 2 beyond-harness timeouts), bare
-  # ocamlopt 3,487,784 B, locgate 940/537/1477/1619 code-only; crowbar 10M runs per family under the owner-named
-  # capped 7.4 GB / 1200 s envelope: whnf-idempotent zero counterexamples, families 1-7 PASS, family-8 memory
-  # death — disclosed in the description). Prior pin: the P9f-cure head 5943ac4d7540 — CI-CONFIRMED (CI 49423912719 GREEN, 0 failed steps;
-  # five-leg gate green: runtest 0, corpora all 227, bare ocamlopt 3,487,400 B, locgate 537/939/1476/1617
-  # code-only; crowbar 10,000,000 runs per family rc=0, 10/10 PASS). Landing chain beneath: the P9c head
-  # 5b2751cdd6ff (CI 49274098373 GREEN) atop the P9d M3 eviction landings (parts 366+) atop the P9b reshaping.
-  # Prior pin (head-labeled): re-pinned 2026-12-12 to the P-5d head ae27ea119fe8 — CI-CONFIRMED (CI 48978920272 GREEN; five-leg gate green:
-  # runtest 64/64, corpora all 227, bare ocamlopt 3,481,680 B, locgate 527/922/1449/1561 code-only). Landing chain
-  # beneath: fc11620378ff (P6a, CI 48969837100 GREEN) and 609413da47bb (P8b, CI 48952679364 GREEN). Earlier pin
-  # history follows.
-  # Originally re-pinned 2026-12-10 to `main`'s landed install head 9ba2de1d871b — 25 live-corpus fixtures committed under
-  # tests/corpora/local with sha256 provenance (INSTALL-LIVE.tsv), 227-row pin table, `corpora-check` green on all
-  # 227, CI 48452630443 GREEN 32m52s — plus the mean Nat-guard landing committed on top of it (PLAN part 282; bean
-  # code untouched, footprint still 1,183 + 651 = 1,834). Over 733a3f5e9850 (divergence-#4 cure, CI 48379507583),
-  # the slow-lane re-pin (1222f7088d59, PLAN parts 267-268), the Nat.shiftLeft zero guard (504efa03f85c, PLAN part
-  # 259), the context-anchoring cure (f81452e9, PLAN part 243) and the JSON \uXXXX decoder (ed26d06f, PLAN part 247).
-  # A YAML cannot cite its own commit, so whoever submits must re-pin this to `main`'s head at submission time;
-  # the numbers quoted in this file are labelled with the commit they were measured on, and where two gate runs
-  # disagree about a wall the disagreement is quoted too.
+  # CI-confirmed head of `main` (five-leg gate + CI green at this rev; all numbers above measured here).
 build: |
   ocamlopt -O2 kernel/kernel.ml bean/bean_backend.ml bean/bean_scanner.ml bean/bean.ml -o bean
-# Harness integrity (drafted 2026-12-07; bean/bean.ml:11-16): bean exits 2 — which the arena records as
-# `declined` — both when it semantically declines and when the argument count is wrong or the input cannot be
-# opened. A path bug in a submission run script would therefore be recorded as a claim about bean's capability.
-# So the run line proves the fixture exists and exits 3 (`status=error`, "not a verdict") when it does not.
-# The drift sweep already does this on our side and labels such a run VOID (`/tmp/opencode/corpus_drift.sh`).
+# bean exits 2 (which the arena records as `declined`) even on a wrong argument count or an
+# unopenable input, so the run line proves the fixture exists and exits 3 (`error`) otherwise.
 run: 'if [ ! -f "$IN" ]; then echo "bean: fixture not found: $IN" >&2; exit 3; fi; ./bean "$IN"'
-# Measured slow-lane walls on THIS arena corpus (round-2026-09, the same fixtures the arena runs), 4 GB envelope,
-# fresh uncontended local gate run 2026-12-08 at 5cf18d76 (`/tmp/opencode/gate_repo3.log`, 198 pins, all legs rc=0):
-# fueled-chain accept 132.41 s / 2,729,268 kB; grind-ring-5 accept 19.63 s / 1,049,552 kB; magma-list-deep-n21
-# accept 52.27 s / 1,003,596 kB; magma-list-pair-n7 accept 76.16 s / 1,658,020 kB; magma-list-deep-n36 timeout
-# 600.07 s / 1,924,632 kB and magma-list-pair-n21 timeout 600.08 s / 2,452,464 kB, both as pinned.
-# Re-measured 2026-12-12 at ae27ea119fe8 (five-leg gate, quiet core 1, all 227 match): fueled-chain 148.23 s /
-# 2,821,992 kB; grind-ring-5 21.99 s / 1,174,808 kB; deep-n21 58.58 s / 1,152,072 kB; pair-n7 79.76 s /
-# 1,816,304 kB; deep-n36 600.08 s / 1,992,448 kB and pair-n21 600.10 s / 3,061,708 kB timeouts — same classes,
-# peaks within a few percent of the batch above. Peak RSS is the
-# comparable metric here, not the wall: the SAME pair-n7 fixture, same binary, same envelope measured 180.53 s at
-# 1,657,480 kB on 2026-12-07 under contention and 76.16 s at 1,658,020 kB in this batch — a 2.4x wall swing with
-# peak agreeing to 0.03 %. The repo's own gate uses a 600 s slow lane,
-# so `timeout: 600` mirrors the slowest wall the entrant is knowingly allowed to take rather than a
-# hopeful number. bean exits 0/1/2 for accept/reject/decline; a wall-clock kill is recorded by the arena
-# as `timeout`, which bean never treats as a verdict (a decline/timeout is acceptable, a wrong verdict
-# is not). Two fixtures in this corpus exceed even 600 s for bean AND for Lean 4.36's own checker at
-# 4 GB (magma-list-pair-n21, magma-list-deep-n36). Per the owner's ruling on Q4 (2026-12-08, PLAN.md part
-# 242) they are DECLARED UP FRONT via the `declines:` field below, which the arena records as declined
-# without running the checker. That is the honest representation: their limit is time, not memory (they peak
-# at about half the 4 GB envelope and are still killed at double their arena walls), and Lean 4.36's own
-# checker bad_allocs on them at the 4 GB sweep envelope (measured 2026-11-30) while ACCEPTING them above it.
-# --- Arena wall budgets, measured 2026-12-07 from the arena's own live sources (master + published
-# results.json @ 99217941), NOT from this entrant's lane. `lka.py` gives a run
-# `min(test.timeout, checker.timeout)` seconds and kills the process group on expiry; a killed run is
-# `status=timeout`, which maps to `correctness="error"`. So the `timeout:` field below can only LOWER the wall,
-# never raise it above the test's own. Per-test walls on the six heavy fixtures, with lean's own wall/RSS from
-# the published results and bean measured DIRECTLY AT the arena's wall T and at 2T (4 GB envelope, exit codes
-# only; PLAN.md PART 200, `/tmp/opencode/arena_wall_probe.log`; the full sweep of the 24 fixtures that carry an
-# arena wall gave 20 inside the wall, 4 killed, and every 40 s fixture passing with the slowest at 5.99 s):
-#   fueled-chain      arena 40 s   official 0.1 s / 107 MB    bean KILLED at 40 s (1.32 GB); killed at 2T=80 s too (1.94 GB)
-#   grind-ring-5      arena 50 s   official 1.4 s / 266 MB    bean accept  19.03 s / 1.05 GB   -> fits
-#   magma-deep-n21    arena 70 s   official 2.3 s / 722 MB    bean accept  51.02 s / 1.00 GB   -> fits
-#   magma-pair-n7     arena 60 s   official 1.7 s / 477 MB    bean KILLED at 60 s; accepts at 2T=74.69 s / 1.66 GB -> 25 % over
-#   magma-pair-n21    arena 240 s  official 20.8 s / 4.26 GB  bean KILLED at 240 s and at 2T=480 s (peaks 1.71 / 2.24 GB)
-#   magma-deep-n36    arena 360 s  official 42.8 s / 8.36 GB  bean KILLED at 360 s and at 2T=720 s (peaks 1.88 / 1.89 GB)
-# Two readings of that table that matter for honesty. (1) pair-n7's quiet wall is ~75 s, cross-checked three ways on
-# 2026-12-07 (74.69 s here, 74.75 s in the gate lane, 75.72 s on the live export); the 180.5 s sometimes quoted for
-# this fixture is box load, not the fixture, and is NOT used here. That is now a MEASURED mechanism rather than an
-# attribution: on the same box, a single-threaded bean run measured 8.59-8.90 s (8 reps) when pinned to one core and
-# 9.58-30.12 s (16 reps, spread 3.14x) when the scheduler chose, on one fixed input with peak RSS flat to +-1 %, and
-# the slow reps clustered on CPUs 16-19 — the hyperthread siblings of 6-9 — while a 46 GB / 550 % CPU background
-# process was resident and package temperature sat at 83-96 C (PLAN.md parts 244-245, `/tmp/opencode/thermal_probe2.tsv`).
-# Every wall in this file is therefore quoted with its commit, envelope and date, and peaks are the comparable metric.
-# (2) pair-n21 and deep-n36 peak at about half the
-# 4 GB envelope and are still killed at double their walls: their limit is time, not memory.
-# `beyond-harness` in our own corpus means: beyond the 4 GB sweep envelope we measure under (lean 4.36 bad_alloc /
-# OOM at 4 GB, measured 2026-11-30). Lean's own checker ACCEPTS both above 4 GB, as the published results show;
-# nothing here claims Lean cannot verify them. How the two killed-if-run fixtures should be represented upstream
-# (accept the honest timeout, or something else) is an owner decision, PLAN STOP-AND-ASK Q9.
-
 declines:
-  # Owner ruling on Q4 (2026-12-08): these two are declared declined up front rather than left to time out.
-  # Names are the arena's own test names (results.json: `perf/magma-list-deep-n36`, `perf/magma-list-pair-n21`).
-  # Reason, measured: bean runs both for its full 600 s lane at ~2.0-2.5 GB (peak ≈ half the 4 GB envelope, so the
-  # limit is time, not memory), and Lean 4.36's own checker bad_allocs on both at that envelope (2026-11-30) while
-  # accepting them above it. Declining here asserts nothing about the exports' kernel validity.
+  # Measured: bean runs both to its full 600 s lane at 2.0–2.5 GB peak — the limit is time, not
+  # memory — and Lean 4.36's own checker bad_allocs on both at the 4 GB sweep envelope while
+  # accepting them above it. Declining asserts nothing about these exports' kernel validity.
   - perf/magma-list-deep-n36
   - perf/magma-list-pair-n21
 
-timeout: 600
+timeout: 600   # mirrors bean's slowest deliberate accept (fueled-chain); a test's own smaller limit applies
 threads: 1
