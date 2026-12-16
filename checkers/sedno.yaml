@@ -8,14 +8,14 @@ description: |
   written in Rust whose output is byte for byte that of GNU sed 4.10 (C
   locale), or a refusal; it knows nothing about Sedno. Sedno gives the same
   verdicts on GNU sed and BSD sed, only slower. Init.Prelude takes it about
-  ten seconds on four cores; the larger libraries are out of reach.
+  three seconds on four cores; the larger libraries are out of reach.
 language: sed
 url: https://github.com/jasisz/sedno
-ref: v2.1.0
-rev: dad9da6fe67160bce1016a91a6f6595a97bc3719
-version: "2.1.0"
+ref: v2.3.0
+rev: 4bf543a1ab062cbb81515e3c63f902c5675b08e3
+version: "2.3.0"
 threads: 4
-build: cargo install sedes-sed --version 0.3.0 --locked --root "$PWD/.sedes"
+build: cargo install sedes-sed --version 0.5.0 --locked --root "$PWD/.sedes"
 run: SED="$PWD/.sedes/bin/sedes" bin/arena-run "$IN" 4
 timeout: 400
 declines:
@@ -46,12 +46,9 @@ declines:
   - perf/magma-list-deep-n21
   - perf/magma-list-deep-n36
   - perf/magma-list-pair-n21
-  - perf/magma-list-pair-n7
   - perf/proj-lazy-struct
   - perf/prop-struct-projections
-  - perf/repeated-subproblem
   - perf/shared-subterm
-  - perf/shift-cascade
   - perf/short-circuit-and
   - perf/unfold-before-literal-fallback
   - perf/unfold-before-literal
@@ -59,6 +56,5 @@ declines:
   - perf/loop-unfolded-once-bad
   - perf/proj-applied-struct-arg-bad
   - perf/proj-applied-struct-bad
-  - perf/refute-cheap-last
   - perf/short-circuit-and-bad
   - perf/unfold-before-literal-bad
