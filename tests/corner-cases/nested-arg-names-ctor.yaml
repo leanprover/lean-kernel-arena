@@ -19,6 +19,11 @@ description: |
   Gruszka (`32c4ef4`), nano-lean (`cd5f470`) and rpylean (`18523c7`) rejected it
   (unknown constant `T.base`): they checked the constructor types as given
   before the constructors were declared.
-leanfile: tests/other/nested-arg-names-ctor.lean
+
+  This only pins down when the kernel checks the arguments of a nested
+  occurrence.  Rejecting it is a conservative choice and accepting it is sound
+  (`T.base : T` makes `Phantom T T.base` well-typed once `T` is declared), so the
+  expected outcome is `either`, as with `corner-cases/nested-nonuniform-param`.
+leanfile: tests/corner-cases/nested-arg-names-ctor.lean
 export-decls: ["T.isBase_mk"]
-outcome: accept
+outcome: either
