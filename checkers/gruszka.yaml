@@ -44,10 +44,10 @@ description: |
   is a safe definition of the expected type, and that its body agrees with
   the native result is trusted, not checked.
 language: rust
-version: "0.3.7"
+version: "0.3.8"
 url: https://github.com/jasisz/gruszka
-ref: v0.3.7
-rev: 32c4ef475076492fb33bf051a75215a197b65c15
+ref: v0.3.8
+rev: 4d2cce8a330d8841aaeb38f1df04af391ede3da7
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
