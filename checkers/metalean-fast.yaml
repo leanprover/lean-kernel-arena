@@ -7,9 +7,17 @@ description: |
   It uses unsafe code.
 language: lean
 url: https://github.com/intgrah/metalean
-ref: master
-rev: 310eec6f98e7c42c5938b35e438d1a124450b16f
+ref: pre-renovation
+rev: 11cba966f9623da78ab62df6a0df659d9b7148d0
 threads: 8
+declines:
+  - bugs/nested-name-capture
+  - bugs/nested-rec-hijack
+  - bugs/nested-rec-rule-nfields
+  - bugs/nested-unused-param
+  - bugs/rec-rule-proof-irrel-nested
+  - corner-cases/nested-nonuniform-param
+  - corner-cases/nested-redex-aux
 build: |
   lake build metalean
   cargo build --release --manifest-path scripts/filter/Cargo.toml
