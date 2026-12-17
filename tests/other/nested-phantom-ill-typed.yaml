@@ -1,0 +1,20 @@
+description: |
+  An ill-typed argument of a container that does not use its parameter.
+
+  ```
+  inductive Phantom (A : Type) : Type
+    | mk : Phantom A
+  inductive T : Type
+    | mk : (x : Phantom (T Phantom)) → T
+  ```
+
+  `T` must be rejected: `T Phantom` applies `T : Type` to an argument.  The
+  auxiliary type that replaces `Phantom (T Phantom)` does not mention the argument,
+  so it has to be checked separately.
+
+  tenet-jvm (`78ad815`) accepted it.  No proof of `False` from this is known.
+  `bugs/nested-unused-param` is a proof of `False` that uses the same gap in an
+  earlier version of the official kernel, with another kind of ill-typed argument.
+# Hand-written export file: lean4export cannot produce it.
+file: tests/other/nested-phantom-ill-typed.ndjson
+outcome: reject
