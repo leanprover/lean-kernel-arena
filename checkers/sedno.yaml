@@ -11,9 +11,9 @@ description: |
   three seconds on four cores; the larger libraries are out of reach.
 language: sed
 url: https://github.com/jasisz/sedno
-ref: v2.3.0
-rev: 4bf543a1ab062cbb81515e3c63f902c5675b08e3
-version: "2.3.0"
+ref: v2.3.1
+rev: e1521697a3ede4c8d2b87064b5b3307530a9209f
+version: "2.3.1"
 threads: 4
 build: cargo install sedes-sed --version 0.5.0 --locked --root "$PWD/.sedes"
 run: SED="$PWD/.sedes/bin/sedes" bin/arena-run "$IN" 4
