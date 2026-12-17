@@ -1,0 +1,18 @@
+description: |
+  **leap-kernel** is a Lean 4 kernel written in safe Rust, with unsafe code forbidden in the crate's Cargo configuration. It is part of Leap, a faster Lean stack. It implements Lean's type theory independently and checks definitional equality using normalization by evaluation (NbE), with hash-consed values and memoized evaluation and conversion.
+
+  It reads a [lean4export](https://github.com/leanprover/lean4export) newline-delimited JSON (NDJSON) stream on standard input and exits 0 to accept, 1 to reject, or 2 to decline. With `KERNEL_THREADS=4`, up to four worker threads check queued declarations in parallel. For ordinary check failures, the checker reports the first failing declaration in stream order. The 14 binary `Nat` operations compute natively on numerals only after the kernel checks their definitions against equation schemas with native arithmetic disabled.
+
+  Work is underway to prove the soundness of the checking engine as Leap calls it through its typed interface for declarations, queries, modules, and saved images. Charon and Aeneas translate the Rust source into Lean, and Lean 4 checks the proof against an extension of [metalean](https://github.com/intgrah/metalean) (a formalization of Lean's type theory) with nested inductive blocks. The proof covers safe declarations that pass checking and are not rolled back. In a valid context, it also covers three positive query results: successful type inference returns a type that the term has, reduction preserves definitional equality for well-typed terms, and a positive equality answer for two terms of the same type establishes definitional equality. Across processes, each imported kernel section and each loaded image must match, byte for byte, an earlier write by the same kernel build. Then either the same soundness guarantee holds for every process, or those processes wrote two different kernel sections with the same BLAKE3 hash.
+
+  Applying that result trusts that metalean captures Lean's type theory, Lean's own checker, the translation from Rust, the Rust compiler, explicit models of Rust's standard library and five other libraries, explicit operating-system and hardware assumptions, and documented caller and host rules. A separate set-theoretic proof covers any extension of the base environment holding Lean's three standard axioms (`propext`, `Quot.sound`, and `Classical.choice`) when three conditions hold: the extension is well-formed under metalean's typing rules, it adds no new axioms, and its inductive declarations are of the supported kinds (supported ordinary blocks and supported nested blocks). Assuming an infinite increasing sequence of inaccessible cardinals (an extra assumption beyond the usual axioms of set theory), every such environment has a consistent model and cannot prove `False`. Some proof steps for inductive blocks remain open. This command-line checker runs the same checking engine, but its `lean4export` reader and export checking path are outside the proof, so the proof does not cover a run of this checker.
+
+  The build runs `kernel/build.sh`, which produces a profile-guided release build trained on an `Init.Prelude` export generated at build time with `elan` and `leanexport` from the Lean toolchain pinned in `kernel/verification/refinement/lean-toolchain`.
+language: rust
+version: "0.1.0"
+url: https://github.com/zksecurity/leap
+ref: kernel-public-cleanup
+rev: "5f8b8f6b181ab9868cb09375b411c7da65f6d789"
+build: cd kernel && ./build.sh
+run: KERNEL_THREADS=4 kernel/target/release/leap-kernel < "$IN"
+threads: 4
