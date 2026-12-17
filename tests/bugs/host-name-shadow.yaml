@@ -1,0 +1,24 @@
+description: |
+  A closed, axiom-free theorem of `∀ p : Prop, p` (that is, of `False`)
+  that is accepted only because its name is already taken in the checker's own
+  host environment.
+
+  The export contains a single declaration,
+  ```
+  theorem trivial : ∀ (p : Prop), p := fun (p : Prop) => p
+  ```
+  whose value has type `Prop → Prop`, not `∀ p : Prop, p`; the official
+  kernel rejects it with a declaration type mismatch.
+
+  `canonical-min` (rev `0acb45d`) accepted it: `checkEnvironment` in
+  `ArenaMain.lean` runs against an environment obtained by importing
+  `Canonical.TranslationUtil` (and with it all of Lean's `Init`), and skips
+  every exported declaration whose name that environment already contains
+  (`if env.contains name then continue`), without comparing it to the host's
+  declaration or checking it at all.  `trivial` is the name of Lean's own
+  `trivial : True`, so the bogus theorem is never looked at.  Any name from
+  `Init` works, and any exported inductive, definition or theorem that
+  reuses such a name is trusted in the same way.
+file: tests/bugs/host-name-shadow.ndjson
+outcome: reject
+# Hand-written export file: lean4export cannot produce it.

@@ -1,0 +1,37 @@
+description: |
+  Proof of `False` from a recursor rule that has the right type but reduces to
+  itself.
+
+  The export declares the enumeration
+  ```
+  inductive T : Type | a
+  ```
+  with its ordinary recursor, except that the rule of `T.rec` for `T.a` is
+  ```
+  fun motive a => other (@T.rec motive a T.a)      -- instead of fun motive a => a
+  ```
+  Here `other : {α : Sort u} → α → α`, defined from `Classical.choice` before
+  `T`, maps `x` to an element different from `x` whenever there is one.  The
+  forged right-hand side is well typed, and its type
+  `∀ motive, motive T.a → motive T.a` is exactly the one the derived rule has.
+
+  With this rule `b := @T.rec (fun _ => Bool) true T.a` reduces to `other b`, so
+  `rfl : other b = b` is accepted, while `other_ne` proves `other b ≠ b` for every
+  `b : Bool`.  The only axioms used are `Classical.choice`, `propext` and
+  `Quot.sound`.
+
+  A checker must derive the rules of a recursor and compare them with the
+  exported ones.  Checking that the right-hand side of a rule has the type the
+  derived one would have is not enough.  (In `bugs/rec-rule-wrong-arg` the
+  forged rule is ill typed, so such a check catches that one.)
+
+  evmlean (`7157f68`) accepts the proof of `False`.  `_checkGroupRecRules` in
+  `contracts/LeanKernel.sol` computes the expected type of the right-hand side
+  (`_ruleExpected`), infers the type of the exported one and compares the two
+  with `_isDefEq`; it never looks at the term itself, and by then all recursors
+  of the block are in the environment and reduce by the exported rules.
+# Hand-edited export file (Lean v4.36.0): see tests/bugs/rec-rule-ill-founded.lean,
+# which is kept next to it as the source, for what was changed.
+file: tests/bugs/rec-rule-ill-founded.ndjson
+outcome: reject
+timeout: 120

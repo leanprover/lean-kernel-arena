@@ -1,0 +1,16 @@
+description: |
+  Large elimination of a proposition whose only field is one of its indices.
+
+  ```
+  inductive P : Bool → Prop
+    | mk (b : Bool) : P b
+  def getB (b : Bool) (h : P b) : Bool := P.rec (motive := fun _ _ => Bool) (fun b => b) h
+  theorem getB_mk (b : Bool) : getB b (P.mk b) = b := rfl
+  ```
+
+  The field `b` is not a proof, but it is an index of the result type `P b`, so
+  `P.rec` eliminates into any `Sort u`.  This is the valid counterpart of
+  `bugs/large-elim-index-occurs`, where the field only occurs inside an index.
+leanfile: tests/other/large-elim-index-ok.lean
+export-decls: ["getB_mk"]
+outcome: accept

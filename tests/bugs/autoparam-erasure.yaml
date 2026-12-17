@@ -1,0 +1,27 @@
+description: |
+  A user-defined `autoParam` that `metalean`'s input filter erases as if it
+  were Lean's.
+
+  Writing `T := ∀ p : Prop, p → p` and `F := ∀ p : Prop, p`, the export
+  contains
+  ```
+  def autoParam (α β : Prop) : Prop := β
+  theorem bad : autoParam T F := fun p h => h
+  ```
+  so the stated type of `bad` unfolds to `F`, i.e. `bad` claims to prove
+  `False`, while its value proves `T`.  The official kernel rejects it
+  (declaration type mismatch).
+
+  `metalean` (both `metalean-fast` and `metalean-slow`, rev `cc8ccb6`)
+  accepted it.  Before the verified checker runs, the arena's run script
+  passes the export through `scripts/filter` (`src/main.rs`), which rewrites
+  every application `autoParam a b` of a constant whose name is the root name
+  `autoParam` to `a`, so the checker only ever sees `theorem bad : T`.  The
+  filter neither checks that `autoParam` is Lean's
+  `autoParam.{u} (α : Sort u) (tactic : Lean.Syntax) : Sort u := α` nor
+  type-checks the erased second argument, so any `autoParam a b` with an
+  ill-typed `b` is accepted too.  This rewriting happens outside the verified
+  part of `metalean`, whose soundness theorem is about the filtered file.
+file: tests/bugs/autoparam-erasure.ndjson
+outcome: reject
+# Hand-written export file: lean4export cannot produce it.
