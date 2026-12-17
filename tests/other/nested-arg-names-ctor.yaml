@@ -1,0 +1,24 @@
+description: |
+  A nested occurrence whose argument names a constructor of the type being
+  declared.
+
+  ```
+  inductive Phantom (A : Type) (a : A) : Type
+    | mk
+  inductive T : Type
+    | base : T
+    | mk : Phantom T T.base → T
+  ```
+
+  The elaborator does not accept this, but the kernel does.  It replaces
+  `Phantom T T.base` by an auxiliary type before it checks the constructor types,
+  and checks the arguments `T` and `T.base` only once the type and its
+  constructors are declared.  `Phantom.mk` has no field that mentions `a`, so
+  `T.base` does not reach the auxiliary constructor either.
+
+  Gruszka (`32c4ef4`), nano-lean (`cd5f470`) and rpylean (`18523c7`) rejected it
+  (unknown constant `T.base`): they checked the constructor types as given
+  before the constructors were declared.
+leanfile: tests/other/nested-arg-names-ctor.lean
+export-decls: ["T.isBase_mk"]
+outcome: accept
