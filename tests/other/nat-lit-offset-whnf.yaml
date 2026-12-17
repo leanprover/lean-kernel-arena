@@ -1,0 +1,20 @@
+description: |
+  Recursion on a variable plus a literal:
+
+      natLitOffsetBeq  : ∀ x, Nat.beq (Nat.add x 5000) 3 = false
+      natLitOffsetPred : ∀ x, Nat.pred (Nat.add x 5000) = Nat.add x 4999
+
+  Both must be accepted.  `Nat.add x 5000` is not a literal, but it unfolds to
+  `Nat.succ (Nat.add x 4999)`.  That is all `Nat.pred` needs, and `Nat.beq` needs it
+  four times.
+
+  mathgraph (`bc704ee`), nanoclo (`b8cefd0`), nanoclo-fortran (`b3a13ef`) and
+  sokonanoda (`3e55ea5`) rejected the export.  mathgraph, nanoclo and sokonanoda
+  accepted it with `100` in place of `5000`.  eink0rn (`ca5c1d2`) rejected it as
+  well, as it did not unfold `Nat.add x n` for a literal `n` above 4096
+  (`heldNumeral` in `src/Kernel/Check.hs`).  canonical-min (`0acb45d`) rejected it
+  with small literals too.
+leanfile: tests/other/nat-lit-open.lean
+export-decls: ["natLitOffsetBeq", "natLitOffsetPred"]
+outcome: accept
+timeout: 60
