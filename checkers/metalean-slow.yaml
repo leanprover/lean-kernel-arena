@@ -6,8 +6,16 @@ description: |
   incorrectly accept.
 language: lean
 url: https://github.com/intgrah/metalean
-ref: master
-rev: 310eec6f98e7c42c5938b35e438d1a124450b16f
+ref: pre-renovation
+rev: 9a0918b4d95b20474f45472788fab827323b0181
+declines:
+  - bugs/nested-name-capture
+  - bugs/nested-rec-hijack
+  - bugs/nested-rec-rule-nfields
+  - bugs/nested-unused-param
+  - bugs/rec-rule-proof-irrel-nested
+  - corner-cases/nested-nonuniform-param
+  - corner-cases/nested-redex-aux
 build: |
   lake build metalean
   cargo build --release --manifest-path scripts/filter/Cargo.toml
