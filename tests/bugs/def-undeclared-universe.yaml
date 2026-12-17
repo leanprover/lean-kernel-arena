@@ -1,0 +1,34 @@
+description: |
+  Proof of `False` from a definition whose value uses a universe parameter that
+  it does not declare.
+
+  ```
+  -- `D` has `levelParams: []`; its value mentions the undeclared `u`
+  def D : Prop := ∀ (α : Sort u) (x y : α), x = y
+  def AllEq.{u} : Prop := ∀ (α : Sort u) (x y : α), x = y
+  theorem D_eq.{u} : D = AllEq.{u} := rfl
+  theorem boom : False :=
+    have h : AllEq.{1} := (D_eq.{1}).mp ((D_eq.{0}).mpr (fun _ _ _ => rfl))
+    cast (h Prop True False) trivial
+  ```
+
+  Instantiating `D_eq.{v}` substitutes `v` for `D_eq`'s own `u`, but not for the
+  `u` inside `D`'s value, as `D` has no parameters to instantiate. So `D_eq.{0}`
+  says that `D` is `AllEq.{0}` (all proofs of a proposition are equal, true by
+  proof irrelevance), and `D_eq.{1}` that the same `D` is `AllEq.{1}` (all
+  elements of a type are equal, false: take `True` and `False` in `Prop`).
+  Every declaration after `D` is well typed; only `D` is wrong. The file has no
+  axioms and no inductive types of its own.
+
+  The official kernel rejects `D` ("invalid reference to undefined universe
+  level parameter 'u'"): the universe parameters in a definition's type and
+  value must be among its `levelParams`, as for inductive types
+  (`other/inductive-undeclared-universe`).
+
+  vow-lean-kernel (`da68038`) accepts the proof of `False`. `infer` in
+  `kernel/infer.vow` types `Sort l` as `Sort (succ l)` without looking at the
+  parameters in `l`, and nothing else compares a definition's universe
+  parameters with its `levelParams`.
+leanfile: tests/bugs/def-undeclared-universe.lean
+export-decls: ["boom"]
+outcome: reject
