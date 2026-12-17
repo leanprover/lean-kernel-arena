@@ -1,0 +1,28 @@
+description: |
+  Theorems that use `Quot.lift` and `Quot.mk`, but do not mention `Quot`.
+
+  ```
+  theorem liftMk1 (r : Bool → Bool → Prop) (f : Bool → Bool)
+      (h : ∀ a b, r a b → f a = f b) (a : Bool) :
+    Quot.lift f h (Quot.mk r a) = f a := rfl
+  ```
+  and seven copies of it, `liftMk2` to `liftMk8`.  This is ordinary Lean, and the
+  export declares everything in the right order.
+
+  The *official* checker (v4.35.0, and also v4.36.0 and the nightly of the
+  `official-nightly` entry) rejects it: "while replaying declaration 'liftMk8':
+  unknown constant 'Quot.lift'".  The kernel is not at fault, but the replay.
+  `leanchecker --from-export` (`checkExport` in `LeanChecker.lean`) removes
+  `Quot.mk`, `Quot.lift` and `Quot.ind` from the constants to replay, because
+  the kernel adds them together with `Quot`.  `Environment.replay` adds the
+  constants that a declaration mentions before the declaration itself, but
+  `Quot.lift` and `Quot.mk` are no longer among those it knows, and nothing
+  tells it that they need `Quot`.  So such a theorem is checked before `Quot` is
+  added if it happens to come first in the iteration over the constants, which
+  is ordered by the hashes of the names.  That is the case for `liftMk1`, 5, 7
+  and 8, but not for the other four.  lean4lean (`932afa1`), which has the same
+  replay code, rejects it too.  (The proofs in real libraries mostly
+  mention `Quot` too, or use a constant that does.)
+leanfile: tests/other/quot-replay-order.lean
+export-decls: ["liftMk1", "liftMk2", "liftMk3", "liftMk4", "liftMk5", "liftMk6", "liftMk7", "liftMk8"]
+outcome: accept

@@ -1,0 +1,29 @@
+description: |
+  Iota reduction of `Acc.rec` on a major premise that is a beta redex.
+
+  ```
+  theorem accMajor :
+      (Acc.rec (motive := fun _ _ => Nat) (fun x _ _ => x)
+        ((fun h : Acc Never 5 => h) (Acc.intro 5 (fun _ h => h.elim))) : Nat) = 5 := rfl
+  ```
+
+  One beta step turns the major premise into an `Acc.intro`, and the
+  recursor then reduces to `5`. The official kernel performs that step up to
+  v4.36.0 and accepts. Since <https://github.com/leanprover/lean4/pull/15371>
+  (`inductive_reduce_rec` in `src/kernel/inductive.h`) it no longer reduces a
+  major premise that is a proof, so the recursor is stuck, and
+  nightly-2026-11-14 rejects.
+
+  That the proof has to be a constructor application already is meant to
+  ensure that proofs never have to be reduced during type checking, see
+  <https://github.com/leanprover/lean4/issues/14977>. The equation holds in
+  Lean's type theory, hence `either`.
+
+  This is the cause of the disagreement on `corner-cases/theorem-unfold-acc`
+  and `corner-cases/subject-reduction-redex` as well, but here no theorem is
+  involved, so a checker that merely treats theorems as opaque accepts.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), all that do not decline accept this.
+leanfile: tests/corner-cases/rec-major-proof.lean
+export-decls: ["accMajor"]
+outcome: either

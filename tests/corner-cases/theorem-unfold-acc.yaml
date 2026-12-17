@@ -1,0 +1,33 @@
+description: |
+  Iota reduction of `Acc.rec` on a major premise that is a theorem.
+
+  ```
+  def Never (_ _ : Nat) : Prop := False
+  theorem neverAcc (n : Nat) : Acc Never n := Acc.intro n (fun _ h => False.elim h)
+  theorem neverAcc2 (n : Nat) : Acc Never n := Acc.intro n (fun y _ => neverAcc y)
+  noncomputable def depth {n : Nat} (h : Acc Never n) : Nat :=
+    Acc.rec (motive := fun _ _ => Nat) (fun x _ _ => Nat.succ x) h
+  theorem theoremUnfoldAcc : depth (neverAcc 5) = 6 := rfl
+  theorem theoremUnfoldAcc2 : depth (neverAcc2 7) = 8 := rfl
+  ```
+
+  `Acc` is a proposition with a large eliminator but without K-like
+  reduction (its constructor has a field), so `Acc.rec` only reduces once
+  its major premise is literally `Acc.intro …`. Here the major premise is
+  an application of a theorem, which must be delta-unfolded to get there.
+  In Lean's type theory theorems are definitions like any other, and the
+  official kernel unfolds them, but the elaborator's own `rfl` does not
+  (so the proofs are produced without it, by `Eq.refl` of the right-hand
+  side), and a checker that treats theorems as opaque rejects this.
+
+  The right verdict is debatable, hence `either`. The official kernel of Lean
+  v4.35.0 accepts this, but the official kernel built from Lean
+  nightly-2026-11-14 rejects it (`declaration type mismatch`). The latter still
+  unfolds theorems, but since <https://github.com/leanprover/lean4/pull/15371>
+  it does not reduce a major premise that is a proof at all, see
+  `corner-cases/rec-major-proof-acc`. con-ron, con-ron-stream and con-leche
+  reject it as well, as they treat theorems as opaque by design, and so do
+  eink0rn, sedno and sieve.
+leanfile: tests/corner-cases/theorem-unfold-acc.lean
+export-decls: ["theoremUnfoldAcc", "theoremUnfoldAcc2"]
+outcome: either

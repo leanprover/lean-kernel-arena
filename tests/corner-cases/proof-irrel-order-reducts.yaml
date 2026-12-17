@@ -1,0 +1,29 @@
+description: |
+  Two proofs with the same weak head normal form, whose types the kernel's
+  algorithm does not identify.
+
+  With `Fam h := Acc.rec (fun _ _ _ => True) h` and a variable `h`, the
+  proposition `Mid := Fam (Acc.intro 0 fun _ => h.inv)` is convertible to
+  `True` (by reduction) and to `Fam h` (by proof irrelevance), but `True` and
+  `Fam h` are not convertible to each other for the kernel's algorithm (as in
+  `corner-cases/alg-conv-trans-acc`). The theorem is
+
+  ```
+  theorem reductsAgree (h : Acc Never 0) (q : Fam h) :
+      @Eq Mid ((fun x : True => x) ((fun x : Mid => x) q)) q := rfl
+  ```
+
+  The official kernel up to v4.36.0 first reduces both sides to `q`, and
+  accepts. Since <https://github.com/leanprover/lean4/pull/15103>
+  (`is_def_eq_core` in `src/kernel/type_checker.cpp`) it tries proof
+  irrelevance before any reduction. That compares the types `True` and `Fam h`,
+  fails, and is final, so nightly-2026-11-14 rejects.
+
+  `corner-cases/proof-irrel-order-types` is the opposite case. Both equations
+  hold in Lean's type theory, and no order decides both, hence `either`.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), gruszka, slean, canonical-min and mini reject this
+  as well, and the others accept or decline.
+leanfile: tests/corner-cases/proof-irrel-order.lean
+export-decls: ["reductsAgree"]
+outcome: either

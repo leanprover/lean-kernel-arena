@@ -1,0 +1,27 @@
+description: |
+  Reduction of `Eq.rec` where rule K fails, but the major premise reduces to
+  `Eq.refl`.
+
+  With `seven h := Acc.rec (fun _ _ _ => 7) h` and a variable `h`, the term
+  `mid := seven (Acc.intro 0 fun _ => h.inv)` is convertible to `7` (by
+  reduction) and to `seven h` (by proof irrelevance), but `7` and `seven h` are
+  not convertible to each other for the kernel's algorithm. The theorem is
+
+  ```
+  theorem eqMajor (h : Acc Never 0) :
+      (Eq.rec (motive := fun _ _ => Nat) 3
+        ((fun x : 7 = seven h => x) ((fun x : 7 = mid => x) (Eq.refl 7))) : Nat) = 3 := rfl
+  ```
+
+  Rule K does not apply, as it would need `7` and `seven h` to be convertible.
+  The official kernel up to v4.36.0 then reduces the major premise to
+  `Eq.refl 7`, and accepts. Since
+  <https://github.com/leanprover/lean4/pull/15371> it does not reduce proofs
+  there, and nightly-2026-11-14 rejects. See also
+  `corner-cases/rec-major-proof-acc`.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), con-leche, con-ron, gruszka, slean and mini
+  reject this as well, and the others accept or decline.
+leanfile: tests/corner-cases/rec-major-proof.lean
+export-decls: ["eqMajor"]
+outcome: either

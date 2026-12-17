@@ -1,0 +1,24 @@
+description: |
+  Iota reduction on a major premise that is a proof in an indexed, not
+  recursive family.
+
+  ```
+  inductive IsNat : Nat → Prop where
+    | mk : (n : Nat) → IsNat n
+  theorem indexMajor :
+      (IsNat.rec (motive := fun _ _ => Nat) (fun n => n)
+        ((fun h : IsNat 5 => h) (IsNat.mk 5)) : Nat) = 5 := rfl
+  ```
+
+  Like `corner-cases/rec-major-proof-acc`, for a type that has large
+  elimination because its only field occurs in the index. Neither rule K (the
+  constructor has a field) nor structure eta (the type has an index) provides
+  the constructor, so the recursor only reduces if the major premise is beta
+  reduced. The official kernel does so up to v4.36.0 and accepts, and no longer
+  does since <https://github.com/leanprover/lean4/pull/15371>, so
+  nightly-2026-11-14 rejects.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), all that do not decline accept this.
+leanfile: tests/corner-cases/rec-major-proof.lean
+export-decls: ["indexMajor"]
+outcome: either

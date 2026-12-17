@@ -1,0 +1,29 @@
+description: |
+  Unfolding a string literal, in a theorem that does not mention the functions
+  that the literal unfolds to.
+
+  ```
+  theorem litUnfold :
+      (String.rec (motive := fun _ => Nat) (fun _ _ => 0) "a" : Nat) = 0 := rfl
+  ```
+
+  `String.rec` reduces once the literal is unfolded to
+  `String.ofList [Char.ofNat 97]`. The export contains `String.ofList` and
+  `Char.ofNat` before the theorem, but `leanchecker` does not add declarations
+  in the order of the export, only dependencies before dependents (otherwise in
+  the order of the names' hashes). Up to Lean v4.36.0 it does not know that a
+  string literal depends on these two functions. With the name `litUnfold` it
+  checks the theorem before adding them, the literal is stuck, and it rejects.
+  With other names it may accept. Since
+  <https://github.com/leanprover/lean4/pull/15853> it adds the two functions
+  first, and nightly-2026-11-14 accepts.
+
+  Not a difference between the kernels proper, but between the replay code in
+  `src/Lean/Replay.lean`. There is no dispute that the theorem is well-typed,
+  so the outcome is `accept` although the older official versions reject it.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), canonical-min rejects this as well, and the others
+  accept or decline.
+leanfile: tests/other/replay-string-lit-dep.lean
+export-decls: ["litUnfold"]
+outcome: accept

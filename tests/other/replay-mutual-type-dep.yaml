@@ -1,0 +1,33 @@
+description: |
+  A mutual inductive block whose second type has, in its type, a constant that
+  nothing else in the block mentions.
+
+  ```
+  inductive I : Type | z
+  mutual
+  inductive T : Type | mk
+  inductive U : I → Type
+  end
+  ```
+
+  The export is valid and lists `I` before the block. But `leanchecker` does
+  not add declarations in the order of the export. It starts from some constant
+  (in the order of the names' hashes) and adds its dependencies first. Up to
+  Lean v4.36.0 it only adds the dependencies of the type through which it
+  reaches the block, and those of the constructors. Here it reaches the block
+  through `T`, before `I`, so it rejects the block with `unknown constant 'I'`.
+  With most other names for the three types it accepts. This is
+  <https://github.com/leanprover/lean4/issues/16133>, fixed in
+  <https://github.com/leanprover/lean4/pull/16138>, and nightly-2026-11-14
+  accepts.
+
+  Not a difference between the kernels proper, but between the replay code in
+  `src/Lean/Replay.lean`. There is no dispute that the declarations are
+  well-typed,
+  so the outcome is `accept` although the older official versions reject it.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), kiota and lean4lean reject this as well, and the
+  others accept or decline.
+leanfile: tests/other/replay-mutual-type-dep.lean
+export-decls: ["T", "U"]
+outcome: accept

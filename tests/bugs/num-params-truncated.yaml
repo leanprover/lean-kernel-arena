@@ -1,0 +1,23 @@
+description: |
+  An inductive type without parameters that claims to have 2^32 of them.
+
+  The export declares `inductive Unitlike : Type | mk`, where the record of
+  `Unitlike` has `numParams: 4294967296`. The constructor and the recursor have
+  `numParams: 0`.
+
+  The official kernel of Lean v4.35.0 and v4.36.0 accepts this. It truncated the
+  number of parameters of an inductive declaration to 32 bits, and so checked
+  the declaration with `numParams = 0`, which also agrees with the exported
+  constructor and recursor. (With `numParams: 1` or `4294967297` it rejects.)
+  This is <https://github.com/leanprover/lean4/issues/12746>, fixed in
+  <https://github.com/leanprover/lean4/pull/16279>, and nightly-2026-11-14
+  rejects.
+
+  As the truncated number is used consistently, no proof of `False` is known to
+  follow from this.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), none accepts this.
+# `inductive Unitlike : Type where | mk`, exported with Lean v4.36.0, with
+# `numParams` of the type (only) changed from 0 to 4294967296.
+file: tests/bugs/num-params-truncated.ndjson
+outcome: reject

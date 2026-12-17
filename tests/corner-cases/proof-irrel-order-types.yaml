@@ -1,0 +1,26 @@
+description: |
+  Two proofs with convertible types, whose weak head normal forms have types
+  that the kernel's algorithm does not identify.
+
+  With `Fam h` and `Mid` as in `corner-cases/proof-irrel-order-reducts`, where
+  `Mid` is convertible to both `True` and `Fam h`, but these are not convertible
+  to each other for the kernel's algorithm, the theorem is
+
+  ```
+  theorem typesAgree (h : Acc Never 0) (p : True) (q : Fam h) :
+      @Eq Mid ((fun x : Mid => x) p) q := rfl
+  ```
+
+  The official kernel up to v4.36.0 first reduces the left-hand side to `p` and
+  then tries proof irrelevance, which compares the types `True` and `Fam h` and
+  fails, so it rejects. Since
+  <https://github.com/leanprover/lean4/pull/15103> it tries proof irrelevance
+  before any reduction, which compares `Mid` and `Fam h`, and
+  nightly-2026-11-14 accepts.
+
+  Of the other checkers tried (not evmlean, metalean or pestka), con-leche, con-ron, gruszka, kefir, kiota,
+  logos-kernel, mathgraph and sokonanoda accept this as well, and the others
+  reject.
+leanfile: tests/corner-cases/proof-irrel-order.lean
+export-decls: ["typesAgree"]
+outcome: either
