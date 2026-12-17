@@ -18,6 +18,10 @@ description: |
   `Kernel::replace_if_nested` in `dag/inductive.rs` instantiates the
   container's types with the occurrence's level list without checking its
   length, and it does so before the constructor types are type-checked.
+
+  tenet-jvm (78ad815) stops with an `ArrayIndexOutOfBoundsException` too.
+  metalean (cc8ccb6) accepts the file, as its input filter drops nested
+  inductive types.
 # Hand-edited export file: lean4export (Lean v4.36.0) export of the declarations
 # above, with `"us":[0]` changed to `"us":[]` in the constant `Box` that occurs
 # in the type of `T.node`.

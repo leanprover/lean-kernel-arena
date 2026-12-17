@@ -17,6 +17,11 @@ description: |
   it; the thread that checks `Box` panics, but the one that checks `Rose` loops
   in `specialize_nested_aux` (`src/inductive.rs`), and the panic is only
   reported once every thread has been joined.
+
+  alien (dd5fa6c), nano-lean (cd5f470), nanoclo-fortran (b3a13ef), rpylean
+  (0548b56), tenet (5046488) and tenet-hs (3133263) gave no verdict either. A
+  checker that goes on to `Rose` and eliminates its nested occurrences one by one
+  never ends. alien and nano-lean report the error in `Box` first.
 # Hand-edited: lean4export (Lean v4.36.0) exported `Box` and `Rose` with
 # `mk : Box α → Box α`, then the type of `Box.mk` was changed.
 file: tests/bugs/nested-in-nonuniform.ndjson
