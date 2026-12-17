@@ -10,9 +10,9 @@ description: |
   (`3e55ea5`) tried to compute the power (`arg1.pow(arg2)` in nanoda's
   `src/tc.rs`, without a bound on the exponent) and used several GB of memory
   within seconds, hence the short time limit.  alien (`dd5fa6c`), lazylean
-  (`68c66fa`), nanoclo (`b8cefd0`), nanoclo-fortran (`b3a13ef`), rpylean
-  (`0548b56`) and tenet-jvm (`78ad815`) gave no verdict either, with growing
-  memory.
+  (`68c66fa`), nanoclo-fortran (`b3a13ef`), rpylean (`0548b56`) and tenet-jvm
+  (`78ad815`) gave no verdict either, with growing memory.  nanoclo (`b8cefd0`)
+  overflowed its stack.
 leanfile: tests/bugs/nat-pow-huge.lean
 export-decls: ["natPowTwoHuge"]
 outcome: reject
