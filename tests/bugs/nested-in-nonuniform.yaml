@@ -1,0 +1,24 @@
+description: |
+  A nested inductive over a container that is itself rejected, and whose
+  nested occurrences never end.
+
+      inductive Box (α : Type) : Type
+        | mk : Box (Box α) → Box α
+      inductive Rose : Type
+        | node : Box Rose → Rose
+
+  The official kernel rejects `Box`: it is a recursive occurrence that is not
+  applied to the block's parameters.  If `Rose` is checked regardless, then
+  translating it to a mutual inductive needs auxiliary types for `Box Rose`,
+  `Box (Box Rose)`, `Box (Box (Box Rose))`, and so on.
+
+  nanoda (7aa17cf), nanobruijn (2712fa6) and nanoclo (b8cefd0) do not
+  terminate.  They check declarations in parallel, each assuming the ones before
+  it; the thread that checks `Box` panics, but the one that checks `Rose` loops
+  in `specialize_nested_aux` (`src/inductive.rs`), and the panic is only
+  reported once every thread has been joined.
+# Hand-edited: lean4export (Lean v4.36.0) exported `Box` and `Rose` with
+# `mk : Box α → Box α`, then the type of `Box.mk` was changed.
+file: tests/bugs/nested-in-nonuniform.ndjson
+outcome: reject
+timeout: 30

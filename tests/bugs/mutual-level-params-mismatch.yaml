@@ -1,0 +1,29 @@
+description: |
+  A mutual inductive block whose types have different universe parameters.
+
+  ```
+  mutual
+  inductive A : Type | mk : A
+  inductive B.{v} : Type | mk : B.{0}
+  end
+  ```
+
+  All types of a mutual block must have the same universe parameters, and occur
+  in the block with exactly those, so this has to be rejected.
+
+  mathgraph (bc704ee) panics: `get_uparams` in `src/frontend/parser.rs` looks up
+  the level `param v` for each universe parameter `v` and unwraps the result, but
+  no term in this export uses that level.
+
+  The official kernel takes the universe parameters of the block from the type
+  through which `leanchecker` reaches it, which depends on the hashes of the
+  names, and does not compare them with those of the other types. This
+  export is rejected either way, since `B.{0}` does not fit the parameters of
+  `A`, nor `A` those of `B`. (If `B` and its constructor were used without
+  universe arguments, and only the record of `B` had the parameter `v`, the
+  verdict would depend on the names.)
+# The block with `B : Type` without universe parameters, exported with Lean
+# v4.36.0, then `levelParams` of `B` and `B.mk` changed to `[v]` and all
+# occurrences of the two constants to `B.{0}` and `B.mk.{0}`.
+file: tests/bugs/mutual-level-params-mismatch.ndjson
+outcome: reject
