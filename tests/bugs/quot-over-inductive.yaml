@@ -33,6 +33,15 @@ description: |
   `add_quot` in `crates/logicaffeine_kernel/src/dag/check.rs` only checks that
   some constant named `Quot` exists before `Quot.mk`/`Quot.ind`, not that it is
   a quotient declaration.
+
+  alien (dd5fa6c), lazylean (68c66fa), nanoclo-fortran (b3a13ef) and tenet
+  (5046488) accept it as well. In the first three, the check of a `quot` record
+  (`check-quot` in `src/inductive/check.lisp`, `add_quot_decl` in
+  `src/inductive.cpp`, `check_quot` in `src/quot.inc`) only looks at that
+  record's own name and type. tenet derives the whole package, but in a child
+  environment in which all four names are hidden (`ValidateDecl` in
+  `src/Tenet.Export/ExportChecker.cs`), so it does not notice that `Quot` itself
+  is something else.
 # Hand-edited export file. lean4export (Lean v4.36.0) exported `Eq` and `boom`
 # from
 #
