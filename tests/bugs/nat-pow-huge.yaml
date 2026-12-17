@@ -1,0 +1,19 @@
+description: |
+  A false equation `Nat.pow 2 (2^64) = 0`, proved by `Eq.refl 0`.
+
+  The power has 2^64 + 1 bits, so no checker can compute it, and a checker has to
+  give up on computing it natively before it can reject the theorem.  The official
+  kernel refuses to evaluate `Nat.pow` with an exponent that does not fit in 32
+  bits.  `bugs/nat-shift-huge` is about shifts by such a number.
+
+  nanoda (`7aa17cf`), nanobruijn (`2712fa6`), mathgraph (`bc704ee`) and sokonanoda
+  (`3e55ea5`) tried to compute the power (`arg1.pow(arg2)` in nanoda's
+  `src/tc.rs`, without a bound on the exponent) and used several GB of memory
+  within seconds, hence the short time limit.  alien (`dd5fa6c`), lazylean
+  (`68c66fa`), nanoclo (`b8cefd0`), nanoclo-fortran (`b3a13ef`), rpylean
+  (`0548b56`) and tenet-jvm (`78ad815`) gave no verdict either, with growing
+  memory.
+leanfile: tests/bugs/nat-pow-huge.lean
+export-decls: ["natPowTwoHuge"]
+outcome: reject
+timeout: 10
