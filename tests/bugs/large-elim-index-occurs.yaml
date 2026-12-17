@@ -8,23 +8,19 @@ description: |
   inductive P : Bool → Prop
     | mk (b : Bool) : P (constTrue b)
   ```
-  together with a recursor `P.rec` that eliminates into any `Sort u`.  A
-  proposition with one constructor may eliminate into `Sort u` only if every
-  field is a proof or *is itself* one of the indices of the constructor's result
-  type, because only then can the field be recovered from the type.  Here the
-  field `b` occurs in the index `constTrue b` without being one, so `P.rec` may
-  only eliminate into `Prop`.
+  together with a recursor `P.rec` that eliminates into any `Sort u`.  The field
+  `b` is not a proof, and it cannot be recovered from the type, as it only occurs
+  inside the index `constTrue b`.  So `P.rec` may only eliminate into `Prop`, and
+  the declaration must be rejected.
 
   With the forged recursor, `getB : P true → Bool` reads the field back, so
   `getB (P.mk true)` reduces to `true` and `getB (P.mk false)` to `false`.  The
   two are equal by proof irrelevance, which gives `true = false` and `False`,
   without any axiom.
 
-  evmlean (`7157f68`) accepts the proof of `False`.  `_ctorResult` in
-  `contracts/LeanKernel.sol` allows large elimination if each field that is not a
-  proof satisfies `_hasLooseBVar` in some index, that is, if it occurs anywhere in
-  it, where the official kernel (`elim_only_at_universe_zero` in `inductive.cpp`)
-  asks for the field to be equal to one of the arguments.
+  evmlean (`7157f68`) accepted the proof of `False`.  `_ctorResult` in
+  `contracts/LeanKernel.sol` allowed large elimination if each field that is not a
+  proof occurs anywhere in some index (`_hasLooseBVar`).
 
   See `bugs/large-elim-prop-bool` for an unwarranted large elimination of a type
   with two constructors, and `bugs/large-elim-param` for one caused by a universe
