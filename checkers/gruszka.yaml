@@ -39,12 +39,15 @@ description: |
   cannot convert is declined. The converter is not trusted: Gruszka treats
   the whole file, including the prelude, as untrusted, bounds-checks every
   reference it reads, and builds the quotient package and every recursor
-  itself before comparing them with the file.
+  itself before comparing them with the file. The one exception is Nat
+  arithmetic: the 14 Nat operations are computed natively when the constant
+  is a safe definition of the expected type, and that its body agrees with
+  the native result is trusted, not checked.
 language: rust
-version: "0.3.6"
+version: "0.3.7"
 url: https://github.com/jasisz/gruszka
-ref: v0.3.6
-rev: bdaa3bd671f9a436fbb9b890cebc753ef8cd849b
+ref: v0.3.7
+rev: 32c4ef475076492fb33bf051a75215a197b65c15
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
