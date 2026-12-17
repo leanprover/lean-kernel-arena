@@ -1,6 +1,6 @@
 import Tutorial.Meta
 /-!
-The test `other/nested-arg-under-var-head`: a nested occurrence that appears only once the
+The test `corner-cases/nested-arg-under-var-head`: a nested occurrence that appears only once the
 parameters of a container are put in, at the head of an application.
 
     inductive Fam (A : Type) : A → Type where
