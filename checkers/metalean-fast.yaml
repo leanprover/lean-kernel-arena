@@ -8,7 +8,7 @@ description: |
 language: lean
 url: https://github.com/intgrah/metalean
 ref: pre-renovation
-rev: 9a0918b4d95b20474f45472788fab827323b0181
+rev: 11cba966f9623da78ab62df6a0df659d9b7148d0
 threads: 8
 declines:
   - bugs/nested-name-capture
