@@ -1,0 +1,47 @@
+# mean: the industrial-scale sibling entrant to `bean` — the same audited kernel functor over a
+# library-backed tier. Every claim below is measured at `rev`; full measurement records are in the
+# repo: https://github.com/paul-snively/mean-bean (README.md, PLAN.md, tests/).
+
+description: |
+  **mean**, as in "lean and mean," is a full Lean 4 kernel verifier with its top priority
+  being fulfilling the [de Bruijn criterion](https://en.wikipedia.org/wiki/De_Bruijn_criterion).
+  It does so by being 2,000 LOC or less and having a small Trusted Computing Base of libraries
+  only for purposes of performance engineering.
+  It is intended to be auditable by a CS undergrad who has developed a compiler in OCaml
+  as a term project, worked through [The Little Typer](https://www.amazon.com/Little-Typer-MIT-Press/dp/0262536439/ref=sr_1_1?sr=8-1),
+  and has studied Lean's type system in some depth, in a single sitting atop Ballmer Peak.
+  mean is industrial-strength: it should verify any Lean 4 export in the world, given enough memory,
+  which it manages carefully (streaming, eviction, etc.). mean is a
+  _complete_ verifier in the sense that no features of Lean 4 have been deliberately
+  left unimplemented.
+
+  mean has a less ambitious sibling, **bean**, that drops the libraries supporting streaming,
+  more sophisticated memory management, and multicore
+  support, aiming to be a pedagogical Lean 4 kernel, while _still_ being 2,000
+  LOC or less. Although bean is simple, it is not a toy, and is intended to verify any Lean 4
+  export it can fit in memory, and by satisfying the de Bruijn criterion, to be one of a few Lean 4
+  verifiers that can be considered definitive by itself, without comparison to any other verifier.
+
+language: ocaml
+url: https://github.com/paul-snively/mean-bean
+ref: main
+rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
+  # CI-confirmed head of `main`: five-leg gate and CI green at this rev; measurements at this rev are recorded in the repo.
+build: |
+  opam init -a -y --disable-sandboxing || true
+  eval $(opam env) || true
+  opam install -y dune zarith hc yojson domainslib
+  eval $(opam env)
+  dune build mean/mean.exe && cp _build/default/mean/mean.exe ./mean
+# mean exits 2 (recorded upstream as `declined`) even on a wrong argument count or an
+# unopenable input, so the run line proves the fixture exists and exits 3 (`error`) otherwise.
+run: 'if [ ! -f "$IN" ]; then echo "mean: fixture not found: $IN" >&2; exit 3; fi; ./mean "$IN"'
+declines:
+  # Measured: mean runs both to its full 600 s lane inside the 4 GB envelope (peaks 1.2–1.4 GB —
+  # the limit is time, not memory), and Lean 4.36's own checker bad_allocs on both at that
+  # envelope while accepting them above it. Declining asserts nothing about these exports' validity.
+  - perf/magma-list-deep-n36
+  - perf/magma-list-pair-n21
+
+timeout: 600   # mirrors mean's slowest deliberate accept (fueled-chain, ~243 s at 4 GB)
+threads: 1
