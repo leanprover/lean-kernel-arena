@@ -28,11 +28,11 @@ ref: main
 rev: 9e31386af7a66a2bb47a3813a673a6cc629e4865
   # CI-confirmed head of `main`: five-leg gate and CI green at this rev; measurements at this rev are recorded in the repo.
 build: |
-  opam init -a -y || true
+  opam init -a -y --disable-sandboxing || true
   eval $(opam env) || true
   opam install -y dune zarith hc yojson domainslib
   eval $(opam env)
-  dune build && cp _build/default/mean/mean.exe ./mean
+  dune build mean/mean.exe && cp _build/default/mean/mean.exe ./mean
 # mean exits 2 (recorded upstream as `declined`) even on a wrong argument count or an
 # unopenable input, so the run line proves the fixture exists and exits 3 (`error`) otherwise.
 run: 'if [ ! -f "$IN" ]; then echo "mean: fixture not found: $IN" >&2; exit 3; fi; ./mean "$IN"'
