@@ -1,0 +1,41 @@
+description: |
+  Proof of `False`, with no axioms, from an inductive type whose constructor
+  field lives in a universe that is too large: Russell's paradox.
+
+  ```
+  inductive U.{u} : Type
+    | mk : (α : Sort u) → (α → U.{u}) → U.{u}
+
+  theorem russell (U : Type) (mk : (α : Type) → (α → U) → U) (mem : U → U → Prop)
+      (hmem : ∀ x α f, mem x (mk α f) ↔ ∃ a, f a = x) : False :=
+    let R := mk { x : U // ¬ mem x x } Subtype.val
+    have nR : ¬ mem R R := fun h =>
+      match (hmem R _ _).mp h with
+      | ⟨⟨x, hx⟩, (e : x = R)⟩ => hx (e.symm ▸ h)
+    nR ((hmem R _ _).mpr ⟨⟨R, nR⟩, rfl⟩)
+
+  def mem.{u} (x y : U.{u}) : Prop :=
+    @U.rec.{1, u} (fun _ => Prop) (fun α f _ => ∃ a, f a = x) y
+
+  theorem boom : False :=
+    russell U.{1} U.mk.{1} mem.{1} (fun x α f => Iff.rfl)
+  ```
+
+  `U` is ill formed: the field `α : Sort u` has type `Sort (u+1)`, and
+  `u+1 ≤ 1` fails for `u ≥ 1`. At `u = 1`, `U.{1} : Type` has a constructor
+  that takes any `Type`, so it contains the set of all its elements that are
+  not members of themselves. `russell` is ordinary valid Lean, and `boom` is
+  well typed given `U`: `mem x (U.mk α f)` reduces to `∃ a, f a = x` by
+  `U.rec`'s rule.
+
+  alien (dd5fa6c) accepts this export. To decide `l₁ ≥ l₂` it writes both
+  levels as a base plus a successor offset, `b₁ + k₁` and `b₂ + k₂`, and
+  `level-geq-offsets` in `src/shared/level.lisp` returns `k₁ ≥ k₂` when `b₁`
+  is zero. That is sound only when `b₂` is zero, too. Here it proves
+  `1 ≥ u + 1`. So alien also accepts `inductive I.{u} : Type | mk : Sort u → I`.
+# Hand-written export file: the kernel rejects `U`, so Lean cannot export it.
+# Made by declaring `U`, `U.mk` and `U.rec` as axioms (and `U.rec`'s rule as a
+# definition), exporting `boom` with lean4export 3.1.0 from Lean 4.37.0, and
+# then replacing these declarations by one `inductive` record.
+file: tests/bugs/inductive-universe-offset.ndjson
+outcome: reject
