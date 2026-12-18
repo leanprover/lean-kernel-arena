@@ -7,7 +7,7 @@ that is not type-correct, and does not occur in the auxiliary type of the nested
       | mk : (w : W) → L (E w) (C.0 (C.0 w)) → E w
 
 Here `C.0 (C.0 w)` projects out of `w : W` as if it were a `C`. The kernel rejects this since
-leanprover/lean4#14577, so the kernel is handed a well-formed variant with `placeholder w` in place
+[Lean PR #14577](https://github.com/leanprover/lean4/pull/14577), so the kernel is handed a well-formed variant with `placeholder w` in place
 of that projection, and in what it generates, `placeholder w` is replaced by it. Under Lean
 v4.29.1, whose kernel accepted the declaration, this reproduces its export exactly.
 

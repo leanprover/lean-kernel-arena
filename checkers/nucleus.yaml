@@ -1,0 +1,47 @@
+description: |
+  Nucleus is an independently implemented Rust proof checker developed by
+  [Metalogic Labs](https://mathgraph.org/). It is separate from MathGraph Flash,
+  the sokonanoda-derived checker on the main Arena.
+
+  This preview supports a bounded fragment of export format 3.2.0.
+  It reconstructs admitted inductive families (including bounded indexed
+  identity and direct unary recursion), recursors, projection certificates
+  and the pinned renovated quotient package from source declarations.
+  Bounded universe comparison uses exhaustive zero/positive partitions;
+  checked Nat literal and source-derived eta support remain conservative.
+  Uniform recursive telescopes and family-only streams are checked from
+  source. Membership compares resolved Lean names, not raw export IDs;
+  the bounded native admission route can identify semantically equal name
+  encodings while preserving distinct prefixes and name constructors.
+  Native structural refutations retain definite constructor, scope and
+  universe contradictions. Forbidden projections are refuted only when
+  reached from a checked declaration at the pinned profile.
+  Projection permission follows the checked native source profile, and
+  eta-enabled recursor majors are rebuilt from typed receivers and their
+  projected fields; incomplete computation remains a decline.
+  The complete quotient package is checked on the migrated December 3 nightly.
+  Migrated receiver reconstruction recognizes the December 3 nightly profile.
+  The transport boundary also checks generated declaration identities, universe
+  arity and scope, binder scope and safe declaration dependencies.
+  Family reconstruction recognizes a checked transparent identity on Sort at
+  its typed universe instantiation. Unsupported declarations or conversions are declined. The launcher
+  rejects witnessed invalid Unicode encodings and inconsistent inductive
+  block membership, explicitly declines inputs larger than 10 MiB, and
+  passes all other bytes unchanged to the independent checker. It consults
+  no external checker at runtime. Full Mathlib acceptance is not established.
+version: "beta-2026-12-05-combined"
+language: rust
+threads: 1
+timeout: 120
+declines:
+  - init
+  - std
+  - perf/grind-ring-5
+  - perf/gf3-matrix-product
+url: https://github.com/metalogiclabs/nucleus
+ref: research/combined-compatibility-20261205
+rev: ae088a86a40fcd7ad20e9cc2fed8c7c24e8a5da7
+build: |
+  cargo build --locked --release --features diagnostics
+run: |
+  python3 arena.py < "$IN"

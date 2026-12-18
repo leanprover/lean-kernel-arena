@@ -40,9 +40,15 @@ public inductive Tree : Type where
 
 /-- Replace a constant in the environment without checking it. -/
 meta def forge (ci : ConstantInfo) : CommandElabM Unit :=
+  let update (ac : AsyncConsts) : AsyncConsts :=
+    match ac.map.find? ci.name with
+    | some a =>
+      let a := { a with constInfo := .ofConstantInfo ci }
+      { ac with map := ac.map.insert ci.name a
+                normalizedTrie := ac.normalizedTrie.insert (privateToUserName ci.name) a }
+    | none => ac
   modifyEnv fun env => { env with
-    base.public.constants.map₁ := env.base.public.constants.map₁.insert ci.name ci
-    base.private.constants.map₁ := env.base.private.constants.map₁.insert ci.name ci
+    asyncConstsMap := env.asyncConstsMap.map update
     checked := env.checked.map fun e => { e with constants := e.constants.insert ci.name ci }
   }
 
