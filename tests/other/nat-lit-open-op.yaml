@@ -1,0 +1,22 @@
+description: |
+  The defining equations of `Nat.mul` and `Nat.sub`, at a variable and a large
+  literal:
+
+      natLitOpenMul : ∀ x, Nat.mul x (2^64) = Nat.add (Nat.mul x (2^64 - 1)) x
+      natLitOpenSub : ∀ x, Nat.sub x (2^64) = Nat.pred (Nat.sub x (2^64 - 1))
+
+  Both must be accepted.  They hold by one unfolding step of the operation on the
+  left, as they do for every other positive literal.  What remains on the two sides
+  is identical, and must not be unfolded further.
+
+  mathgraph (`bc704ee`), rpylean (`0548b56`) and sokonanoda (`3e55ea5`) rejected the
+  export; mathgraph and sokonanoda did so already with `1000` in place of `2^64`.
+  eink0rn (`ca5c1d2`) rejected it as it did not unfold these operations on literals
+  above 4096.  canonical-min (`0acb45d`) rejected it with small literals too.
+
+  nanoclo (`b8cefd0`) and sieve (`41d90a1`) gave no verdict.  With smaller literals
+  they accepted, but the time grew with the literal, so `2^64` is out of reach.
+leanfile: tests/other/nat-lit-open.lean
+export-decls: ["natLitOpenMul", "natLitOpenSub"]
+outcome: accept
+timeout: 60
