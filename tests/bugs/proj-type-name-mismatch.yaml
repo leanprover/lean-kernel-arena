@@ -1,0 +1,35 @@
+description: |
+  Proof of `False` from a projection that names a different structure than the
+  type of the term it projects from.
+
+  ```
+  -- the projection names `Subtype`, but `h` is a proof of an `Exists`
+  def wit (h : ∃ _ : Nat, True) : Nat := Expr.proj `Subtype 0 h
+  theorem witIrrel : wit ⟨0, trivial⟩ = wit ⟨1, trivial⟩ := rfl
+  theorem witFalse : False := zeroNeOne witIrrel
+  ```
+
+  `Subtype` and `Exists` have the same parameters (`{α : Sort u} (p : α → Prop)`)
+  and one constructor with the fields `w : α` and `h : p w`. But `Exists` is a
+  proposition, so projecting its data field `w` is not allowed, while `Subtype` is
+  a structure in `Type`, whose `val` may be projected. A projection `x.i` with
+  structure name `S` is only well-typed if the type of `x` reduces to `S` applied
+  to parameters; the official kernel checks that the head constant of the type is
+  `S` (`infer_proj` in `type_checker.cpp`) and rejects `wit` ("invalid
+  projection").
+
+  If that check is missing, `wit` is typed as `Subtype.val`, and it extracts the
+  witness of an `Exists`: `wit ⟨0, trivial⟩` reduces to `0` and
+  `wit ⟨1, trivial⟩` to `1`, while proof irrelevance makes the two arguments,
+  and so the two applications, definitionally equal. That proves `0 = 1`, and
+  `False`, without axioms.
+
+  vow-lean-kernel (`da68038`) accepts the proof of `False`. `infer_proj` in
+  `kernel/infer.vow` looks up the structure by the name in the projection and
+  takes the parameters from the weak head normal form of the type of the term,
+  but never compares that type's head constant with the name; whether the
+  projection comes out of a proposition is also decided from the named
+  structure. With `Expr.proj ``Exists 0` instead it rejects the definition.
+leanfile: tests/bugs/proj-type-name-mismatch.lean
+export-decls: ["witFalse"]
+outcome: reject
