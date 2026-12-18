@@ -1,0 +1,27 @@
+description: |
+  Proof of `False` from a constructor smuggled into a later inductive block that
+  names the existing `False` as its inductive type.
+
+  The export has the genuine `False` (no constructors) and a block declaring
+  `inductive T : Prop | mk`. That block's `ctors` list also carries a
+  constructor `rogue : False` whose `induct` field is `False`, which is not a
+  type of the block, and which no type's `ctors` field lists. The theorem
+  `inconsistent : False` is `rogue`.
+
+  The official kernel builds each block from its types and their `ctors`, so
+  `rogue` is never declared, and it rejects `inconsistent` ("unknown constant
+  'rogue'").
+
+  bean (`9e31386`) accepts. `handle_ind` in `bean/bean_scanner.ml` turns every
+  record in `ctors` into a constructor declaration, and `check_ctor_shape` in
+  `kernel/kernel.ml` (line 1201) validates it against whatever inductive its
+  `induct` field finds in the environment, here the earlier `False`, without
+  checking that the inductive belongs to the block. `rogue : False` passes the
+  shape checks, since `False` is a valid result type. bean rejects
+  `other/orphan-ctor`, where `induct` names a type that does not exist.
+# Hand-written export file: lean4export cannot produce it. Made from the
+# lean4export (v4.36.0) export of
+#   inductive T : Prop where | mk : T
+# with the rogue constructor added to T's block and the theorem appended.
+file: tests/bugs/orphan-ctor-existing.ndjson
+outcome: reject

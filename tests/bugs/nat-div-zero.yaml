@@ -1,0 +1,22 @@
+description: |
+  Proof of `False`, using only `propext`, from a native `Nat.div` that
+  computes `x / 0 = x`. In Lean `x / 0 = 0`.
+
+  ```
+  theorem div_seven_zero : Nat.div 7 0 = 7 := rfl   -- added without the kernel's check
+  theorem boom : False :=
+    absurd (div_seven_zero.symm.trans (Nat.div_zero 7)) (by decide)
+  ```
+
+  `div_seven_zero` is false: `Nat.div_zero 7 : 7 / 0 = 0`, so `7 = 0`. The
+  official kernel computes `Nat.div 7 0` to `0` and rejects `div_seven_zero`
+  (declaration type mismatch).
+
+  bean (`9e31386`) accepts. Its literal arithmetic in `bean/bean_backend.ml`
+  (line 280) has `| "Nat.div" when Nat.is_zero b -> N_val (lit_of a)`, with
+  the comment "Lean Nat.div x 0 = x". It agrees with `Nat.mod x 0 = x`, which
+  is right, but not with `Nat.div`. The existing `other/nat-lit-bignum` shows
+  this only as a rejected valid file; this test makes it a proof of `False`.
+leanfile: tests/bugs/nat-div-zero.lean
+export-decls: ["boom"]
+outcome: reject
