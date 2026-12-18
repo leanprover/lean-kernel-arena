@@ -1,0 +1,23 @@
+description: |
+  `f i x := f (i+1) (S x)` for i < L, and `f L x := box O`, which discards
+  its argument. The declaration to check compares
+
+      f 0 (rep M)      and      f 0 (rep2 (M/2 + 1))
+
+  where `rep M` builds the numeral with M successors one successor per
+  recursor step, and `rep2 (M/2 + 1)` builds the numeral with M+2 successors
+  two per step. The two arguments are not convertible, and finding this out
+  costs Θ(M).
+
+  Unfolding the chain answers in **Θ(L)**. Comparing the arguments of each
+  `f i` before unfolding it costs Θ(M) for each of the L comparisons, for
+  **Θ(L·M)**. A checker that bounds each comparison by a budget B pays
+  Θ(L·min(B, M)). The test asks whether a checker bounds the work it spends
+  on argument comparisons by the work that unfolding alone would do.
+
+  M=2^20 and L=128 in the Lean source.
+leanfile: tests/perf/discarded-argument-chain.lean
+export-decls: ["kernel_discarded_argument_chain"]
+outcome: accept
+compare-perf: true
+timeout: 40
