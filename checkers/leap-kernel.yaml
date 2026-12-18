@@ -11,8 +11,8 @@ description: |
 language: rust
 version: "0.1.0"
 url: https://github.com/zksecurity/leap
-ref: kernel-public-cleanup
-rev: "5f8b8f6b181ab9868cb09375b411c7da65f6d789"
+ref: main
+rev: "453144f09616c7bb1cf5f71bdce55e1ff65c6e61"
 build: cd kernel && ./build.sh
 run: KERNEL_THREADS=4 kernel/target/release/leap-kernel < "$IN"
 threads: 4
