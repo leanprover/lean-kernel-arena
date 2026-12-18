@@ -1,0 +1,16 @@
+description: |
+  The complete [Mathlib](https://github.com/leanprover-community/mathlib4) library export.
+
+  This test contains all the mathematical definitions, theorems, and proofs
+  from Mathlib, representing the largest and most comprehensive test case
+  in the Lean kernel arena.
+
+url: https://github.com/leanprover-community/mathlib4
+ref: v4.38.0-rc1
+rev: 59eeb892afd065d2c2235b764388c2ea2f47e00b
+pre-build: lake exe cache get
+module: Mathlib
+outcome: accept
+compare-perf: true
+skip-on-ci: true
+timeout: 4120

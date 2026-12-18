@@ -33,9 +33,10 @@ toolchain.
 
 ## Toolchain
 
-The project is pinned to `nightly-2026-12-11`, the first nightly release with Lean PRs #16595,
-#16917 and [#17122](https://github.com/leanprover/lean4/pull/17122) (which fixes `leanchecker`'s
-replay of declarations that use byte array literals). The generator checks that its kernel accepts every good test and rejects every bad one. Some tests of how a
+The project is pinned to `v4.38.0-rc1`, the first release candidate with Lean PRs #16595, #16917
+and [#17122](https://github.com/leanprover/lean4/pull/17122) (which fixes `leanchecker`'s replay
+of declarations that use byte array literals). The generator checks that its kernel accepts every
+good test and rejects every bad one. Some tests of how a
 checker reads the export (`good_edited_thm`, `bad_edited_thm`) are written out from a good
 declaration and then edited.
 
