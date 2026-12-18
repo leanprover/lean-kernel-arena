@@ -24,8 +24,8 @@ description: |
 language: haskell
 url: https://github.com/keithadler/tenet-hs
 ref: main
-rev: 3133263de7e63b25684d543d13535da8976c58f9
-version: "0.1.6"
+rev: 82811a9d27ad85eeb2370d647abaf4561333c9c7
+version: "0.1.7"
 
 # One worker: declarations are checked in order, in one thread, so the default of one CPU slot is
 # the honest declaration.
