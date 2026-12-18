@@ -96,6 +96,7 @@ LANGUAGES = {
     "java": ("Java", "java.svg"),
     "julia": ("Julia", "julia.svg"),
     "lean": ("Lean", "lean.svg"),
+    "mojo": ("Mojo", "mojo.svg"),
     "ocaml": ("OCaml", "ocaml.svg"),
     "python": ("Python", "python.svg"),
     "rust": ("Rust", "rust.svg"),
