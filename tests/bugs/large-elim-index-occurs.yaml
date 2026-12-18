@@ -1,0 +1,32 @@
+description: |
+  Proof of `False` from large elimination that is granted because a field merely
+  occurs inside an index.
+
+  The export declares
+  ```
+  def constTrue (_ : Bool) : Bool := true
+  inductive P : Bool → Prop
+    | mk (b : Bool) : P (constTrue b)
+  ```
+  together with a recursor `P.rec` that eliminates into any `Sort u`.  The field
+  `b` is not a proof, and it cannot be recovered from the type, as it only occurs
+  inside the index `constTrue b`.  So `P.rec` may only eliminate into `Prop`, and
+  the declaration must be rejected.
+
+  With the forged recursor, `getB : P true → Bool` reads the field back, so
+  `getB (P.mk true)` reduces to `true` and `getB (P.mk false)` to `false`.  The
+  two are equal by proof irrelevance, which gives `true = false` and `False`,
+  without any axiom.
+
+  evmlean (`7157f68`) accepted the proof of `False`.  `_ctorResult` in
+  `contracts/LeanKernel.sol` allowed large elimination if each field that is not a
+  proof occurs anywhere in some index (`_hasLooseBVar`).
+
+  See `bugs/large-elim-prop-bool` for an unwarranted large elimination of a type
+  with two constructors, and `bugs/large-elim-param` for one caused by a universe
+  parameter.
+# Hand-edited export file (Lean v4.36.0): see
+# tests/bugs/large-elim-index-occurs.lean, which is kept next to it as the source,
+# for what was changed.
+file: tests/bugs/large-elim-index-occurs.ndjson
+outcome: reject

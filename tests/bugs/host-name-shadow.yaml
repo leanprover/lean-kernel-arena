@@ -1,0 +1,21 @@
+description: |
+  A bogus proof of `∀ p : Prop, p` (that is, of `False`), under a name that is
+  already taken in the environment a checker may be running in.
+
+  The export contains a single declaration,
+  ```
+  theorem trivial : ∀ (p : Prop), p := fun (p : Prop) => p
+  ```
+  whose value has type `Prop → Prop`, not `∀ p : Prop, p`, so it must be
+  rejected.
+
+  `canonical-min` (rev `0acb45d`) accepted it: `checkEnvironment` in
+  `ArenaMain.lean` ran against an environment obtained by importing
+  `Canonical.TranslationUtil` (and with it all of Lean's `Init`), and skipped
+  every exported declaration whose name that environment already contained
+  (`if env.contains name then continue`), without comparing it to the host's
+  declaration or checking it at all.  `trivial` is the name of Lean's own
+  `trivial : True`, so the bogus theorem was never looked at.
+file: tests/bugs/host-name-shadow.ndjson
+outcome: reject
+# Hand-written export file: lean4export cannot produce it.
