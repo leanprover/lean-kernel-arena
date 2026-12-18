@@ -1,0 +1,27 @@
+description: |
+  A nested inductive with two identical nested occurrences that the recursors
+  nevertheless treat as two auxiliary types:
+
+      | a : List MdNest → MdNest
+      | b : List MdNest → MdNest
+
+  The block records `numNested` 2, and `MdNest.rec` has three motives and two
+  auxiliary recursors; the theorem reduces a recursor application that goes
+  through both.
+
+  Lean declares such a block when the two occurrences differ only in an
+  annotation (`mdata`, here as `no_index` writes it), which the kernel's
+  structural comparison sees; an exporter that drops annotations, as
+  `leanexport` does by default, then writes this export
+  ([Lean issue #17268](https://github.com/leanprover/lean4/issues/17268)).
+  The test is built that way by hand, so that it does not depend on the
+  exporter.
+
+  A checker that derives the nested occurrences from the exported terms finds
+  one auxiliary type, so `numNested` and the recursors do not match, and it
+  rejects the block. A checker that takes the recorded recursors as long as
+  they are sound accepts it. Which is right depends on whether annotations
+  should distinguish nested occurrences at all, which the issue discusses.
+leanfile: tests/corner-cases/nested-duplicate-aux.lean
+export-decls: ["mdNestDuplicateAux"]
+outcome: either
