@@ -1,0 +1,24 @@
+description: |
+  A proposition nested in a container that lives in `Type`.
+
+  ```
+  inductive Lift (p : Prop) : Type
+    | up : (h : p) → Lift p
+  inductive T : Prop
+    | leaf : T
+    | node : (l : Lift T) → T
+  ```
+
+  `T` must be rejected.  Nested occurrences are eliminated by adding an auxiliary
+  type to the block, here `Lift T : Type`, next to `T : Prop`, and all types of a
+  block must live in the same universe.
+
+  lean-jl (`3b04e6e`), sieve (`41d90a1`) and vow-lean-kernel (`da68038`) accepted
+  it.  The recursors in the export eliminate into `Prop` only.  If they eliminated
+  into every sort, `T.leaf` and `T.node _` could be told apart, although they are
+  equal by proof irrelevance, but all three checkers rejected that variant.  No
+  proof of `False` from this is known.
+# Hand-written export file: lean4export cannot produce it.  The recursors are the
+# ones that the usual construction yields.
+file: tests/other/nested-container-universe.ndjson
+outcome: reject

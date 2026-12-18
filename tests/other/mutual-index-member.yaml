@@ -1,0 +1,27 @@
+description: |
+  A mutual block in which one type is indexed by another type of the same block.
+
+  ```
+  mutual
+  inductive Ty : Type
+    | base : Ty
+  inductive Tm : Ty → Type
+    | unit : Tm Ty.base
+  end
+  ```
+
+  The block must be rejected.  It is an inductive-inductive definition, which Lean
+  does not support: the types of a block have to make sense before any of them is
+  declared.
+
+  nanoda (`7aa17cf`), nanobruijn (`2712fa6`), nanoclo (`b8cefd0`) and
+  nanoclo-fortran (`b3a13ef`) accepted it.  In the first three,
+  `check_inductive_declar` (`src/inductive.rs`) checked the types of the block in an
+  environment that already contained the whole block
+  (`EnvLimit::ByIndex(start + size)`).  No proof of `False` from this is known.
+
+  `other/nested-index-type-param` is the same question for a nested type.
+# Hand-written export file: lean4export cannot produce it.  The recursors are the
+# ones that the usual construction yields.
+file: tests/other/mutual-index-member.ndjson
+outcome: reject

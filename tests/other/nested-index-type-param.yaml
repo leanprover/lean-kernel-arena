@@ -1,0 +1,25 @@
+description: |
+  A type nested in a container whose *index* ranges over the parameter.
+
+  ```
+  inductive Fam (A : Type) : A → Type
+    | mk : (a : A) → Fam A a
+  inductive T : Type
+    | leaf : T
+    | node : (t : T) → (f : Fam T t) → T
+  ```
+
+  `T` must be rejected.  Nested occurrences are eliminated by adding an auxiliary
+  type to the block, here `Fam T : T → Type`.  Its type mentions `T`, so the block
+  would be inductive-inductive, which Lean does not support (see
+  `other/mutual-index-member`).  The types of the auxiliary types have to be checked
+  in an environment without `T`.
+
+  evmlean (`7157f68`), gruszka (0.3.6), kefir and kefir-wasm (`4ed5a3b`), kiota
+  (`f7c0960`), lazylean (`68c66fa`), lean-jl (`3b04e6e`), leck-kernel (`0912109`),
+  nano-lean (`cd5f470`), rpylean (`0548b56`), sieve (`41d90a1`) and vow-lean-kernel
+  (`da68038`) accepted it.  No proof of `False` from this is known.
+# Hand-written export file: lean4export cannot produce it.  The recursors are the
+# ones that the usual construction yields.
+file: tests/other/nested-index-type-param.ndjson
+outcome: reject
