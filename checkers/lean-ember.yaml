@@ -1,0 +1,25 @@
+description: |
+  **Lean Ember** is an independent Lean 4 kernel checker written in [Mojo](https://mojolang.org/).
+  Its type checker and inductive-declaration code are a port of
+  [Lean4Lean](https://github.com/digama0/lean4lean) over a hash-consed, structure-of-arrays
+  term store with 32-bit ids and flat integer-keyed caches. Recursors, quotient types and
+  inductive metadata are derived by the checker and only compared with the export.
+  The single-threaded checker streams NDJSON through a reusable input buffer.
+version: "0.1.0"
+language: mojo
+url: https://github.com/itsalissonsilva/lean-ember
+ref: main
+rev: "ef7a701ff929d457057de238cb37e580262c47fc"
+build: |
+  set -eu
+  python3 -m venv .venv
+  .venv/bin/python -m pip install -q --disable-pip-version-check mojo==1.3.0
+  mkdir -p build
+  PATH=/usr/bin:$PATH .venv/bin/mojo build -I src src/main.mojo -o build/mojolean
+  status=0
+  ./build/mojolean > /dev/null || status=$?
+  test "$status" -eq 3
+declines: [mathlib]
+run: |
+  ulimit -s unlimited 2>/dev/null || ulimit -s "$(ulimit -Hs)"
+  exec ./build/mojolean "$IN"

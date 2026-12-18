@@ -12,6 +12,8 @@ Sources:
 * `vow`: the icon from [vow-lang.com](https://vow-lang.com), scaled to 64×64.
 * `lean`: redrawn after the stacked L∃∀N mark on
   [lean-lang.org](https://lean-lang.org).
+* `mojo`: the fire emoji from [Twemoji v14.0.2](https://github.com/twitter/twemoji/blob/v14.0.2/assets/svg/1f525.svg)
+  by Twitter, Inc. and contributors ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), unmodified.
 * `cobol` (a punched card), `sed` (a substitution) and `x86` (a CPU chip) have no official logo and
   were drawn for this site.
 
