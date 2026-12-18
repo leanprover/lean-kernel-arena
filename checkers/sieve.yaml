@@ -1,38 +1,56 @@
 description: |
-  **Sieve** ([fast-lean-kernel](https://github.com/goldbach-proofs-resources/fast-lean-kernel))
-  is an independent Lean 4 proof checker written in pure Rust with a 100%
-  `#![forbid(unsafe_code)]` library core (verified zero-I/O on
-  `wasm32-unknown-unknown --no-default-features` with 4 pure-Rust core crates and
-  zero `build.rs` / proc-macros). Developed with AI assistance under human
-  supervision.
+  **Sieve** (formerly `fast-lean-kernel`) is an independent Lean 4 proof checker
+  written in Rust with `#![forbid(unsafe_code)]` across its core library crates
+  (zero-I/O `wasm32-unknown-unknown --no-default-features` check, zero `build.rs`
+  or proc-macros in core `--no-default-features` builds; the native CLI binary
+  enables `mimalloc` via `libmimalloc-sys`). Developed with AI assistance under
+  human supervision.
+
+  The unified single-value-domain `Val` kernel core (`crates/flk-kernel`) is
+  derived from and adapted from [Leck (`leck-kernel`)](https://github.com/Goldbach-Proofs/leck)
+  (Apache-2.0; see `NOTICE` for detailed attribution and modifications).
 
   Key architectural components:
 
-  - **Value-domain explicit-stack Lazy NbE**: iterative weak-head normalization
-    (`whnf`), bidirectional type inference (`infer_type`), and value-level
-    definitional equality (`is_def_eq_val`) over compact 24-byte `NbeVal` nodes
-    with call-local tracing NbE GC and zero OS stack recursion.
-  - **Structural hash-consing**: cache-aligned 16-byte `ExprHot` terms, universe
-    levels, and hierarchical names interned in a shared `GlobalArena`, paired with
-    worker-local expression pools, NbE values/environments/spines, and scratch
-    arenas.
-  - **DAG parallel scheduler**: dependency-aware declaration DAG with
-    expression-weighted work-stealing across four worker threads (`-j 4`) and a
-    sharded monotonic cross-thread session cache (`MonotonicSessionCache`),
-    preserving exact declaration-order visibility.
+  - **Unified single-value-domain `Val` engine**: bidirectional type checking
+    (`check`/`infer`), weak-head reduction (`core`/`whnf`/`iota`/`Quot`),
+    definitional equality (`eq`/`compute`), and inductive/quotient verification
+    executing in one hash-consed `Val` space with compact `Memo[v]` slots, flat
+    `Heap::args`, single-variable thunk caching, and hybrid inline/heap-backed
+    stack execution (with a `NATIVE_DEPTH_LIMIT=0` `force-iter` CI gate) so
+    checks run on default OS thread stacks and WASM32 without requiring a
+    192 MiB worker stack.
+  - **Direct streaming NDJSON loader**: parses raw `lean4export` v3.1.0 NDJSON
+    directly into an immutable `OwnedProgram` (`DirectCold` cold storage +
+    8-byte hot `SrcExpr` view with transparent `MData` stripping and dense
+    `by_name` lookup) via a bounded streaming regular-file reader (zero `mmap`,
+    recursive duplicate-key rejection, no `serde`, no external preprocessor, and
+    no subprocesses).
+  - **Group-parallel scheduler & standalone tooling**: dual-queue LPT parallel
+    verification across four worker threads (`-j 4`) over immutable `ProgramView`
+    with exact declaration-order prefix visibility; outside the Arena, also
+    supports standalone `.olean`/`.olean.private`/`.olean.server` and
+    `--lazy-proofs` verification, `KPRF\x01` daemon mode, `FLKSNAP\x01`
+    snapshots, and Linux Landlock/seccomp containment.
 
-  It parses raw `lean4export` v3.1.0 NDJSON directly via a bounded streaming
-  regular-file reader (recursive duplicate-key rejection, no `serde`, no `mmap`,
-  no external preprocessor, and no subprocesses). Under `--strict-arena`, exit
-  codes conform strictly to the Arena contract: `0` accept, `1` reject (including
-  `unsafe` and `partial` declarations), and `2` decline (`Lean.trustCompiler`,
-  `Lean.ofReduceBool`, `Lean.ofReduceNat`). Release builds compile with
-  `panic = "abort"` so allocation failure or fatal abort exits via `SIGABRT`
-  rather than colliding with exit code `1` (reject).
+  The build uses `-C target-cpu=native` with LLVM profile-guided optimization
+  trained solely on Lean v4.36.0's standard `Init` module (falling back cleanly
+  to a native release build if `leanexport` or a matching `llvm-profdata` is
+  unavailable). Under `--strict-arena`, exit codes conform strictly to the Arena
+  contract: `0` accept, `1` reject (including `unsafe` and `partial`
+  declarations), and `2` decline (`Lean.trustCompiler`, `Lean.ofReduceBool`,
+  `Lean.ofReduceNat`). Release builds compile with `panic = "abort"` so
+  allocation failure or fatal abort exits via `SIGABRT` rather than colliding
+  with exit code `1` (reject).
 language: rust
-url: https://github.com/goldbach-proofs-resources/fast-lean-kernel
+url: https://github.com/goldbach-proofs-resources/sieve
 ref: main
-rev: 41d90a1e8789f1fe0aa4ec28b46d4fc12b4d62ec
+rev: 3260da63e99865c53fdfbd0aad2bbe5f6368197f
 threads: 4
-build: cargo build --release --locked
+build: |
+  set -eu
+  if command -v elan >/dev/null 2>&1; then
+    elan run --install leanprover/lean4:v4.36.0 lean --print-prefix >/dev/null 2>&1 || true
+  fi
+  ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0 bash scripts/arena_build.sh --train-init
 run: ./target/release/fast-lean-kernel --strict-arena -j 4 -- "$IN"
