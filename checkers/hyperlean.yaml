@@ -16,22 +16,24 @@ description: |
   shortcuts.
 
   Definitional equality uses hash-consed normalization by evaluation (NbE)
-  over a 16-byte SoA value store (`ValRec`/`ValMemo`), 8-byte stored-hash
-  spine tables, `ScopeWindow` bitmask agreement, compiled `<=16B` DAG-bytecode
-  derived rules with tail-call loops, O(1) `head_class` dispatch, zero-stack
-  1- and 2-arg specialization, and L3-matched zero-churn bounded retention
-  (`1.55M` values by default). It supports both single-threaded (`-j 1`, used
-  here to minimize total instruction count and peak memory) and deterministic
-  multi-threaded (`-j N`, Forward Factoring + proof-carrying Reverse-Tail LPT)
-  checking.
+  over a 16-byte SoA value store (`ValRec`/`ValMemo`), persistent E-graph
+  union-find congruence closure (`uf_parent` with Tarjan path halving),
+  8-byte stored-hash spine tables, `ScopeWindow` bitmask agreement, compiled
+  `<=16B` DAG-bytecode derived rules (including parametric polymorphic
+  structure splits and pure WHNF supercombinators with tail-call loops),
+  O(1) `head_class` dispatch, zero-stack 1- and 2-arg specialization, and
+  L3-matched zero-churn bounded retention (`1.55M` values by default). It
+  supports both single-threaded (`-j 1`, used here to minimize total
+  instruction count and peak memory) and deterministic multi-threaded
+  (`-j N`, Forward Factoring + proof-carrying Reverse-Tail LPT) checking.
 
   The build runs `scripts/build-pgo.sh`, which produces a native PGO release
   binary trained strictly on a SHA-256-verified Lean 4.36.0 `Init` export.
 language: rust
-version: "0.1.0"
+version: "0.1.1"
 url: https://github.com/seanyang0813/hyperlean
 ref: main
-rev: 18c06cb8b61e04be8a671a45241c19107f0f6951
+rev: f2aac33046765584977c06cef3eb235db7349a6c
 build: |
   set -eu
   bash scripts/build-pgo.sh
