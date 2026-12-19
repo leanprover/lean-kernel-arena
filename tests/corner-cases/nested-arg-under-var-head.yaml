@@ -1,0 +1,42 @@
+description: |
+  A nested occurrence that appears only once the parameters of a container are
+  put in, at the head of an application, and only in an unused `let` value.
+
+  ```
+  inductive Fam (A : Type) : A → Type
+    | mk (x y : A) : Fam A y
+  inductive J (F : (A : Type) → A → Type) (A : Type) : Type
+    | mk : (let z : A → Type := F A; A) → J F A
+  inductive T : Type
+    | leaf : T
+    | node : J Fam T → T
+  ```
+
+  The official kernel rejects `T`.  `J Fam T` is a nested occurrence; in the
+  constructor of its auxiliary type, `F A` becomes `Fam T`, which the kernel
+  finds syntactically, inside the `let` value.  Its auxiliary type,
+  `Fam T : T → Type`, mentions `T`, which does not exist yet when the types of
+  the block are checked: unknown constant `T`.  This is
+  `other/nested-index-type-param` (leanprover/lean-kernel-arena#476) with the
+  occurrence behind a parameter.
+
+  But no field of `T` has type `Fam T`: the `let` value is unused, and the
+  field's type reduces to `T`.  A checker that looks for nested occurrences
+  after weak head normalization never sees `Fam T`; con-leche does so on
+  purpose (an accepted superset of the official kernel).  The block has a plain
+  model: `Fam A y` and `J F A` are tagged copies of `A`, and `T` is `ℕ` (`leaf`
+  is 0, `node (J.mk n)` is `n + 1`).  The recursors in the export, made for the
+  one auxiliary type `J Fam T`, hold in it, so no proof of `False` follows.  As
+  with `corner-cases/nested-nonuniform-param`, the expected outcome is
+  therefore `either`.  Where `Fam T` is a real field
+  (`J.mk : (a : A) → F A a → J F A`, or through a `let` that is used),
+  con-leche rejects it as the official kernel does.
+
+  Gruszka (`32c4ef4`) accepted it for another reason: it scanned `F` and `A`
+  apart and never saw `Fam T`.
+# Lean rejects this declaration, so it is produced bypassing the kernel,
+# by tutorial/CornerCases/NestedArgUnderVarHead.lean.
+dir: tutorial
+module: CornerCases.NestedArgUnderVarHead
+export-decls: ["T"]
+outcome: either

@@ -1,0 +1,40 @@
+description: |
+  Proof of `False` from a nested inductive type that occurs negatively through
+  the parameter of the container it is nested in.
+
+  The export declares the ordinary structure `Fn (α β : Type)` with the single
+  field `f : α → β`, and then
+  ```
+  inductive Bad : Type | mk : Fn Bad Prop → Bad
+  ```
+  with `numNested: 1` and the recursors `Bad.rec` and `Bad.rec_1` (for the
+  auxiliary type `Fn Bad Prop`) that the usual translation of nested inductives
+  gives when positivity is not checked; the minor premise for `Fn.mk` takes
+  `f : Bad → Prop` and has no induction hypothesis. Nesting `Bad` through the
+  first parameter of `Fn` makes `Bad` isomorphic to `Bad → Prop`, and Cantor's
+  diagonal argument goes through:
+  `unwrap : Bad → Bad → Prop` reads the predicate back out with `Bad.rec`,
+  `diag b := unwrap b b → False`, `d := Bad.mk (Fn.mk diag)`; then `unwrap d d`
+  reduces to `unwrap d d → False`, so `nd := fun h => h h` proves
+  `unwrap d d → False` and `theorem boom : False := nd nd`, without axioms.
+
+  A kernel must reject `Bad`: after replacing `Fn Bad Prop` by an auxiliary
+  inductive type, its constructor has a field `Bad → Prop` with a non-positive
+  occurrence of `Bad`.  A checker that accepts any occurrence of the block's types
+  as an argument of a previously declared inductive type, without looking at how
+  that type uses its parameter, accepts `Bad`.
+
+  vow-lean-kernel (`da68038`) accepted the proof of `False`.
+  `check_strict_positive` in `kernel/inductive.vow` looked for the type in the
+  domains of a field's function type, and accepted every field that is not a
+  function, whatever the arguments of its type mention.
+
+  The `metalean-fast` and `metalean-slow` entries (`cc8ccb6`) accepted the file
+  for a different reason: their input filter dropped the nested type and everything
+  that depends on it, including `boom`, so the checker never saw the proof.
+# Frozen as a static export file: `Bad` and its recursors are injected with the
+# private, kernel-bypassing `Environment.lakeAdd`, which is liable to change. It
+# was produced by tests/bugs/nested-negative.lean, kept next to it as the
+# reproducer, with the toolchain from tests/lean-toolchain (v4.36.0).
+file: tests/bugs/nested-negative.ndjson
+outcome: reject

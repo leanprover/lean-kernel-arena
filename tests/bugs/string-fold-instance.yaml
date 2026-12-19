@@ -1,0 +1,28 @@
+description: |
+  A false equation between two strings, accepted because a string literal
+  is folded without looking at the `OfNat` instance of a character code.
+
+  ```
+  def seven : OfNat Nat 65 := ⟨7⟩
+  theorem bad :
+      String.ofList [Char.ofNat (@OfNat.ofNat Nat 65 seven)] =
+      String.ofList [Char.ofNat 65] := rfl   -- added without the kernel's check
+  ```
+
+  With the instance `seven`, `@OfNat.ofNat Nat 65 seven` is `7`, so the left
+  side is the string with the character 7 and the right side is `"A"`. Lean
+  proves them different by `decide` (in the source file). The official kernel
+  rejects `bad` (declaration type mismatch).
+
+  bean (`9e31386`) accepts. `code_of` in `bean/bean_backend.ml` (line 357)
+  reads the character code of `Char.ofNat (OfNat.ofNat Nat n inst)` as `n`
+  and ignores `inst`, so both sides fold to the literal `"A"`.
+  vow-lean-kernel (`da68038`) accepts too.
+
+  The statement is false but not `False`: getting from it to `False` needs
+  bean to evaluate a one-character string, which it cannot do (it rejects the
+  true `String.ofList [Char.ofNat 7] ≠ String.ofList [Char.ofNat 65] := by
+  decide`).
+leanfile: tests/bugs/string-fold-instance.lean
+export-decls: ["bad"]
+outcome: reject

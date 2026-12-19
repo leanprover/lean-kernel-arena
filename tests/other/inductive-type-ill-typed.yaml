@@ -1,0 +1,14 @@
+description: |
+  An inductive type whose type is ill-typed, but reduces to `Prop`.
+
+  The export declares `inductive F : (fun _ : Prop => Prop) Prop` without
+  constructors.  It must be rejected: the argument `Prop` has type `Type`, not
+  `Prop`, so the type of `F` is not well-typed.
+
+  kiota (`f7c0960`), metalean (`cc8ccb6`) and vow-lean-kernel (`da68038`) accepted
+  it.  In kiota, `check_inductive_group_structure` (`src/tc.rs`) took the type apart
+  with `ensure_pi` and `ensure_sort`, which reduce it, without inferring its type
+  first.  No proof of `False` from this is known.
+# Hand-written export file: lean4export cannot produce it.
+file: tests/other/inductive-type-ill-typed.ndjson
+outcome: reject

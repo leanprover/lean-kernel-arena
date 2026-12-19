@@ -1,0 +1,46 @@
+description: |
+  Inductive types nested in one type of a *mutual* pair of containers.
+
+  ```
+  mutual
+  inductive OddList (α : Type) : Type
+    | cons (a : α) (tail : EvenList α) : OddList α
+  inductive EvenList (α : Type) : Type
+    | nil : EvenList α
+    | cons (a : α) (tail : OddList α) : EvenList α
+  end
+  inductive EvenTree : Type
+    | node (children : EvenList EvenTree) : EvenTree
+  ```
+
+  This is ordinary Lean and must be accepted.  To eliminate the nested occurrence
+  `EvenList EvenTree`, Lean adds one auxiliary type for *every* type of the
+  container's mutual block, in the order of the block.  So the auxiliary types here
+  are `OddList EvenTree` and then `EvenList EvenTree`, although only the second one
+  occurs in `EvenTree.node`, and the motives and minor premises of `EvenTree.rec`
+  come in that order.  For the same reason `SingleTree`, which is nested in the
+  first type of
+
+  ```
+  mutual
+  inductive Single (α : Type) : Type | mk (a : α) : Single α
+  inductive Wrapped (α : Type) : Type | mk (a : Single α) : Wrapped α
+  end
+  ```
+
+  has two auxiliary types (`numNested` is 2), although `Single` never mentions
+  `Wrapped`.
+
+  eink0rn (`ca5c1d2`) rejected both declarations: it added a container only when it
+  met an occurrence of it (`planNesting` in `src/Front/Lower.hs`), so it derived a
+  recursor for `EvenTree` with the motives swapped, and found one container of
+  `SingleTree`.  sieve (`41d90a1`) rejected `SingleTree`, expecting `numNested` to be
+  1.  ind-models (`86caadd`) stopped with an internal error.
+
+  lean-jl (`3b04e6e`), nanobruijn (`2712fa6`), nanoclo-fortran (`b3a13ef`) and
+  vow-lean-kernel (`da68038`) rejected the export too; nanobruijn and
+  nanoclo-fortran stumbled over the containers already, see
+  `other/mutual-structure-member`.
+leanfile: tests/other/nested-via-second-mutual.lean
+export-decls: ["EvenTree", "SingleTree"]
+outcome: accept

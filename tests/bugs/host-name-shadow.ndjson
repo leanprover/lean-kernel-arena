@@ -1,0 +1,8 @@
+{"meta":{"exporter":{"name":"lean4export","version":"3.1.0"},"format":{"version":"3.2.0"},"lean":{"githash":"0000000000000000000000000000000000000000","version":"4.34.1"}}}
+{"sort":0,"ie":0}
+{"bvar":0,"ie":1}
+{"in":1,"str":{"pre":0,"str":"p"}}
+{"forallE":{"binderInfo":"default","name":1,"type":0,"body":1},"ie":2}
+{"lam":{"binderInfo":"default","name":1,"type":0,"body":1},"ie":3}
+{"in":2,"str":{"pre":0,"str":"trivial"}}
+{"thm":{"name":2,"levelParams":[],"type":2,"value":3,"all":[2]}}

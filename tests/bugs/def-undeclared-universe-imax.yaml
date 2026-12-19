@@ -1,0 +1,28 @@
+description: |
+  Proof of `False` from a definition whose value uses universe parameters that
+  it does not declare, inside an `imax`.
+
+  ```
+  -- `D` has `levelParams: []`; its value mentions the undeclared `u` and `v`
+  def D : Prop := ∀ (α : Sort (imax u v)) (x y : α), x = y
+  def AllEq.{u, v} : Prop := ∀ (α : Sort (imax u v)) (x y : α), x = y
+  theorem D_eq.{u, v} : D = AllEq.{u, v} := rfl
+  theorem boom : False :=
+    have h : AllEq.{1, 1} := (D_eq.{1, 1}).mp ((D_eq.{0, 0}).mpr (fun _ _ _ => rfl))
+    cast (h Prop True False) trivial
+  ```
+
+  This is `bugs/def-undeclared-universe` with `Sort u` replaced by
+  `Sort (imax u v)`. Instantiating `D_eq` does not touch the `u` and `v` inside
+  `D`, so `D` equals both `AllEq.{0,0}` (true by proof irrelevance) and
+  `AllEq.{1,1}` (false). The official kernel rejects `D` ("invalid reference to
+  undefined universe level parameter 'u'").
+
+  bean (`9e31386`) accepts the proof of `False`. `check_levels` in
+  `kernel/kernel.ml` (line 933) normalizes a level into atoms and checks only
+  the `AParam` atoms; an `imax u v` that does not simplify stays a single
+  `AImax` atom, whose parameters are never looked at. bean rejects the plain
+  `Sort u` version.
+leanfile: tests/bugs/def-undeclared-universe-imax.lean
+export-decls: ["boom"]
+outcome: reject

@@ -1,0 +1,27 @@
+description: |
+  Recursors without computation rules, in blocks with more than one recursor.
+
+  ```
+  inductive Hollow (α : Type) : Type
+
+  inductive Tree : Type
+    | leaf : Tree
+    | node (a : Hollow Tree) : Tree
+
+  mutual
+  inductive Nix : Type
+  inductive Nada : Type
+  end
+  ```
+
+  This is ordinary Lean and must be accepted.  `Tree` is nested in a type without
+  constructors, so the auxiliary recursor `Tree.rec_1` has an empty list of rules.
+  `Nix.rec` and `Nada.rec` have no rules either.
+
+  kiota (`f7c0960`) rejected both blocks ("duplicate recursor for type ...").  Its
+  parser (`src/parser.rs`) found out which type a recursor belongs to from the
+  constructors in its rules, and without rules it assigned the recursor to every
+  type in its `all` list.  vow-lean-kernel (`da68038`) rejected the export too.
+leanfile: tests/other/nested-empty-container.lean
+export-decls: ["Tree.isLeaf_leaf", "nixNada"]
+outcome: accept

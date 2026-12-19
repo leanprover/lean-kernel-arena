@@ -1,0 +1,30 @@
+description: |
+  Proof of `False`, with no axioms, from a universe level comparison that
+  treats `imax u v` as `max u v` when `v` is a parameter.
+
+  ```
+  def down.{u, v} : Sort (max u v) → Sort (imax u v) := fun x => x
+  def myProp : Prop := down.{1, 0} Bool
+  def P (x : myProp) : Prop := Bool.rec (motive := fun _ => Prop) False True x
+  theorem boom : False :=
+    (fun (a b : myProp) (h : P a) => @id (P b) h) Bool.true Bool.false True.intro
+  ```
+
+  `down` is ill typed: its value has type `Sort (max u v) → Sort (max u v)`,
+  and `max u v` differs from `imax u v` when `v = 0`. Everything after `down`
+  is well typed. `down.{1, 0}` maps `Bool : Type` to `myProp : Prop`, which
+  reduces to `Bool`. Proof irrelevance equates the proofs `true` and `false`
+  of `myProp`, so `P true`, which is `True`, is also `P false`, which is
+  `False`.
+
+  `imax a b ≤ max a b` holds, but `max a b ≤ imax a b` does not, since
+  `imax a 0 = 0`. vow-lean-kernel (da68038) accepts this export. When
+  normalization does not settle a level equation, `is_level_eq_impl` in
+  `kernel/def_eq.vow` tests `≤` in both directions, and the `≤` tests
+  (`is_level_leq_no_eq`, `is_level_leq_impl`) replace an `imax` on either
+  side by the `max` of its arguments. On the left that is sound, but on the
+  right it proves `max u v ≤ imax u v`. The case `v = 0` is caught only when
+  the `0` is written literally.
+leanfile: tests/bugs/level-imax-as-max.lean
+export-decls: ["boom"]
+outcome: reject

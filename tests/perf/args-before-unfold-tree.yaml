@@ -1,0 +1,28 @@
+description: |
+  `mk h p` builds a complete binary tree of height h, one definition per
+  height, whose two children extend the payload `p` by different
+  constructors:
+
+      mk 0 p     = leaf p
+      mk (h+1) p = node (mk h (S p)) (mk h (T p))
+
+  The declaration to check compares
+
+      mk d #n      and      mk d #n'
+
+  where `#n` is the numeral with n successors and `#n'` is the same numeral
+  whose innermost `O` is a constant `c := O`. The arguments are convertible at
+  cost Θ(n), so the applications agree for **Θ(n)** without `mk d` being
+  unfolded. Unfolding `mk d` meets a pair of payloads not seen before at each
+  of the 2^d nodes, for **Θ(2^d·n)**. A checker that compares the arguments
+  under a budget below n, and raises that budget only along the unfold chain
+  where it ran out, starts each sibling at the low budget again, so its cost
+  also grows exponentially in d. The test asks whether the budget a checker
+  learns at one node reaches the other nodes of the same comparison.
+
+  n=20000 and d=12 in the Lean source. The recursion depth reached is Θ(n).
+leanfile: tests/perf/args-before-unfold-tree.lean
+export-decls: ["kernel_args_before_unfold_tree"]
+outcome: accept
+compare-perf: true
+timeout: 40
