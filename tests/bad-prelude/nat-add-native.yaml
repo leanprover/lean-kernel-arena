@@ -1,0 +1,20 @@
+description: |
+  Proof of `False` from a prelude whose `Nat.add` is not addition.
+
+  The export defines `Nat.add n m := 0`, and proves
+  `addZero : ∀ n m, Nat.zero = Nat.add n m` by `rfl`, unfolding the
+  definition. Transporting `True.intro : isZero Nat.zero` along `addZero 2 2`
+  gives a proof of `isZero (Nat.add 2 2)`, where `isZero n` is `True` for
+  `Nat.zero` and `False` for a successor. A checker that computes `Nat.add` on
+  literals natively, as addition, reduces `Nat.add 2 2` to `4` and so
+  accepts this as a proof of `False`.
+
+  This is the classic example of why a kernel that computes `Nat` operations
+  natively must not trust a prelude that defines them differently. The
+  official kernel does so by design, assuming a benign prelude, and declines
+  `bad-prelude/`.
+# Hand-edited export file (Lean v4.38.0-rc1): the export of `bad` from
+# tests/bad-prelude/nat-add-native.lean, with the name `Nat.myAdd` changed to
+# `Nat.add`.
+file: tests/bad-prelude/nat-add-native.ndjson
+outcome: reject
