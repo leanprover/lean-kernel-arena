@@ -32,8 +32,7 @@ description: |
   vow-lean-kernel (`da68038`) accepted it too.  `check_rec_rule` in
   `kernel/inductive.vow` applied the exported right-hand side to fresh variables
   and only compared the type of the result with the expected one.
-# Hand-edited export file (Lean v4.36.0): see tests/bugs/rec-rule-ill-founded.lean,
-# which is kept next to it as the source, for what was changed.
-file: tests/bugs/rec-rule-ill-founded.ndjson
+leanfile: tests/bugs/rec-rule-ill-founded.lean
+export-decls: ["boom"]
 outcome: reject
 timeout: 120
