@@ -32,6 +32,7 @@ def famTy : Expr := mkForall `A .default (mkSort 1) (mkForall `a .default (mkBVa
 
 run_meta addDecl <| .inductDecl [] 2 [{
   name := `J
+  isImpredicative := false, isK := false, hasProjections := true, hasEta := true, hasLargeElim := true
   type := mkForall `F .default famTy (mkForall `A .default (mkSort 1) (mkSort 1))
   ctors := [{
     name := `J.mk
@@ -45,6 +46,7 @@ run_meta addDecl <| .inductDecl [] 2 [{
 def wellFormed : Declaration :=
   .inductDecl [] 0 [{
     name := `T
+    isImpredicative := false, isK := false, hasProjections := false, hasEta := false, hasLargeElim := true
     type := mkSort 1
     ctors := [
       { name := `T.leaf, type := mkConst `T },

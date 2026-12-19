@@ -9,4 +9,4 @@ root = "Tutorial"
 [[lean_lib]]
 name = "Tests"
 roots = []
-globs = ["Bugs.+", "CornerCases.+", "Other.+"]
+globs = ["Bugs.+", "CornerCases.+"]

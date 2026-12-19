@@ -10,11 +10,12 @@ description: |
     | mk : Phantom T T.base → T
   ```
 
-  The elaborator does not accept this, but the kernel does.  It replaces
-  `Phantom T T.base` by an auxiliary type before it checks the constructor types,
-  and checks the arguments `T` and `T.base` only once the type and its
-  constructors are declared.  `Phantom.mk` has no field that mentions `a`, so
-  `T.base` does not reach the auxiliary constructor either.
+  The elaborator does not accept this, but the kernel of Lean v4.36.0 did.  It
+  replaced `Phantom T T.base` by an auxiliary type before it checked the
+  constructor types, and checked the arguments `T` and `T.base` only once the
+  type and its constructors were declared.  `Phantom.mk` has no field that
+  mentions `a`, so `T.base` does not reach the auxiliary constructor either.
+  The kernel of v4.38.0-rc1 rejects it (unknown constant `T.base`).
 
   Gruszka (`32c4ef4`), nano-lean (`cd5f470`) and rpylean (`18523c7`) rejected it
   (unknown constant `T.base`): they checked the constructor types as given
@@ -24,6 +25,8 @@ description: |
   occurrence.  Rejecting it is a conservative choice and accepting it is sound
   (`T.base : T` makes `Phantom T T.base` well-typed once `T` is declared), so the
   expected outcome is `either`, as with `corner-cases/nested-nonuniform-param`.
-leanfile: tests/corner-cases/nested-arg-names-ctor.lean
-export-decls: ["T.isBase_mk"]
+# Exported from tests/corner-cases/nested-arg-names-ctor.lean with Lean v4.36.0,
+# whose kernel accepts it, and converted to export format 3.2.0 (inductive
+# flags), as the kernel of v4.38.0-rc1 rejects it.
+file: tests/corner-cases/nested-arg-names-ctor.ndjson
 outcome: either

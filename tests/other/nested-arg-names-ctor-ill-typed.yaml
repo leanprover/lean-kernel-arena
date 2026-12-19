@@ -22,9 +22,10 @@ description: |
   `T.base`, still accepts it.  No proof of `False` from this is known;
   `bugs/nested-unused-param` is one from an ill-typed nested argument in an
   earlier version of the official kernel.
-# Lean rejects this declaration, so it is produced bypassing the kernel,
-# by tutorial/Other/NestedArgNamesCtorIllTyped.lean.
-dir: tutorial
-module: Other.NestedArgNamesCtorIllTyped
-export-decls: ["T"]
+# Lean rejects this declaration, so it was produced bypassing the kernel by
+# tests/other/nested-arg-names-ctor-ill-typed.lean, in the tutorial project with
+# Lean v4.36.0, whose kernel accepts the well-formed variant (it names T.base
+# too). The kernel of v4.38.0-rc1 rejects that variant, so the export was made
+# with v4.36.0 and then converted to export format 3.2.0 (inductive flags).
+file: tests/other/nested-arg-names-ctor-ill-typed.ndjson
 outcome: reject
