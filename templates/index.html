@@ -75,7 +75,7 @@
                     {% if stats.present == 0 %}
                         -
                     {% else %}
-                        <span title="{{ stats.correct }} correct, {{ stats.unsound }} wrongly accepted, {{ stats.incomplete }} wrongly rejected, {{ stats.declined }} declined or crashed{% if stats.either %}, {{ stats.either }} either{% endif %}">{{ stats.correct }}</span>
+                        <span title="{{ stats.correct }} correct{% if stats.either %}, {{ stats.either }} accepted or rejected without an expected outcome{% endif %}, {{ stats.unsound }} wrongly accepted, {{ stats.incomplete }} wrongly rejected, {{ stats.declined }} declined or crashed">{{ stats.correct + stats.either }}</span>
                     {% endif %}
                 </td>
 {% endmacro %}
