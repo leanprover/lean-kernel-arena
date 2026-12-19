@@ -1,4 +1,4 @@
-{"meta":{"exporter":{"name":"hand-crafted","version":"3.1.0"},"format":{"version":"3.1.0"},"lean":{"githash":"611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9","version":"4.36.0"}}}
+{"meta":{"exporter":{"name":"hand-crafted","version":"3.1.0"},"format":{"version":"3.2.0"},"lean":{"githash":"611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9","version":"4.36.0"}}}
 {"in":1,"str":{"pre":0,"str":"Lift"}}
 {"in":2,"str":{"pre":0,"str":"p"}}
 {"ie":0,"sort":0}
@@ -39,7 +39,7 @@
 {"ie":26,"lam":{"binderInfo":"default","name":9,"type":17,"body":25}}
 {"ie":27,"lam":{"binderInfo":"default","name":7,"type":11,"body":26}}
 {"ie":28,"lam":{"binderInfo":"default","name":2,"type":0,"body":27}}
-{"inductive":{"types":[{"name":1,"levelParams":[],"type":2,"numParams":1,"numIndices":0,"all":[1],"ctors":[3],"numNested":0,"isRec":false,"isUnsafe":false,"isReflexive":false}],"ctors":[{"name":3,"levelParams":[],"type":8,"induct":1,"cidx":0,"numParams":1,"numFields":1,"isUnsafe":false}],"recs":[{"name":5,"levelParams":[6],"type":23,"numParams":1,"numIndices":0,"numMotives":1,"numMinors":1,"rules":[{"ctor":3,"nfields":1,"rhs":28}],"k":false,"isUnsafe":false,"all":[1]}]}}
+{"inductive":{"types":[{"name":1,"levelParams":[],"type":2,"numParams":1,"numIndices":0,"all":[1],"ctors":[3],"numNested":0,"isRec":false,"isUnsafe":false,"isImpredicative":false,"isK":false,"hasProjections":true,"hasEta":true,"hasLargeElim":true}],"ctors":[{"name":3,"levelParams":[],"type":8,"induct":1,"cidx":0,"numParams":1,"numFields":1,"isUnsafe":false}],"recs":[{"name":5,"levelParams":[6],"type":23,"numParams":1,"numIndices":0,"numMotives":1,"numMinors":1,"rules":[{"ctor":3,"nfields":1,"rhs":28}],"k":false,"isUnsafe":false,"all":[1]}]}}
 {"in":10,"str":{"pre":0,"str":"T"}}
 {"in":11,"str":{"pre":10,"str":"leaf"}}
 {"in":12,"str":{"pre":10,"str":"node"}}
@@ -119,4 +119,4 @@
 {"ie":93,"lam":{"binderInfo":"default","name":17,"type":35,"body":92}}
 {"ie":94,"lam":{"binderInfo":"default","name":16,"type":33,"body":93}}
 {"ie":95,"lam":{"binderInfo":"default","name":15,"type":32,"body":94}}
-{"inductive":{"types":[{"name":10,"levelParams":[],"type":0,"numParams":0,"numIndices":0,"all":[10],"ctors":[11,12],"numNested":1,"isRec":true,"isUnsafe":false,"isReflexive":false}],"ctors":[{"name":11,"levelParams":[],"type":29,"induct":10,"cidx":0,"numParams":0,"numFields":0,"isUnsafe":false},{"name":12,"levelParams":[],"type":31,"induct":10,"cidx":1,"numParams":0,"numFields":1,"isUnsafe":false}],"recs":[{"name":14,"levelParams":[],"type":55,"numParams":0,"numIndices":0,"numMotives":2,"numMinors":3,"rules":[{"ctor":11,"nfields":0,"rhs":60},{"ctor":12,"nfields":1,"rhs":75}],"k":false,"isUnsafe":false,"all":[10]},{"name":21,"levelParams":[],"type":81,"numParams":0,"numIndices":0,"numMotives":2,"numMinors":3,"rules":[{"ctor":3,"nfields":1,"rhs":95}],"k":false,"isUnsafe":false,"all":[10]}]}}
+{"inductive":{"types":[{"name":10,"levelParams":[],"type":0,"numParams":0,"numIndices":0,"all":[10],"ctors":[11,12],"numNested":1,"isRec":true,"isUnsafe":false,"isImpredicative":true,"isK":false,"hasProjections":false,"hasEta":false,"hasLargeElim":false}],"ctors":[{"name":11,"levelParams":[],"type":29,"induct":10,"cidx":0,"numParams":0,"numFields":0,"isUnsafe":false},{"name":12,"levelParams":[],"type":31,"induct":10,"cidx":1,"numParams":0,"numFields":1,"isUnsafe":false}],"recs":[{"name":14,"levelParams":[],"type":55,"numParams":0,"numIndices":0,"numMotives":2,"numMinors":3,"rules":[],"k":false,"isUnsafe":false,"all":[10]},{"name":21,"levelParams":[],"type":81,"numParams":0,"numIndices":0,"numMotives":2,"numMinors":3,"rules":[],"k":false,"isUnsafe":false,"all":[10]}]}}
