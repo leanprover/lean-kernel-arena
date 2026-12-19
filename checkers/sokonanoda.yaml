@@ -14,3 +14,5 @@ build: |
 run: |
   target/release/sokonanoda --stdin --nat-extension --string-extension --axiom-allow-all --threads 4 < "$IN"
 threads: 4
+declines:
+  - "bad-prelude/*"
