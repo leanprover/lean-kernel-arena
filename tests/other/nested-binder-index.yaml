@@ -1,0 +1,24 @@
+description: |
+  A nested occurrence whose index is a variable bound inside the argument of the
+  container, in a type with a parameter.
+
+  ```
+  inductive Reach (α : Type) : Nat → Prop
+    | zero : Reach α 0
+    | step (h : ∃ n, Reach α n) : Reach α 1
+  theorem reachOne (α : Type) : Reach α 1 := .step ⟨0, .zero⟩
+  ```
+
+  This is ordinary Lean and must be accepted.  The nested occurrence is
+  `Exists (fun n => Reach α n)`.  The arguments of the container must not depend on
+  other fields of the constructor, and here they do not: `n` is bound by the `fun`
+  inside the argument.
+
+  mathgraph (`bc704ee`) and sokonanoda (`3e55ea5`) rejected it ("a nested type may
+  only be applied to the block's parameters").  In mathgraph,
+  `is_nested_ind_app` (`src/checker/inductive/nested.rs`) looked for loose bound
+  variables in the container's arguments with `has_loose_bvar_below`, which also
+  found `n`.
+leanfile: tests/other/nested-binder-index.lean
+export-decls: ["reachOne"]
+outcome: accept

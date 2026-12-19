@@ -1,0 +1,27 @@
+description: |
+  A primitive projection out of a type of a mutual block.
+
+  ```
+  mutual
+  inductive Label : Type
+    | mk (val : Bool) : Label
+  inductive Chain : Type
+    | nil : Chain
+    | cons (a : Label) (tail : Chain) : Chain
+  end
+  def Label.get (a : Label) : Bool := a.1
+  theorem Label.get_mk (b : Bool) : (Label.mk b).get = b := rfl
+  ```
+
+  This is ordinary Lean and must be accepted.  `Label` has one constructor, and it
+  does not matter for the projection that it is declared together with another type.
+
+  nanobruijn (`2712fa6`) rejected it with a panic: `src/inductive.rs` asserted that
+  `isRec` of `Label` is what it computed from the constructors of `Label` alone
+  (`false`), but the flag belongs to the whole block (`true`, because of `Chain`).
+  nanoclo-fortran (`b3a13ef`) rejected the flag as well.
+
+  metalean (`cc8ccb6`) and vow-lean-kernel (`da68038`) rejected it too.
+leanfile: tests/other/mutual-structure-member.lean
+export-decls: ["Label.get_mk"]
+outcome: accept
