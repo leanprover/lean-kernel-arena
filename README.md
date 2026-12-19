@@ -341,12 +341,14 @@ in per round.
 
 Checkers are not run in a sandbox. We assume good faith from all contributors. The goal is to collaboratively improve Lean kernel implementations, not to exploit the test environment. Malicious submissions will be rejected.
 
-## On `Init.Prelude`
+## `bad-prelude` tests
 
-The official Lean kernel assumes that `Init.Prelude` is **the* prelude shipped with Lean, and does not support other declarations here. Therefore the tests in the arena satisfy that declarations from `Init.Prelude` are either completely absent, or come from an official release or release candidate. The lean version in the test header can be used to recognize the version, should that be useful to some checker. Checkers are free to do additional checks on these declarations, but are not expected to accept or reject declarations that are not part of an official release.
+The official Lean kernel assumes that `Init.Prelude` is *the* prelude shipped with Lean, and does not support other declarations with names from that.
 
-Some checkers perform extra checks here. If there is interest in testing this functionality, we can label such tests and let the official kernel decline handling them.
+Some external checkers do not assume that and can handle non-standard prelude declarations or at least gracefully decline. Especially verified checkers typically are able to handle that.
+
+All tests that have non-standard prelude definitions are therefore restricted to the `bad-prelude/` test directory, which is skipped by the official checker.
 
 ## Questions?
 
-Open an issue or discussion on GitHub, or [contact Joachim Breitner on zulip](https://leanprover.zulipchat.com/#narrow/dm/470149-Joachim-Breitner).
+Join the discussion on the [Lean community Zulip, topic “Lean Kernel Arena”](https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Lean.20Kernel.20Arena/with/634507213) or [contact Joachim Breitner there](https://leanprover.zulipchat.com/#narrow/dm/470149-Joachim-Breitner).
