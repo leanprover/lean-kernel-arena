@@ -1,5 +1,7 @@
 description: |
   Keeps two proof parameters in their declared order in an inductive
   constructor result.
-file: tests/corner-cases/proof-param-ok.ndjson
+
+  The valid counterpart of `corner-cases/proof-param-swap`, which swaps them.
+file: tests/other/proof-param-ok.ndjson
 outcome: accept
