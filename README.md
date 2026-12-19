@@ -212,7 +212,7 @@ If it is already known that a checker cannot handle a test, and running it would
 
 **Verified checkers:**
 
-A checker can declare `verified: true` in its YAML if there is a formal proof of its consistency: an input that it accepts and that uses no axioms besides the standard three (`propext`, `Quot.sound` and `Classical.choice`) cannot prove a `theorem` of type `∀ (p : Prop), p`. The proof need not cover the checker's input parser, compiler and runtime. This is self-declared, and the arena shows it as a ✓ next to the checker. The description of a verified checker should say in a sentence what is verified, and link to more information.
+A checker can declare `verified: true` in its YAML if there is a formal proof of its consistency: an input that it accepts and that uses no axioms besides the standard three (`propext`, `Quot.sound` and `Classical.choice`) cannot prove a `theorem` of type `∀ (p : Prop), p`. The proof need not cover the checker's input parser, compiler and runtime. This is self-declared, and the arena shows it as a 🧾 next to the checker. The description of a verified checker should say in a sentence what is verified, and link to more information.
 
 **Timeouts:**
 

@@ -132,7 +132,7 @@ details.page-details > summary h3 {
         </p>
 
         <p>
-            A ✓ next to a checker marks it as verified: its authors state that there is a formal proof of its consistency, i.e. that an input it accepts that uses no axioms besides <tt>propext</tt>, <tt>Quot.sound</tt> and <tt>Classical.choice</tt> cannot prove a <tt>theorem</tt> of type <tt>∀ (p : Prop), p</tt>. The proof need not cover the checker's input parser, compiler and runtime; the checker's description says what is verified.
+            A 🧾 next to a checker marks it as verified: its authors state that there is a formal proof of its consistency, i.e. that an input it accepts that uses no axioms besides <tt>propext</tt>, <tt>Quot.sound</tt> and <tt>Classical.choice</tt> cannot prove a <tt>theorem</tt> of type <tt>∀ (p : Prop), p</tt>. The proof need not cover the checker's input parser, compiler and runtime; the checker's description says what is verified.
         </p>
 
         <p>
@@ -245,7 +245,7 @@ details.page-details > summary h3 {
             {% for checker in checkers %}
             <tr>
                 <td><a href="checker/{{ checker.name }}/">{{ checker.name }}</a></td>
-                <td class="verified-col">{% if checker.verified %}<span title="Checker verified to be consistent">✓</span>{% endif %}</td>
+                <td class="verified-col">{% if checker.verified %}<span title="Checker verified to be consistent">🧾</span>{% endif %}</td>
                 <td class="lang-col">{{ language_icon(checker.language, root_path) }}</td>
                 <td style="white-space: nowrap;">{{ checker.commit_date[:10] if checker.commit_date else '' }}</td>
                 <td>{{ checker.version or '' }}</td>
