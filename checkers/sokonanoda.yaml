@@ -1,0 +1,16 @@
+description: |
+  sokonanoda: conversion checking uses closures.
+
+  A (distant) fork of
+  [nanoda](https://github.com/ammkrn/nanoda_lib).
+  Inspired by
+  [smalltt](https://github.com/AndrasKovacs/smalltt).
+language: rust
+url: https://github.com/intgrah/sokonanoda
+ref: master
+rev: 368282390cf8143e482e02d436c477deb8b3a28b
+build: |
+  RUSTFLAGS="-C target-cpu=native" cargo build --release
+run: |
+  target/release/sokonanoda --stdin --nat-extension --string-extension --axiom-allow-all --threads 4 < "$IN"
+threads: 4
