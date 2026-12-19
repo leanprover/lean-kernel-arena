@@ -40,6 +40,7 @@ description: |
   and on Mathlib about two thirds of nanoda's.  Written by AI under close human
   supervision from Joachim Breitner at the Lean FRO.
 language: rust
+verified: true
 url: https://github.com/leanprover/con-ron
 ref: master
 rev: 12d181e6125fc2fdd794f52151a4e35f85aea0b8

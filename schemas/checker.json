@@ -18,6 +18,10 @@
       "type": "string",
       "description": "Multi-line description of the checker (supports Pandoc Markdown)"
     },
+    "verified": {
+      "type": "boolean",
+      "description": "Self-declared: there is a formal proof of the checker's consistency, i.e. that an input it accepts that uses no axioms besides propext, Quot.sound and Classical.choice cannot prove a theorem of type `∀ (p : Prop), p`. The proof need not cover the input parser, compiler and runtime. Shown as an icon on the website; see the README."
+    },
     "url": {
       "type": "string",
       "format": "uri", 

@@ -12,6 +12,7 @@ description: |
   worker threads for the check phase. It accepts only the three standard
   axioms and declines streams that use others.
 language: lean
+verified: true
 url: https://github.com/leanprover/con-leche
 ref: master
 rev: e3f386afa3429c9cae6e8f1280710eb23a120683

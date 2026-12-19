@@ -30,6 +30,7 @@
     </header>
     {% set sep = joiner(' · ') %}
     <p>
+        {% if checker.verified %}{{ sep() }}<strong>Verified:</strong> <span title="Checker verified to be consistent">✓</span>{% endif %}
         {% if checker.language in languages %}{{ sep() }}<strong>Language:</strong> {{ language_icon(checker.language, root_path) }} {{ languages[checker.language][0] }}{% endif %}
         {% if checker.version %}{{ sep() }}<strong>Version:</strong> {{ checker.version }}{% endif %}
         {% if checker.ref %}{{ sep() }}<strong>Ref:</strong> <code>{{ checker.ref }}</code>{% endif %}

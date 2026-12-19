@@ -120,7 +120,8 @@ img.lang-icon {
   object-fit: contain;
   vertical-align: middle;
 }
-table.checker-summary td.lang-col {
+table.checker-summary td.lang-col,
+table.checker-summary td.verified-col {
   padding-left: 0;
   padding-right: 0;
   text-align: center;

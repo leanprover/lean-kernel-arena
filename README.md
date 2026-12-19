@@ -166,6 +166,8 @@ This approach is useful for systematic testing across many related scenarios or 
 
 We welcome more alternative kernel implementations, including incomplete ones, especially if they explore a particular corner of the design space (e.g. trimmed for performance, simplicity, verifiability, using a particular term representation, type checking or reduction strategy or a different host langauge).
 
+Checker authors should follow the [Lean Kernel Arena thread](https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Lean.20Kernel.20Arena) on the Lean Zulip, where changes to the kernel (such as the kernel renovation) and to the export format are announced.
+
 The following resources may be useful:
 
 * The thesis [The Type Theory of Lean](https://github.com/digama0/lean-type-theory/releases) by Mario Carneiro is a thorough description of Lean's theory.
@@ -207,6 +209,10 @@ The `run` command receives the test file path via the `$IN` environment variable
 - anything else: an error in the checker
 
 If it is already known that a checker cannot handle a test, and running it would just waste time, the checker YAML can list that test in the `declines` field (a test name or list of test names, which may be glob patterns such as `bugs/*`). Naming a test with multiple subtests (such as `renovation`) declines all its subtests. Such tests are recorded as declined without running the checker at all.
+
+**Verified checkers:**
+
+A checker can declare `verified: true` in its YAML if there is a formal proof of its consistency: an input that it accepts and that uses no axioms besides the standard three (`propext`, `Quot.sound` and `Classical.choice`) cannot prove a `theorem` of type `∀ (p : Prop), p`. The proof need not cover the checker's input parser, compiler and runtime. This is self-declared, and the arena shows it as a ✓ next to the checker. The description of a verified checker should say in a sentence what is verified, and link to more information.
 
 **Timeouts:**
 

@@ -31,6 +31,7 @@ description: |
   proof).
   Written by AI under supervision from Joachim Breitner at the Lean FRO.
 language: x86
+verified: true
 url: https://github.com/leanprover/con-agua
 ref: master
 rev: db10345fdd71c2a3255e1ba9b7ca3790b4a24de8
