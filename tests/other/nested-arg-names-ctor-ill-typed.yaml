@@ -1,0 +1,30 @@
+description: |
+  A constructor with two nested occurrences, one whose argument names another
+  constructor of the type being declared and one that is ill typed.
+
+  ```
+  inductive Phantom (A : Type) (a : A) : Type
+    | mk
+  inductive T : Type
+    | base : T
+    | mk : Phantom T T.base → Phantom T Prop → T
+  ```
+
+  `T` must be rejected: `Phantom T Prop` gives `Prop` for an argument of type
+  `T`.  Neither argument occurs in the auxiliary types, so they are checked once
+  the type and its constructors are declared (see `other/nested-arg-names-ctor`,
+  where that check passes).
+
+  Sedno (`4bf543a`) accepted it: it did not check the arguments that the
+  auxiliary types drop (as with `other/nested-phantom-ill-typed`,
+  leanprover/lean-kernel-arena#476).  A fix that checks them but leaves a
+  constructor unchecked as soon as it meets a constant not declared yet, here
+  `T.base`, still accepts it.  No proof of `False` from this is known;
+  `bugs/nested-unused-param` is one from an ill-typed nested argument in an
+  earlier version of the official kernel.
+# Lean rejects this declaration, so it is produced bypassing the kernel,
+# by tutorial/Other/NestedArgNamesCtorIllTyped.lean.
+dir: tutorial
+module: Other.NestedArgNamesCtorIllTyped
+export-decls: ["T"]
+outcome: reject

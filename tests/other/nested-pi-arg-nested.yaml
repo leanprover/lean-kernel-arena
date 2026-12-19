@@ -1,0 +1,22 @@
+description: |
+  A nested occurrence whose argument is a function type ending in another
+  nested occurrence.
+
+  ```
+  inductive T : Type
+    | mk : List (Nat → List T) → T
+  ```
+
+  This is ordinary Lean and must be accepted.  `List (Nat → List T)` is a nested
+  occurrence.  In the constructors of its auxiliary type, `α` becomes
+  `Nat → List T`, which holds the nested occurrence `List T`: the block gets two
+  auxiliary types (`numNested` is 2) and `T.rec` three motives.  The theorem
+  reduces a recursor application that goes through both.
+
+  Gruszka (`32c4ef4`) rejected it ("numNested does not match the nested
+  occurrences"): when it scanned the constructors of an auxiliary type, it looked
+  into the argument a parameter stands for only when that argument was an
+  unevaluated term, and `Nat → List T` was a closure.
+leanfile: tests/other/nested-pi-arg-nested.lean
+export-decls: ["T.depth_two"]
+outcome: accept
