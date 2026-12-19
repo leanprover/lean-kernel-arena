@@ -32,7 +32,7 @@ made to happen in one context and to fail in another:
 Proof irrelevance then identifies two `Owner.mk` applications with different
 `Bool` fields, and observing them gives `False`.
 
-Since leanprover/lean4#14806 and #14807, the kernel rejects `Native64ResultSortOwner`, as its result
+Since Lean PRs [#14806](https://github.com/leanprover/lean4/pull/14806) and [#14807](https://github.com/leanprover/lean4/pull/14807), the kernel rejects `Native64ResultSortOwner`, as its result
 sort no longer reduces to a sort. So the kernel is handed a variant whose result sort is `Prop`
 itself, and in what it generates, the type of `Native64ResultSortOwner` gets its actual result sort.
 Under Lean v4.29.1, whose kernel accepted the declaration, this reproduces its export exactly.

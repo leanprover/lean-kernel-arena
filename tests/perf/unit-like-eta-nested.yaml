@@ -1,0 +1,21 @@
+description: |
+  The declaration to check is
+
+      ∀ x y : S22, x = y   by   fun x y => Eq.refl x
+
+  where `S0` has a single field of type `Unit` and `S (k+1)` has two fields
+  `a b : S k`. With unit-like eta extended to structures whose fields are
+  unit-like ([Lean PR #15372](https://github.com/leanprover/lean4/pull/15372),
+  relanded as [Lean PR #16896](https://github.com/leanprover/lean4/pull/16896);
+  see `renovation/unitLike*`), every `S k` is unit-like, so the declaration
+  is valid.
+
+  Deciding that `S n` is unit-like by recursing into the fields visits
+  **2ⁿ** leaves; remembering the answer for each `S k` makes it **Θ(n)**.
+
+  n=22 in the Lean source.
+leanfile: tests/perf/unit-like-eta-nested.lean
+export-decls: ["unit_like_eta_nested"]
+outcome: accept
+compare-perf: true
+timeout: 40

@@ -2,7 +2,7 @@ description: |
   The Lean Computer Science Library (CSLib). 
 url: https://github.com/leanprover/cslib
 ref: main
-rev: e60b7760d6300ca790bc6a9adf6ded47f5773953
+rev: 8279282593a9c0903f6632ff173309b06808747f
 pre-build: lake exe cache get
 module: Cslib
 outcome: accept

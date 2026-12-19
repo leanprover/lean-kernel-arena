@@ -57,7 +57,7 @@
 {"ie": 39, "lam": {"binderInfo": "default", "body": 38, "name": 12, "type": 19}}
 {"ie": 40, "lam": {"binderInfo": "default", "body": 39, "name": 8, "type": 1}}
 {"ie": 41, "lam": {"binderInfo": "implicit", "body": 40, "name": 3, "type": 0}}
-{"inductive": {"ctors": [{"cidx": 0, "induct": 1, "isUnsafe": false, "levelParams": [2], "name": 9, "numFields": 0, "numParams": 2, "type": 12}], "recs": [{"all": [1], "isUnsafe": false, "k": true, "levelParams": [11, 2], "name": 10, "numIndices": 1, "numMinors": 1, "numMotives": 1, "numParams": 2, "rules": [{"ctor": 9, "nfields": 0, "rhs": 41}], "type": 37}], "types": [{"all": [1], "ctors": [9], "isRec": false, "isReflexive": false, "isUnsafe": false, "levelParams": [2], "name": 1, "numIndices": 1, "numNested": 0, "numParams": 2, "type": 6}]}}
+{"inductive":{"ctors":[{"cidx":0,"induct":1,"isUnsafe":false,"levelParams":[2],"name":9,"numFields":0,"numParams":2,"type":12}],"recs":[{"all":[1],"isUnsafe":false,"k":true,"levelParams":[11,2],"name":10,"numIndices":1,"numMinors":1,"numMotives":1,"numParams":2,"rules":[{"ctor":9,"nfields":0,"rhs":41}],"type":37}],"types":[{"all":[1],"ctors":[9],"isRec":false,"isUnsafe":false,"levelParams":[2],"name":1,"numIndices":1,"numNested":0,"numParams":2,"type":6,"isImpredicative":false,"isK":true,"hasProjections":false,"hasEta":false,"hasLargeElim":true}]}}
 {"in": 15, "str": {"pre": 0, "str": "Nat"}}
 {"il": 3, "succ": 0}
 {"ie": 42, "sort": 3}
@@ -98,7 +98,7 @@
 {"ie": 70, "lam": {"binderInfo": "default", "body": 69, "name": 21, "type": 53}}
 {"ie": 71, "lam": {"binderInfo": "default", "body": 70, "name": 20, "type": 47}}
 {"ie": 72, "lam": {"binderInfo": "default", "body": 71, "name": 12, "type": 45}}
-{"inductive": {"ctors": [{"cidx": 0, "induct": 15, "isUnsafe": false, "levelParams": [], "name": 16, "numFields": 0, "numParams": 0, "type": 43}, {"cidx": 1, "induct": 15, "isUnsafe": false, "levelParams": [], "name": 17, "numFields": 1, "numParams": 0, "type": 44}], "recs": [{"all": [15], "isUnsafe": false, "k": false, "levelParams": [11], "name": 19, "numIndices": 0, "numMinors": 2, "numMotives": 1, "numParams": 0, "rules": [{"ctor": 16, "nfields": 0, "rhs": 61}, {"ctor": 17, "nfields": 1, "rhs": 72}], "type": 58}], "types": [{"all": [15], "ctors": [16, 17], "isRec": true, "isReflexive": false, "isUnsafe": false, "levelParams": [], "name": 15, "numIndices": 0, "numNested": 0, "numParams": 0, "type": 42}]}}
+{"inductive":{"ctors":[{"cidx":0,"induct":15,"isUnsafe":false,"levelParams":[],"name":16,"numFields":0,"numParams":0,"type":43},{"cidx":1,"induct":15,"isUnsafe":false,"levelParams":[],"name":17,"numFields":1,"numParams":0,"type":44}],"recs":[{"all":[15],"isUnsafe":false,"k":false,"levelParams":[11],"name":19,"numIndices":0,"numMinors":2,"numMotives":1,"numParams":0,"rules":[{"ctor":16,"nfields":0,"rhs":61},{"ctor":17,"nfields":1,"rhs":72}],"type":58}],"types":[{"all":[15],"ctors":[16,17],"isRec":true,"isUnsafe":false,"levelParams":[],"name":15,"numIndices":0,"numNested":0,"numParams":0,"type":42,"isImpredicative":false,"isK":false,"hasProjections":false,"hasEta":false,"hasLargeElim":true}]}}
 {"in": 23, "str": {"pre": 0, "str": "X"}}
 {"in": 24, "str": {"pre": 15, "str": "log2"}}
 {"ie": 73, "lam": {"binderInfo": "default", "body": 1, "name": 18, "type": 43}}
@@ -149,7 +149,7 @@
 {"ie": 101, "lam": {"binderInfo": "default", "body": 100, "name": 12, "type": 85}}
 {"ie": 102, "lam": {"binderInfo": "default", "body": 101, "name": 34, "type": 43}}
 {"ie": 103, "lam": {"binderInfo": "default", "body": 102, "name": 3, "type": 74}}
-{"inductive": {"ctors": [{"cidx": 0, "induct": 26, "isUnsafe": false, "levelParams": [11], "name": 35, "numFields": 1, "numParams": 2, "type": 82}], "recs": [{"all": [26], "isUnsafe": false, "k": false, "levelParams": [2, 11], "name": 37, "numIndices": 0, "numMinors": 1, "numMotives": 1, "numParams": 2, "rules": [{"ctor": 35, "nfields": 1, "rhs": 103}], "type": 98}], "types": [{"all": [26], "ctors": [35], "isRec": false, "isReflexive": false, "isUnsafe": false, "levelParams": [11], "name": 26, "numIndices": 0, "numNested": 0, "numParams": 2, "type": 76}]}}
+{"inductive":{"ctors":[{"cidx":0,"induct":26,"isUnsafe":false,"levelParams":[11],"name":35,"numFields":1,"numParams":2,"type":82}],"recs":[{"all":[26],"isUnsafe":false,"k":false,"levelParams":[2,11],"name":37,"numIndices":0,"numMinors":1,"numMotives":1,"numParams":2,"rules":[{"ctor":35,"nfields":1,"rhs":103}],"type":98}],"types":[{"all":[26],"ctors":[35],"isRec":false,"isUnsafe":false,"levelParams":[11],"name":26,"numIndices":0,"numNested":0,"numParams":2,"type":76,"isImpredicative":false,"isK":false,"hasProjections":true,"hasEta":true,"hasLargeElim":true}]}}
 {"in": 39, "str": {"pre": 26, "str": "ofNat"}}
 {"in": 40, "str": {"pre": 0, "str": "self"}}
 {"forallE": {"binderInfo": "instImplicit", "body": 13, "name": 40, "type": 84}, "ie": 104}
@@ -177,7 +177,7 @@
 {"forallE": {"binderInfo": "default", "body": 17, "name": 13, "type": 120}, "ie": 121}
 {"forallE": {"binderInfo": "default", "body": 62, "name": 13, "type": 120}, "ie": 122}
 {"forallE": {"binderInfo": "default", "body": 122, "name": 12, "type": 121}, "ie": 123}
-{"inductive": {"ctors": [], "recs": [{"all": [42], "isUnsafe": false, "k": false, "levelParams": [11], "name": 43, "numIndices": 0, "numMinors": 0, "numMotives": 1, "numParams": 0, "rules": [], "type": 123}], "types": [{"all": [42], "ctors": [], "isRec": false, "isReflexive": false, "isUnsafe": false, "levelParams": [], "name": 42, "numIndices": 0, "numNested": 0, "numParams": 0, "type": 3}]}}
+{"inductive":{"ctors":[],"recs":[{"all":[42],"isUnsafe":false,"k":false,"levelParams":[11],"name":43,"numIndices":0,"numMinors":0,"numMotives":1,"numParams":0,"rules":[],"type":123}],"types":[{"all":[42],"ctors":[],"isRec":false,"isUnsafe":false,"levelParams":[],"name":42,"numIndices":0,"numNested":0,"numParams":0,"type":3,"isImpredicative":false,"isK":false,"hasProjections":false,"hasEta":false,"hasLargeElim":true}]}}
 {"in": 44, "str": {"pre": 1, "str": "trans"}}
 {"in": 45, "str": {"pre": 0, "str": "b"}}
 {"in": 46, "str": {"pre": 0, "str": "c"}}
@@ -375,7 +375,7 @@
 {"ie": 266, "lam": {"binderInfo": "default", "body": 1, "name": 89, "type": 258}}
 {"ie": 267, "lam": {"binderInfo": "default", "body": 266, "name": 88, "type": 256}}
 {"ie": 268, "lam": {"binderInfo": "default", "body": 267, "name": 12, "type": 254}}
-{"inductive": {"ctors": [{"cidx": 0, "induct": 84, "isUnsafe": false, "levelParams": [], "name": 85, "numFields": 0, "numParams": 0, "type": 253}, {"cidx": 1, "induct": 84, "isUnsafe": false, "levelParams": [], "name": 86, "numFields": 0, "numParams": 0, "type": 253}], "recs": [{"all": [84], "isUnsafe": false, "k": false, "levelParams": [11], "name": 87, "numIndices": 0, "numMinors": 2, "numMotives": 1, "numParams": 0, "rules": [{"ctor": 85, "nfields": 0, "rhs": 265}, {"ctor": 86, "nfields": 0, "rhs": 268}], "type": 262}], "types": [{"all": [84], "ctors": [85, 86], "isRec": false, "isReflexive": false, "isUnsafe": false, "levelParams": [], "name": 84, "numIndices": 0, "numNested": 0, "numParams": 0, "type": 42}]}}
+{"inductive":{"ctors":[{"cidx":0,"induct":84,"isUnsafe":false,"levelParams":[],"name":85,"numFields":0,"numParams":0,"type":253},{"cidx":1,"induct":84,"isUnsafe":false,"levelParams":[],"name":86,"numFields":0,"numParams":0,"type":253}],"recs":[{"all":[84],"isUnsafe":false,"k":false,"levelParams":[11],"name":87,"numIndices":0,"numMinors":2,"numMotives":1,"numParams":0,"rules":[{"ctor":85,"nfields":0,"rhs":265},{"ctor":86,"nfields":0,"rhs":268}],"type":262}],"types":[{"all":[84],"ctors":[85,86],"isRec":false,"isUnsafe":false,"levelParams":[],"name":84,"numIndices":0,"numNested":0,"numParams":0,"type":42,"isImpredicative":false,"isK":false,"hasProjections":false,"hasEta":false,"hasLargeElim":true}]}}
 {"in": 90, "str": {"pre": 0, "str": "True"}}
 {"in": 91, "str": {"pre": 90, "str": "intro"}}
 {"const": {"name": 90, "us": []}, "ie": 269}
@@ -389,7 +389,7 @@
 {"forallE": {"binderInfo": "implicit", "body": 274, "name": 12, "type": 270}, "ie": 275}
 {"ie": 276, "lam": {"binderInfo": "default", "body": 1, "name": 93, "type": 272}}
 {"ie": 277, "lam": {"binderInfo": "default", "body": 276, "name": 12, "type": 270}}
-{"inductive": {"ctors": [{"cidx": 0, "induct": 90, "isUnsafe": false, "levelParams": [], "name": 91, "numFields": 0, "numParams": 0, "type": 269}], "recs": [{"all": [90], "isUnsafe": false, "k": true, "levelParams": [11], "name": 92, "numIndices": 0, "numMinors": 1, "numMotives": 1, "numParams": 0, "rules": [{"ctor": 91, "nfields": 0, "rhs": 277}], "type": 275}], "types": [{"all": [90], "ctors": [91], "isRec": false, "isReflexive": false, "isUnsafe": false, "levelParams": [], "name": 90, "numIndices": 0, "numNested": 0, "numParams": 0, "type": 3}]}}
+{"inductive":{"ctors":[{"cidx":0,"induct":90,"isUnsafe":false,"levelParams":[],"name":91,"numFields":0,"numParams":0,"type":269}],"recs":[{"all":[90],"isUnsafe":false,"k":true,"levelParams":[11],"name":92,"numIndices":0,"numMinors":1,"numMotives":1,"numParams":0,"rules":[{"ctor":91,"nfields":0,"rhs":277}],"type":275}],"types":[{"all":[90],"ctors":[91],"isRec":false,"isUnsafe":false,"levelParams":[],"name":90,"numIndices":0,"numNested":0,"numParams":0,"type":3,"isImpredicative":false,"isK":true,"hasProjections":true,"hasEta":true,"hasLargeElim":true}]}}
 {"in": 94, "str": {"pre": 0, "str": "T"}}
 {"forallE": {"binderInfo": "default", "body": 3, "name": 45, "type": 253}, "ie": 278}
 {"const": {"name": 87, "us": [3]}, "ie": 279}
@@ -418,7 +418,7 @@
 {"forallE": {"binderInfo": "implicit", "body": 291, "name": 12, "type": 287}, "ie": 292}
 {"ie": 293, "lam": {"binderInfo": "default", "body": 1, "name": 103, "type": 289}}
 {"ie": 294, "lam": {"binderInfo": "default", "body": 293, "name": 12, "type": 287}}
-{"inductive": {"ctors": [{"cidx": 0, "induct": 100, "isUnsafe": false, "levelParams": [11], "name": 101, "numFields": 0, "numParams": 0, "type": 286}], "recs": [{"all": [100], "isUnsafe": false, "k": false, "levelParams": [2, 11], "name": 102, "numIndices": 0, "numMinors": 1, "numMotives": 1, "numParams": 0, "rules": [{"ctor": 101, "nfields": 0, "rhs": 294}], "type": 292}], "types": [{"all": [100], "ctors": [101], "isRec": false, "isReflexive": false, "isUnsafe": false, "levelParams": [11], "name": 100, "numIndices": 0, "numNested": 0, "numParams": 0, "type": 17}]}}
+{"inductive":{"ctors":[{"cidx":0,"induct":100,"isUnsafe":false,"levelParams":[11],"name":101,"numFields":0,"numParams":0,"type":286}],"recs":[{"all":[100],"isUnsafe":false,"k":false,"levelParams":[2,11],"name":102,"numIndices":0,"numMinors":1,"numMotives":1,"numParams":0,"rules":[{"ctor":101,"nfields":0,"rhs":294}],"type":292}],"types":[{"all":[100],"ctors":[101],"isRec":false,"isUnsafe":false,"levelParams":[11],"name":100,"numIndices":0,"numNested":0,"numParams":0,"type":17,"isImpredicative":false,"isK":false,"hasProjections":true,"hasEta":true,"hasLargeElim":true}]}}
 {"in": 104, "str": {"pre": 0, "str": "PProd"}}
 {"il": 7, "max": [3, 2]}
 {"il": 8, "max": [7, 5]}
@@ -460,7 +460,7 @@
 {"ie": 326, "lam": {"binderInfo": "default", "body": 325, "name": 12, "type": 307}}
 {"ie": 327, "lam": {"binderInfo": "default", "body": 326, "name": 73, "type": 202}}
 {"ie": 328, "lam": {"binderInfo": "default", "body": 327, "name": 3, "type": 17}}
-{"inductive": {"ctors": [{"cidx": 0, "induct": 104, "isUnsafe": false, "levelParams": [11, 72], "name": 105, "numFields": 2, "numParams": 2, "type": 304}], "recs": [{"all": [104], "isUnsafe": false, "k": false, "levelParams": [2, 11, 72], "name": 108, "numIndices": 0, "numMinors": 1, "numMotives": 1, "numParams": 2, "rules": [{"ctor": 105, "nfields": 2, "rhs": 328}], "type": 320}], "types": [{"all": [104], "ctors": [105], "isRec": false, "isReflexive": false, "isUnsafe": false, "levelParams": [11, 72], "name": 104, "numIndices": 0, "numNested": 0, "numParams": 2, "type": 297}]}}
+{"inductive":{"ctors":[{"cidx":0,"induct":104,"isUnsafe":false,"levelParams":[11,72],"name":105,"numFields":2,"numParams":2,"type":304}],"recs":[{"all":[104],"isUnsafe":false,"k":false,"levelParams":[2,11,72],"name":108,"numIndices":0,"numMinors":1,"numMotives":1,"numParams":2,"rules":[{"ctor":105,"nfields":2,"rhs":328}],"type":320}],"types":[{"all":[104],"ctors":[105],"isRec":false,"isUnsafe":false,"levelParams":[11,72],"name":104,"numIndices":0,"numNested":0,"numParams":2,"type":297,"isImpredicative":false,"isK":false,"hasProjections":true,"hasEta":true,"hasLargeElim":true}]}}
 {"in": 109, "str": {"pre": 15, "str": "below"}}
 {"ie": 329, "sort": 7}
 {"forallE": {"binderInfo": "default", "body": 329, "name": 13, "type": 43}, "ie": 330}
