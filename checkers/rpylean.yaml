@@ -1,0 +1,22 @@
+version: "v2026.12.13"
+description: |
+  **rpylean** - A Lean type checker written in (R)Python.
+language: python
+url: https://github.com/Julian/rpylean
+ref: main
+rev: cfc2e871799048732ee58f0da0e259ef616478a2
+build: |
+  git clone --filter=blob:none https://github.com/pypy/pypy
+  cat > .env <<__END__
+   PYPY_CHECKOUT=pypy/
+  __END__
+  just translate
+run: |
+  ./rpylean-c check "$IN"
+declines:
+  - "bad-prelude/*"
+  # Exported in an older version of the export format (3.1.0)
+  - cedar
+  - con-leche
+  - navier-stokes-euler
+  - reachability

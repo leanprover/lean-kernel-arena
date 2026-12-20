@@ -5,8 +5,8 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
       julia = (pkgs.callPackage (import "${nixpkgs}/pkgs/development/compilers/julia/generic-bin.nix" {
-        version = "1.14.0-beta2";
-        sha256.x86_64-linux = "sha256-b5LCluH1V0X9qtuvWTIGrj05z5hoQ6cVOjFEmCV/zEo=";
+        version = "1.14.0-rc1";
+        sha256.x86_64-linux = "sha256-OBwiToqjrlfrGb1gz0fhiHqs9NG59a6SclWRaxumQl0=";
       }) { }).overrideAttrs { doInstallCheck = false; };
     in
     {
