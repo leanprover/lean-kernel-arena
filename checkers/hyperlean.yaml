@@ -1,0 +1,50 @@
+description: |
+  **hyperlean** is an independent, zero-external-dependency Lean 4 kernel
+  checker written in Rust for `lean4export` NDJSON (`3.2.0` — Lean
+  `v4.38.0-rc1` kernel logic renovation — and `3.1.0` backward-compatible)
+  streams, developed with AI assistance after studying the official Lean 4
+  kernel, open-source Arena checkers, and PL/systems literature (see
+  `ACKNOWLEDGMENTS.md`).
+
+  It uses a strict two-layer architecture: a zero-overhead **Cold Batch Core**
+  (inside the TCB, used here) wrapped by a **Persistent Incremental Layer**
+  (outside the TCB, exposing `CheckAppend`, `ReloadDiff`, and snapshot
+  fork/drop with BLAKE3 `sig_hash`/`body_hash` early cutoff for interactive
+  and AI proof loops). The Cold Batch Core treats the entire export as
+  untrusted: it enforces backward-only reference order, validates per-inductive
+  feature flags (`isImpredicative`, `isK`, `hasProjections`, `hasEta`,
+  `hasLargeElim`), derives inductive recursors and iota rules from scratch to
+  match exported recursors, enforces `Quot` in `Sort (max 1 u)` and complete
+  universe level comparison, checks valid Unicode and strict `natVal` /
+  `byteArrayVal` literals, and structurally verifies `Init.Prelude` (`Nat`,
+  `Bool`, `ByteArray`, `String`, and `Nat.*` / `ByteArray.*` ops) before
+  enabling literal or arithmetic shortcuts (zero `bad-prelude/*` declines).
+
+  Definitional equality uses hash-consed normalization by evaluation (NbE)
+  over a 16-byte SoA value store (`ValRec`/`ValMemo`), persistent E-graph
+  union-find congruence closure (`uf_parent` with Tarjan path halving),
+  8-byte stored-hash spine tables, `ScopeWindow` bitmask agreement, compiled
+  `<=16B` DAG-bytecode derived rules with tail-call loops, O(1) `head_class`
+  and static `sort_class` Prop-stratification dispatch, extended eta rules
+  (memoized unit-like, partial constructor, and partial recursor eta),
+  O(1)-stack iterative evaluators for deep `Nat`/projection/`let`/unary chains,
+  and L3-matched zero-churn bounded retention (`1.55M` values by default). It
+  supports both single-threaded (`-j 1`, used here to minimize total
+  instruction count and peak memory) and deterministic multi-threaded
+  (`-j N`, `64 MiB` windowed parallel NDJSON parser + Forward Factoring +
+  proof-carrying Reverse-Tail LPT) checking.
+
+  The build runs `scripts/build-pgo.sh`, which produces a native PGO release
+  binary trained strictly on a SHA-256-verified Lean `v4.38.0-rc1` `Init`
+  export.
+language: rust
+version: "0.2.0"
+url: https://github.com/seanyang0813/hyperlean
+ref: main
+rev: 289b6049ddb03007d00f84ab6743310dc10c8914
+build: |
+  set -eu
+  bash scripts/build-pgo.sh
+  cp target/release/hyperlean ./hyperlean
+  rm -rf target
+run: exec ./hyperlean -j 1 "$IN"
