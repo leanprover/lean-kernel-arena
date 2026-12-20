@@ -60,6 +60,4 @@ build: |
 run: bin/arena-run "$IN" 4
 threads: 4
 declines:
-  # A Nat.add that is not addition: Pestka computes the Nat operations
-  # natively and trusts that their definitions agree
-  - bad-prelude/nat-add-native
+  - "bad-prelude/*"

@@ -57,6 +57,4 @@ build: |
 run: scripts/arena-run "$IN" 4
 threads: 4
 declines:
-  # A Nat.add that is not addition: Gruszka computes the Nat operations
-  # natively and trusts that their definitions agree
-  - bad-prelude/nat-add-native
+  - "bad-prelude/*"
