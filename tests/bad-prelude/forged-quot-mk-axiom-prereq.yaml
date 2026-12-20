@@ -1,0 +1,10 @@
+description: |
+  Genuine `quot Quot`, forged `axiom Quot.mk`, followed by `quot Quot.ind`; must be rejected because `Quot.mk` is not `quot`-kind.
+
+  All declarations in this export are `safe` (no `unsafe` or `partial` definitions).
+  Placed in `bad-prelude/` because it redefines or omits canonical `Init.Prelude`
+  declarations (`official` declines `bad-prelude/*` by design).
+  Related to the non-genuine `Quot.mk` mechanism discussed in #342.
+# Deterministic export file (format 3.2.0, Lean v4.38.0-rc1 inductive flags).
+file: tests/bad-prelude/forged-quot-mk-axiom-prereq.ndjson
+outcome: reject

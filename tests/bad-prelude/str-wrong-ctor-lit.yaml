@@ -1,0 +1,9 @@
+description: |
+  1-nullary-constructor `String` (without canonical `String` backing structure); strVal("abc") must be rejected.
+
+  All declarations in this export are `safe` (no `unsafe` or `partial` definitions).
+  Placed in `bad-prelude/` because it redefines or omits canonical `Init.Prelude`
+  declarations (`official` declines `bad-prelude/*` by design).
+# Deterministic export file (format 3.2.0, Lean v4.38.0-rc1 inductive flags).
+file: tests/bad-prelude/str-wrong-ctor-lit.ndjson
+outcome: reject
