@@ -1,0 +1,32 @@
+version: "0.2.0"
+language: c
+url: https://github.com/tgenov/lean4lisp
+ref: dev
+rev: 3735988d1740598ecec1de54a19d3a5413bfabee
+threads: 4
+build: make kc-c
+run: KC_ARENA_JOBS=4 ./scripts/arena-kc-c.sh "$IN"
+description: |
+  [**lean4lisp-kc**](https://github.com/tgenov/lean4lisp) is Lean4Lisp's
+  standalone C11 kernel checker, executing the 15 first-order functional
+  kernel calculus files (`kernel/*.kc`, ~4,277 LOC, zero macros, explicit
+  `;; CONTRACT` headers on every function) directly on a zero-dependency C11
+  CEK + hash-consing + memoization interpreter (`kc/ref/interp.c`, standard
+  C11 + POSIX threads, zero SBCL or Lean runtime dependency).
+
+  Supports both export format `3.1.0` and `3.2.0` (Lean 4.38 Kernel
+  Renovation: per-inductive feature flags, `Quot` in `Sort (max 1 u)`,
+  extended eta / unit-like conversion, and `byteArrayVal` literals).
+
+  Every function in `kernel/*.kc` (including the NDJSON reader
+  `kernel/export.kc`, full `Nat`/`Bool`/`String`/`ByteArray` literal and
+  accelerated-operation validation `kernel/literal.kc`, quotient provenance
+  `kernel/quot.kc`, conversion/WHNF/typing, and mutual/nested inductive
+  types) is mechanically translated into Lean 4 and proved sound end-to-end
+  against declarative `DeclTT` (`meta/proofs/DeclTTBridge.lean`) together
+  with CEK + memo interpreter soundness (`meta/proofs/O_INT_1_Bridge.lean`).
+
+  Enforces a strict **no-trusted-prelude** policy: `Nat`, `Bool`, `String`,
+  `ByteArray`, `UInt8`, `Quot`, and all accelerated `Nat.*`/`ByteArray.*`
+  operations are structural-shape and equation-validated inside the export
+  stream itself before any acceleration or quotient reduction fires.
