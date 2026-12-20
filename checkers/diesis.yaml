@@ -1,0 +1,40 @@
+description: |
+  Diesis is an independent Lean checker written in C# on .NET 11.
+  It selects the Lean 4.38.0-rc1 or 4.36.0 kernel from the export format
+  and validates the header with that kernel.
+
+  V5 checks definitions and theorems with interned values and closures.
+  It derives recursors, compares the exported rules with the derived ones
+  and checks built-in declarations before using their reduction rules.
+  Eight workers share the frozen environment. If parallel checking does
+  not accept the export, a sequential run decides the verdict.
+
+  The [design notes](https://github.com/michaelreaton/Diesis/blob/77386c28a755ebc901de2631caaa1bae674f85ab/docs/design.md)
+  describe the reduction order, universe comparisons and differences from Lean.
+language: csharp
+url: https://github.com/michaelreaton/Diesis
+rev: "77386c28a755ebc901de2631caaa1bae674f85ab"
+threads: 8
+# The Arena shell provides .NET 10. Use the SDK pinned in global.json,
+# verified against Microsoft's .NET 11 release metadata.
+build: |
+  set -eu
+  sdk=11.0.100
+  sha512=1bec9cca2ec689b1e80245b84f2b53c9441d1aa6daccf2ceb27490768bffa95954fa585bd275def31069d874d543d9ba9e6591fe9ade2dbd9f34ec5c0fd0050c
+  mkdir -p .dotnet
+  curl -fsSL --proto '=https' --proto-redir '=https' -o sdk.tar.gz \
+    "https://builds.dotnet.microsoft.com/dotnet/Sdk/$sdk/dotnet-sdk-$sdk-linux-x64.tar.gz"
+  echo "$sha512  sdk.tar.gz" | sha512sum -c -
+  tar -xzf sdk.tar.gz -C .dotnet
+  rm sdk.tar.gz
+  export DOTNET_ROOT="$PWD/.dotnet" DOTNET_CLI_HOME="$PWD/.dotnet-home"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+  for profile in 4.36.0 4.38.0-rc1; do
+    .dotnet/dotnet publish src/Diesis.Cli --disable-build-servers -c Release -p:DiesisV5=true \
+      -p:LeanVersion="$profile" -o "arena-bin/$profile"
+  done
+run: |
+  export DOTNET_ROOT="$PWD/.dotnet" DOTNET_CLI_HOME="$PWD/.dotnet-home"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+  export PATH="$DOTNET_ROOT:$PATH"
+  exec bash scripts/arena-check.sh "$IN"
