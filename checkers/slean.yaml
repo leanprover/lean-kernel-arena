@@ -41,8 +41,8 @@ description: |
 language: rust
 version: "lean-4.38"
 url: https://github.com/vjeux/slean
-ref: wip/kernel-perf-arena-438-decline
-rev: 6636fbbe8ae08f35b5a6c19916df4d838b196ad1
+ref: wip/lean-4.38.0-rc2
+rev: c3b15fb9d8fcc3e6ef9702f09dc0597608a9596f
 build: |
   set -eu
   curl -sSfL -o init.ndjson.gz https://github.com/vjeux/slean-cdn/releases/download/pgo-data-v4.38.0/init.ndjson.gz
