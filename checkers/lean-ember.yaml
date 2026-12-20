@@ -1,0 +1,22 @@
+description: |
+  Lean Ember is a streaming Lean 4 kernel checker written in [Mojo](https://mojolang.org/).
+  It stores terms in hash-consed arrays indexed by 32-bit IDs and checks declarations
+  through a reusable input buffer. Its type checker and inductive declaration code
+  build on [Lean4Lean](https://github.com/digama0/lean4lean).
+version: "0.1.0"
+language: mojo
+url: https://github.com/itsalissonsilva/lean-ember
+ref: v0.1.0
+rev: "3fb420a30fa1b52566fd862ea5cdd91eac2b6470"
+build: |
+  set -eu
+  python3 -m venv .venv
+  .venv/bin/python -m pip install -q --disable-pip-version-check mojo==1.3.0
+  mkdir -p build
+  PATH=/usr/bin:$PATH .venv/bin/mojo build -I src src/main.mojo -o build/mojolean
+  status=0
+  ./build/mojolean > /dev/null || status=$?
+  test "$status" -eq 3
+run: |
+  ulimit -s unlimited 2>/dev/null || ulimit -s "$(ulimit -Hs)"
+  exec ./build/mojolean "$IN"
