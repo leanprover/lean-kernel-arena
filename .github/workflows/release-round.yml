@@ -490,6 +490,12 @@ jobs:
         run: .github/assemble-rounds.sh _out
         shell: 'nix develop -c bash -euxo pipefail {0}'
 
+      # See build-and-deploy.yml
+      - name: Add the round navigation to the deployed pages
+        if: env.DEPLOY == 'true'
+        run: .github/add-round-nav.py _out
+        shell: 'nix develop -c bash -euxo pipefail {0}'
+
       - name: Add analytics to the deployed pages
         if: env.DEPLOY == 'true'
         run: .github/add-analytics.py templates/analytics.html _out

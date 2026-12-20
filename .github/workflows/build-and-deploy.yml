@@ -425,6 +425,15 @@ jobs:
           archive: false
           overwrite: true
 
+      # The list of rounds goes into the deployed copy of every round's main
+      # page only, so that the archived rounds link to rounds closed after
+      # them, and the round tarballs, the Zenodo deposits and the report above
+      # stay free of a list that would go stale
+      - name: Add the round navigation to the deployed pages
+        if: env.DEPLOY == 'true'
+        run: .github/add-round-nav.py _out
+        shell: 'nix develop -c bash -euxo pipefail {0}'
+
       # Last thing before the pages leave the runner, so that only the deployed
       # copy carries it: not the round tarballs, not the Zenodo deposits, not
       # the report above.
