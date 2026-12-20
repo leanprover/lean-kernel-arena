@@ -51,7 +51,7 @@ Validates checker configuration files in the `checkers/` directory.
 - `description`: Multi-line description (supports Pandoc Markdown, optional)
 - `url`: Git repository URL (must be valid URI)
 - `ref`: Git branch or tag name
-- `rev`: Git commit hash (7-40 hex characters)
+- `rev`: Git commit hash (7-40 hex characters, or the full 64 for a SHA-256 repository)
 - `dir`: Local directory path (relative to project root for tests, relative to `checkers/` for checkers)
 - `version`: Version identifier string. If omitted for a checker and both `ref` and `rev` are present, the arena derives it as `ref (rev7)` where `rev7` is the last 7 characters of `rev`.
 

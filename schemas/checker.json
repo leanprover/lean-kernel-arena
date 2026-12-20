@@ -33,8 +33,8 @@
     },
     "rev": {
       "type": "string",
-      "pattern": "^[a-fA-F0-9]{7,40}$", 
-      "description": "Git commit hash to checkout"
+      "pattern": "^([a-fA-F0-9]{7,40}|[a-fA-F0-9]{64})$",
+      "description": "Git commit hash to checkout. For a SHA-256 repository, the full hash of 64 digits."
     },
     "dir": {
       "type": "string",
