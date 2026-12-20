@@ -41,8 +41,8 @@ description: |
 language: rust
 version: "lean-4.38"
 url: https://github.com/vjeux/slean
-ref: wip/kernel-perf-arena-438b
-rev: c444bb078c012cfe3e36953e38e6b79e4d5981b5
+ref: wip/kernel-perf-arena-438-decline
+rev: 6636fbbe8ae08f35b5a6c19916df4d838b196ad1
 build: |
   set -eu
   curl -sSfL -o init.ndjson.gz https://github.com/vjeux/slean-cdn/releases/download/pgo-data-v4.38.0/init.ndjson.gz
@@ -61,5 +61,5 @@ build: |
   RUSTFLAGS="-C target-cpu=native -C profile-use=$RAW/merged.profdata" cargo build --profile dist --locked -p slean-kernel --bin slean-kcheck --target-dir target/pgo-use
   cp target/pgo-use/dist/slean-kcheck ./slean-kcheck
   rm -rf "$RAW" init.ndjson std.ndjson init.ndjson.gz std.ndjson.gz target/pgo-gen target/pgo-use
-run: ./slean-kcheck check "$IN" -j 4
-threads: 4
+run: ./slean-kcheck check "$IN" -j 8
+threads: 8
