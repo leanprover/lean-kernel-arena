@@ -1,0 +1,20 @@
+description: |
+  **K**ernel **E**nforcing **F**ormal **I**nference **R**ules is an independent
+  proof checker for Lean 4 written in Rust. It checks independent proofs
+  in parallel on large exports. This entry uses eight workers. Each proof
+  sees only the declarations available at its position in the export.
+
+  The evaluator shares delayed computations and stores short argument
+  lists together. The checker re-derives recursors from the inductive
+  declarations and checks them against the export. The native build uses
+  profile-guided optimization trained on Init.Prelude and a wide-arithmetic
+  export.
+version: "d208efe"
+language: rust
+url: https://github.com/dmitrykorolev/kefir
+ref: main
+rev: d208efecef6d7f9a020ae0cccd6e4cdc62e65745
+build: |
+  nix develop -c sh scripts/pgo.sh
+run: ./target/release/kefir --proof-threads=8 --reject-malformed-literals --axiom-policy=allow-all-declared-axioms
+threads: 8
