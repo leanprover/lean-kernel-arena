@@ -61,5 +61,5 @@ build: |
   RUSTFLAGS="-C target-cpu=native -C profile-use=$RAW/merged.profdata" cargo build --profile dist --locked -p slean-kernel --bin slean-kcheck --target-dir target/pgo-use
   cp target/pgo-use/dist/slean-kcheck ./slean-kcheck
   rm -rf "$RAW" init.ndjson std.ndjson init.ndjson.gz std.ndjson.gz target/pgo-gen target/pgo-use
-run: ./slean-kcheck check "$IN" -j 4
-threads: 4
+run: ./slean-kcheck check "$IN" -j 8
+threads: 8
