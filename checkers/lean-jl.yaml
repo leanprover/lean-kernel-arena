@@ -3,7 +3,7 @@ description: |
 language: julia
 url: https://github.com/tani/Lean.jl
 ref: main
-rev: 509f78f012d365ee1a3cdebefb2a215bc8eadf8a
+rev: d3bcfc24474140385e72ee11c9a589b6cbeed3a9
 build: |
   julia -O3 --min-optlevel=3 --inline=yes --startup-file=no --threads=1 --project=. -e 'using Lean'
 run: |
