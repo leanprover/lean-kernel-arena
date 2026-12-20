@@ -2,17 +2,19 @@ version: "0.2.0"
 language: c
 url: https://github.com/tgenov/lean4lisp
 ref: dev
-rev: 3735988d1740598ecec1de54a19d3a5413bfabee
+rev: c45245b39b47b3a91c062a39407175106ab2b6a2
 threads: 4
 build: make kc-c
 run: KC_ARENA_JOBS=4 ./scripts/arena-kc-c.sh "$IN"
 description: |
   [**lean4lisp-kc**](https://github.com/tgenov/lean4lisp) is Lean4Lisp's
-  standalone C11 kernel checker, executing the 15 first-order functional
-  kernel calculus files (`kernel/*.kc`, ~4,277 LOC, zero macros, explicit
-  `;; CONTRACT` headers on every function) directly on a zero-dependency C11
-  CEK + hash-consing + memoization interpreter (`kc/ref/interp.c`, standard
-  C11 + POSIX threads, zero SBCL or Lean runtime dependency).
+  zero-SBCL C11 runner for its Lean-proved kernel calculus (`kernel/*.kc`,
+  ~4,277 LOC in KC, a pure first-order S-expression Lisp subset with zero
+  macros and explicit `;; CONTRACT` headers on every function). This entry
+  executes `kernel/*.kc` directly on Lean4Lisp's standalone C11 CEK +
+  hash-consing + memoization interpreter (`kc/ref/interp.c`, standard C11 +
+  POSIX threads, zero external dependencies); see `lean4lisp-cl` for the
+  companion SBCL Common Lisp kernel.
 
   Supports both export format `3.1.0` and `3.2.0` (Lean 4.38 Kernel
   Renovation: per-inductive feature flags, `Quot` in `Sort (max 1 u)`,

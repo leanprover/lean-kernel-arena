@@ -1,0 +1,26 @@
+version: "0.2.0"
+language: common-lisp
+url: https://github.com/tgenov/lean4lisp
+ref: dev
+rev: c45245b39b47b3a91c062a39407175106ab2b6a2
+threads: 1
+build: nix develop --no-write-lock-file -c make exe
+run: ./build/lean4lisp check --format ndjson --quiet "$IN"
+description: |
+  [**lean4lisp-cl**](https://github.com/tgenov/lean4lisp) is Lean4Lisp's
+  Common Lisp (SBCL) Lean 4 kernel checker, built around a minimal, auditable
+  soundness TCB (~4,451 LOC in `src/kernel/`, zero external Common Lisp
+  libraries) cross-checked against the Lean-proved KC kernel (`lean4lisp-kc`,
+  `kernel/*.kc`) across multiple independent execution paths (CL compiled, CL
+  reference interpreter, Python reference interpreter, standalone C11
+  reference interpreter, and zero-`unsafe` Rust interpreter).
+
+  Supports both export format `3.1.0` and `3.2.0` (Lean 4.38 Kernel
+  Renovation: per-inductive feature flags, `Quot` in `Sort (max 1 u)`,
+  extended eta / unit-like conversion, and `byteArrayVal` literals).
+
+  Operates with a strict three-valued verdict discipline (`ACCEPTED`,
+  `REJECTED`, `UNKNOWN` mapped to Arena exit codes `0`, `1`, `2`) and
+  no-trusted-prelude validation (`NAT-SHAPE`, `BOOL-SHAPE`, `STR-SHAPE`,
+  `BYTEARRAY-SHAPE`, `NATOP-VALID`, `BYTEARRAYOP-VALID`, and `Q-INIT`
+  quotient provenance).
