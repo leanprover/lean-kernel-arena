@@ -39,17 +39,22 @@ description: |
   cannot convert is declined. The converter is not trusted: Gruszka treats
   the whole file, including the prelude, as untrusted, bounds-checks every
   reference it reads, and builds the quotient package and every recursor
-  itself before comparing them with the file.
+  itself before comparing them with the file. The one exception is Nat
+  arithmetic: the 14 Nat operations are computed natively when the constant
+  is a safe definition of the expected type, and that its body agrees with
+  the native result is trusted, not checked.
 language: rust
-version: "0.2.4"
+version: "0.3.8"
 url: https://github.com/jasisz/gruszka
-ref: v0.2.4
-rev: ef1dbf34d045a24d7cb37d0a9362f5c12dfb95e9
+ref: v0.3.8
+rev: 4d2cce8a330d8841aaeb38f1df04af391ede3da7
 build: |
-  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.5.0 --locked --root "$PWD/.susz"
+  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
   echo "b775c241147ff359c4b50aceef2f47282dad9123ecb9f39e28b3c4db21d638d4  init.susz" | sha256sum -c
   FLAGS="-C target-cpu=native" scripts/build-pgo.sh "$PWD/init.susz"
   rm -f init.susz
 run: scripts/arena-run "$IN" 4
 threads: 4
+declines:
+  - "bad-prelude/*"

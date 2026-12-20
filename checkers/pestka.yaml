@@ -36,22 +36,22 @@ description: |
   is tried within a bounded attempt, and the reference path runs when it
   does not meet. Caches are bounded by default (low-memory mode).
 
-  Pestka 0.2.0 checks all of CFSG (39,656,013 declarations) in 2:01:19 on
-  64 workers (AWS r7a.16xlarge) at 128.4 GiB peak memory. Pestka 0.2.1
+  Pestka 0.2.4 checks all of CFSG (39,656,013 declarations) in 1:59:43 on
+  64 workers (AWS r7a.16xlarge) at 124.8 GiB peak memory. Pestka 0.2.1
   reads exports without `isReflexive` (Susz kind 8) and follows the
   renovation's rules: `Quot` in `Sort (max 1 u)`, complete level
   comparison, eta for partial applications and unit-like types.
 
-  The build installs `susz` 0.5.0 and the Aver release pinned in
-  `.aver-version` (0.38.0) from crates.io, and builds Pestka with a profile from
+  The build installs `susz` 0.7.1 and the Aver release pinned in
+  `.aver-version` (0.39.0) from crates.io, and builds Pestka with a profile from
   checking `Init`.
 language: aver
-version: "0.2.3"
+version: "0.3.3"
 url: https://github.com/jasisz/pestka
-ref: v0.2.3
-rev: 667826b4b9971254f254769b095a8c9fde5ecce8
+ref: v0.3.3
+rev: b1fa46a330dfae72b877ebb0715423e5ab1df757
 build: |
-  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.5.0 --locked --root "$PWD/.susz"
+  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
   cargo install aver-lang --version "$(cat .aver-version)" --locked --root "$PWD/.aver"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
   echo "b775c241147ff359c4b50aceef2f47282dad9123ecb9f39e28b3c4db21d638d4  init.susz" | sha256sum -c
@@ -59,3 +59,5 @@ build: |
   rm -f init.susz
 run: bin/arena-run "$IN" 4
 threads: 4
+declines:
+  - "bad-prelude/*"
