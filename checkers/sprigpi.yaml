@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.1.1"
 language: python
 description: |
   **SprigPi** checks a small axiom-free fragment with dependent functions.
@@ -10,5 +10,5 @@ description: |
   (39-Null), with no human coding. No formal correctness proof is claimed.
 url: https://github.com/39-Null/sprigpi
 ref: main
-rev: "135743654f675ad83432b155e766e092ab8183e4"
+rev: "b91a007fa881e7cefe23f92fc9b60ae21584d26a"
 run: python3 -B sprigpi.py "$IN"
