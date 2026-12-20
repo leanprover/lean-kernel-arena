@@ -1,0 +1,9 @@
+description: |
+  Zero-axiom `theorem contradiction : False` from uninhabited 0-constructor `inductive Nat : Type` inhabited by `natVal(0)`.
+
+  All declarations in this export are `safe` (no `unsafe` or `partial` definitions).
+  Placed in `bad-prelude/` because it redefines or omits canonical `Init.Prelude`
+  declarations (`official` declines `bad-prelude/*` by design).
+# Deterministic export file (format 3.2.0, Lean v4.38.0-rc1 inductive flags).
+file: tests/bad-prelude/nat-zero-ctors-lit.ndjson
+outcome: reject

@@ -1,0 +1,9 @@
+description: |
+  Zero-axiom `theorem contradiction : False` exploit using forged `Nat.mod := 0` vs hardware `1 % 2 = 1`.
+
+  All declarations in this export are `safe` (no `unsafe` or `partial` definitions).
+  Placed in `bad-prelude/` because it redefines or omits canonical `Init.Prelude`
+  declarations (`official` declines `bad-prelude/*` by design).
+# Deterministic export file (format 3.2.0, Lean v4.38.0-rc1 inductive flags).
+file: tests/bad-prelude/forged-nat-mod-false.ndjson
+outcome: reject
