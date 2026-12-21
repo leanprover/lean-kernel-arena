@@ -16,4 +16,3 @@ run: |
 threads: 4
 declines:
   - "bad-prelude/*"
-  - "renovation/105_NPImpTree"

@@ -8,6 +8,7 @@ inductive Outcome where | good | bad
 structure TestCase where
   decls : Array Name
   outcome : Outcome
+  cornerCase : Bool := false
   description : Option String
   /-- Replacements in the text of the export, each of a text that occurs exactly once. -/
   edits : List (String × String) := []
@@ -20,7 +21,6 @@ def bumpTestCaseCounter [Monad m] [MonadEnv m] : m Nat := do
   setEnv <| testCaseCounter.setState (← getEnv) (n + 1)
   pure n
 
-/-- Writes the test case to `$OUT/good/` or `$OUT/bad/`, if `$OUT` is set. -/
 def registerTestCase (testCase : TestCase) : CoreM Unit := do
   let n ← bumpTestCaseCounter
   let some outdir ← IO.getEnv "OUT" | return ()
@@ -30,7 +30,7 @@ def registerTestCase (testCase : TestCase) : CoreM Unit := do
     let zeros : String := String.ofList (List.replicate (3 - s.length) '0')
     zeros ++ s
   let testname := s!"{nStr}_{testCase.decls.back!.toString}"
-  let subdir := match testCase.outcome with
+  let subdir := if testCase.cornerCase then "either" else match testCase.outcome with
     | Outcome.good => "good"
     | Outcome.bad  => "bad"
   IO.FS.createDirAll (outdir / subdir)
