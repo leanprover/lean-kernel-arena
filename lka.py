@@ -779,7 +779,10 @@ def run_lean4export(lean4export_bin: Path, module_name: str, export_decls: list 
         return False
 
     # Build command
-    cmd = f"lake env {shlex.quote(str(lean4export_bin))} {module_name}"
+    # With LEAN_ABORT_ON_PANIC set, a name in export_decls that is not in the
+    # environment fails the export, instead of being skipped with a panic
+    # message and exit code 0.
+    cmd = f"LEAN_ABORT_ON_PANIC=1 lake env {shlex.quote(str(lean4export_bin))} {module_name}"
     if export_decls:
         # Quote each decl for shell safety
         decls = " ".join(shlex.quote(str(d)) for d in export_decls)
