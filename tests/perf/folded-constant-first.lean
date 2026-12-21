@@ -7,13 +7,7 @@ the plain occurrences; `folded-constant-last.lean` swaps them.
 From Courant and Leroy, "A Lazy, Concurrent Convertibility Checker",
 POPL 2026, section 10, where the two orders cost Rocq 3 × 10⁻⁵s and 0.078s.
 -/
-import Lean
-
-open Lean Elab Command
-
 set_option maxRecDepth 1000000
-set_option maxHeartbeats 0
-set_option debug.skipKernelTC true
 
 inductive N where
   | O : N
@@ -35,21 +29,6 @@ noncomputable def isZero (m : N) : Bool :=
 
 noncomputable def tagged (m : N) : Bool × N := (isZero m, m)
 
-run_elab do
-  let n := 1000
-  let ty := mkConst ``N
-  let pairTy := mkApp2 (mkConst ``Prod [0, 0]) (mkConst ``Bool) ty
-  let num : Nat → Expr := fun k => Id.run do
-    let mut e := mkConst ``N.O
-    for _ in [:k] do
-      e := mkApp (mkConst ``N.S) e
-    return e
-  let arg := mkApp (mkConst ``count) (num n)
-  let lhs := mkApp (mkConst ``tagged) arg
-  let rhs := mkApp4 (mkConst ``Prod.mk [0, 0]) (mkConst ``Bool) ty (mkConst ``Bool.false) arg
-  Lean.addDecl (.thmDecl {
-    name := `kernel_folded_constant_first
-    levelParams := []
-    type := mkApp3 (mkConst ``Eq [1]) pairTy lhs rhs
-    value := mkApp2 (mkConst ``Eq.refl [1]) pairTy lhs
-  })
+theorem kernel_folded_constant_first :
+    tagged (count (by (iterate 1000 apply N.S); exact N.O)) =
+      (false, count (by (iterate 1000 apply N.S); exact N.O)) := by rfl

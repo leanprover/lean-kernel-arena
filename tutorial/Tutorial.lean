@@ -222,41 +222,17 @@ Let declarations
 /--
 Type checking a non-dependent let
 -/
--- Use `good_decl` to avoid the elaborator turning lets into haves
-good_decl (.defnDecl {
-    name := `letType
-    levelParams := []
-    type := .sort 1
-    value := .letE (nondep := false) `x (.sort 1) (.sort 0) ( .bvar 0)
-    hints := .opaque
-    safety := .safe
-  })
+good_def letType : Type := let -nondep x : Type := Prop; x
 
 /--
 Type checking a dependent let
 -/
--- Use `good_decl` to avoid the elaborator turning lets into haves
-good_decl (.defnDecl {
-    name := `letTypeDep
-    levelParams := []
-    type := arrow (.sort 0) (.sort 0)
-    value := .letE (nondep := false) `x (.sort 1) (.sort 0) <|
-             .lam `y (.bvar 0) (.bvar 0) .default
-    hints := .opaque
-    safety := .safe
-  })
+good_def letTypeDep : ∀ x : Prop, Prop := let -nondep x : Type := Prop; fun y : x => y
 
 /--
 Reducing a let
 -/
-good_decl (.defnDecl {
-    name := `letRed
-    levelParams := []
-    type := .letE (nondep := false) `x (.sort 1) (.sort 0) <| .bvar 0
-    value := (.forallE `p (.sort 0) (.bvar 0) .default)
-    hints := .opaque
-    safety := .safe
-  })
+good_def letRed : (let -nondep x : Type := Prop; x) := ∀ p : Prop, p
 
 /-!
 Inductives. We begin with examples of good and bad inductive types and constructors.
@@ -1048,27 +1024,10 @@ bad_thm ruleKbad : ∀ (h : true = false) (a : Bool),
   fun _ a => unchecked Eq.refl a
 
 /-- Type checking Nat literals -/
-good_decl (.defnDecl {
-  name := `aNatLit
-  levelParams := {}
-  type := Lean.mkConst ``Nat
-  value := .lit (.natVal 0)
-  hints := .opaque
-  safety := .safe
-})
+good_def aNatLit : Nat := nat_lit 0
 
 /-- Reducing Nat literals -/
-good_decl (.thmDecl {
-  name := `natLitEq
-  levelParams := {}
-  type := Lean.mkApp3 (Lean.mkConst ``Eq [1]) (Lean.mkConst ``Nat) (.lit (.natVal 3))
-    (Lean.mkApp (Lean.mkConst ``Nat.succ) <|
-     Lean.mkApp (Lean.mkConst ``Nat.succ) <|
-     Lean.mkApp (Lean.mkConst ``Nat.succ) <|
-     Lean.mkConst ``Nat.zero
-    )
-  value := Lean.mkApp2 (Lean.mkConst ``Eq.refl [1]) (Lean.mkConst ``Nat) (.lit (.natVal 3))
-})
+good_thm natLitEq : nat_lit 3 = Nat.succ (Nat.succ (Nat.succ Nat.zero)) := Eq.refl (nat_lit 3)
 
 /-! Proof irrelevance and unit Eta -/
 

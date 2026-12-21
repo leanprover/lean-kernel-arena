@@ -6,13 +6,7 @@ From Courant and Leroy, "A Lazy, Concurrent Convertibility Checker",
 POPL 2026, section 2, which poses `exp 40 ≈ exp 39 + exp 39` and the mutually
 recursive `odd 999999 ≈ even 1000000`.
 -/
-import Lean
-
-open Lean Elab Command
-
 set_option maxRecDepth 1000000
-set_option maxHeartbeats 0
-set_option debug.skipKernelTC true
 
 inductive N where
   | O : N
@@ -29,21 +23,6 @@ noncomputable def N.add (a b : N) : N :=
 noncomputable def count (m : N) : N :=
   N.rec (motive := fun _ => N) N.O (fun _ ih => N.add ih (N.S N.O)) m
 
-run_elab do
-  let n := 1000
-  let ty := mkConst ``N
-  let num : Nat → Expr := fun k => Id.run do
-    let mut e := mkConst ``N.O
-    for _ in [:k] do
-      e := mkApp (mkConst ``N.S) e
-    return e
-  let numN := num n
-  let one := mkApp (mkConst ``N.S) (mkConst ``N.O)
-  let lhs := mkApp (mkConst ``count) (mkApp (mkConst ``N.S) numN)
-  let rhs := mkApp2 (mkConst ``N.add) (mkApp (mkConst ``count) numN) one
-  Lean.addDecl (.thmDecl {
-    name := `kernel_unroll_versus_evaluate
-    levelParams := []
-    type := mkApp3 (mkConst ``Eq [1]) ty lhs rhs
-    value := mkApp2 (mkConst ``Eq.refl [1]) ty lhs
-  })
+theorem kernel_unroll_versus_evaluate :
+    count (by (iterate 1001 apply N.S); exact N.O) =
+      N.add (count (by (iterate 1000 apply N.S); exact N.O)) (N.S N.O) := by rfl

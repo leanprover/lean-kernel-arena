@@ -22,23 +22,12 @@ over free orbit data.
 Cheap path: unfold `allInK` (the higher constant) once, then `decide` and
 `instDecidableEqBool` on the other side; never `Nat.allTR.loop`.
 -/
-import Lean
-
-open Lean Elab Tactic
-
 set_option debug.skipKernelTC true
-
-/-- Closes `lhs = rhs` with `Eq.refl rhs`, without a defeq check by the
-elaborator: only the checker under test compares the sides. -/
-macro "unchecked_rfl" : tactic => `(tactic|
-  run_tac closeMainGoalUsing `unchecked fun goalType _ => do
-    let some (_, _, rhs) := goalType.eq? | throwError "goal is not an equality"
-    Meta.mkEqRefl rhs)
 
 /-- `p i` holds for all `lo ≤ i < hi`, as in CFSG. -/
 def allInK (lo hi : Nat) (p : Nat → Bool) : Bool := Nat.allTR (hi - lo) fun k _ => p (lo + k)
 
 theorem loop_unfolded_once (w : Nat) (g : Nat → Nat → Bool) :
     allInK 0 1000000 (fun i => g w i) =
-      decide (Nat.allTR (1000000 - 0) (fun k _ => (fun i => g w i) (0 + k)) = true) := by
-  unchecked_rfl
+      decide (Nat.allTR (1000000 - 0) (fun k _ => (fun i => g w i) (0 + k)) = true) :=
+  Eq.refl (decide (Nat.allTR (1000000 - 0) (fun k _ => (fun i => g w i) (0 + k)) = true))

@@ -868,14 +868,7 @@ def quotOfTrue : Expr :=
     (.lam `a (.const ``True []) (.lam `b (.const ``True []) (.const ``True []) .default) .default)
 
 /-- A quotient of a proposition is a type ([Lean PR #15023](https://github.com/leanprover/lean4/pull/15023)). -/
-good_decl (.defnDecl {
-  name := `quotOfPropIsType
-  levelParams := []
-  type := .sort 1
-  value := quotOfTrue
-  hints := .opaque
-  safety := .safe
-})
+good_def quotOfPropIsType : Type := Quot (fun a b : True => True)
 
 /--
 A quotient of a proposition is a type, so proof irrelevance does not apply to its elements: two

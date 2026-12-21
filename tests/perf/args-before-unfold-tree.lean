@@ -47,37 +47,14 @@ inductive Tr where
 
 def c : N := N.O
 
-run_elab do
-  let n := 20000
-  let d := 12
-  let nTy := mkConst ``N
-  let trTy := mkConst ``Tr
-  let mkName (h : Nat) : Name := .mkSimple s!"mk{h}"
-  let ty := Expr.forallE `p nTy trTy .default
-  Lean.addDecl (.defnDecl {
-    name := mkName 0, levelParams := [], type := ty
-    value := .lam `p nTy (mkApp (mkConst ``Tr.leaf) (.bvar 0)) .default
-    hints := .regular 1, safety := .safe })
-  for h in [1:d+1] do
-    let prev := mkConst (mkName (h - 1))
-    let body := mkApp2 (mkConst ``Tr.node)
-      (mkApp prev (mkApp (mkConst ``N.S) (.bvar 0)))
-      (mkApp prev (mkApp (mkConst ``N.T) (.bvar 0)))
-    Lean.addDecl (.defnDecl {
-      name := mkName h, levelParams := [], type := ty
-      value := .lam `p nTy body .default
-      hints := .regular (h + 1).toUInt32, safety := .safe })
-  let num : Expr → Nat → Expr := fun base k => Id.run do
-    let mut e := base
-    for _ in [:k] do
-      e := mkApp (mkConst ``N.S) e
-    return e
-  let top := mkConst (mkName d)
-  let lhs := mkApp top (num (mkConst ``N.O) n)
-  let rhs := mkApp top (num (mkConst ``c) n)
-  Lean.addDecl (.thmDecl {
-    name := `kernel_args_before_unfold_tree
-    levelParams := []
-    type := mkApp3 (mkConst ``Eq [1]) trTy lhs rhs
-    value := mkApp2 (mkConst ``Eq.refl [1]) trTy lhs
-  })
+def mk0 (p : N) : Tr := Tr.leaf p
+
+run_cmd do
+  let mk (h : Nat) := mkIdent (.mkSimple s!"mk{h}")
+  for h in [:12] do
+    elabCommand (← `(def $(mk (h + 1)) (p : N) : Tr :=
+      Tr.node ($(mk h) (N.S p)) ($(mk h) (N.T p))))
+
+theorem kernel_args_before_unfold_tree :
+    mk12 (by (iterate 20000 apply N.S); exact N.O) =
+      mk12 (by (iterate 20000 apply N.S); exact c) := by rfl

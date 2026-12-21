@@ -28,18 +28,7 @@ The test of Courant and Leroy (POPL 2026) closest in spirit is
 Cheap path: unfold `gC'` (or compare the applications' heads `(gC …).fn`
 and `(gC' …).fn` lazily), never the structure itself.
 -/
-import Lean
-
-open Lean Elab Tactic
-
 set_option debug.skipKernelTC true
-
-/-- Closes `lhs = rhs` with `Eq.refl rhs`, without a defeq check by the
-elaborator: only the checker under test compares the sides. -/
-macro "unchecked_rfl" : tactic => `(tactic|
-  run_tac closeMainGoalUsing `unchecked fun goalType _ => do
-    let some (_, _, rhs) := goalType.eq? | throwError "goal is not an equality"
-    Meta.mkEqRefl rhs)
 
 /-- `g n a = a + 2^n`, by 2^n unit steps. The recursor is applied directly;
 no `Nat` literal shortcut applies to the recursion itself. -/
@@ -63,9 +52,11 @@ noncomputable def gC (s c : Nat) : S :=
 
 noncomputable def gC' (s c : Nat) : S := gC s c
 
-theorem proj_applied_struct_1 (c x : Nat) : (gC slowA c).fn x = (gC' slowA c).fn x := by
-  unchecked_rfl
-theorem proj_applied_struct_2 (c x : Nat) : (gC' slowB c).fn x = (gC slowB c).fn x := by
-  unchecked_rfl
-theorem proj_applied_struct_3 (c x : Nat) : (gC slowC c).fn (x + 1) = (gC' slowC c).fn (x + 1) := by
-  unchecked_rfl
+attribute [local irreducible] slowA slowB slowC
+
+theorem proj_applied_struct_1 (c x : Nat) : (gC slowA c).fn x = (gC' slowA c).fn x :=
+  Eq.refl ((gC' slowA c).fn x)
+theorem proj_applied_struct_2 (c x : Nat) : (gC' slowB c).fn x = (gC slowB c).fn x :=
+  Eq.refl ((gC slowB c).fn x)
+theorem proj_applied_struct_3 (c x : Nat) : (gC slowC c).fn (x + 1) = (gC' slowC c).fn (x + 1) :=
+  Eq.refl ((gC' slowC c).fn (x + 1))

@@ -8,13 +8,6 @@ evaluates one of them. Does it fire proof irrelevance before it evaluates?
 Lean's definitional proof irrelevance has no counterpart in the checker of
 Courant and Leroy, so this test is not from their suite.
 -/
-import Lean
-
-open Lean Elab Command
-
-set_option maxRecDepth 1000000
-set_option maxHeartbeats 0
-set_option debug.skipKernelTC true
 
 inductive N where
   | O : N
@@ -36,19 +29,5 @@ noncomputable def count (m : N) : N :=
 noncomputable def slowTriv (m : N) : True :=
   N.rec (motive := fun _ => True) True.intro (fun _ ih => ih) m
 
-run_elab do
-  let n := 200
-  let true_ := mkConst ``True
-  let num : Nat → Expr := fun k => Id.run do
-    let mut e := mkConst ``N.O
-    for _ in [:k] do
-      e := mkApp (mkConst ``N.S) e
-    return e
-  let p1 := mkApp (mkConst ``slowTriv) (mkApp (mkConst ``count) (num n))
-  let p2 := mkConst ``True.intro
-  Lean.addDecl (.thmDecl {
-    name := `kernel_irrelevance_before_evaluation
-    levelParams := []
-    type := mkApp3 (mkConst ``Eq [0]) true_ p1 p2
-    value := mkApp2 (mkConst ``Eq.refl [0]) true_ p1
-  })
+theorem kernel_irrelevance_before_evaluation :
+    slowTriv (count (by (iterate 200 apply N.S); exact N.O)) = True.intro := by rfl
