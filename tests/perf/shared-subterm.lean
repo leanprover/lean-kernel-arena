@@ -5,13 +5,7 @@ the checker consume it without expanding it?
 From Courant and Leroy, "A Lazy, Concurrent Convertibility Checker",
 POPL 2026, section 10.
 -/
-import Lean
-
-open Lean Elab Command
-
 set_option maxRecDepth 1000000
-set_option maxHeartbeats 0
-set_option debug.skipKernelTC true
 
 inductive N where
   | O : N
@@ -38,20 +32,6 @@ noncomputable def ldepth (t : Tr) : N :=
 noncomputable def ldepth2 (t : Tr) : N :=
   Tr.rec (motive := fun _ => N) N.O (fun _ _ ih _ => N.add ih (N.S N.O)) t
 
-run_elab do
-  let n := 1000
-  let ty := mkConst ``N
-  let num : Nat → Expr := fun k => Id.run do
-    let mut e := mkConst ``N.O
-    for _ in [:k] do
-      e := mkApp (mkConst ``N.S) e
-    return e
-  let tree := mkApp2 (mkConst ``perfect) (num n) (mkConst ``Tr.leaf)
-  let lhs := mkApp (mkConst ``ldepth) tree
-  let rhs := mkApp (mkConst ``ldepth2) tree
-  Lean.addDecl (.thmDecl {
-    name := `kernel_shared_subterm
-    levelParams := []
-    type := mkApp3 (mkConst ``Eq [1]) ty lhs rhs
-    value := mkApp2 (mkConst ``Eq.refl [1]) ty lhs
-  })
+theorem kernel_shared_subterm :
+    ldepth (perfect (by (iterate 1000 apply N.S); exact N.O) Tr.leaf) =
+      ldepth2 (perfect (by (iterate 1000 apply N.S); exact N.O) Tr.leaf) := by rfl

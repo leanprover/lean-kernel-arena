@@ -28,18 +28,7 @@ argument by argument.
 Cheap path: unfold `ite`, reduce `instDecidableEqBool true true` to
 `isTrue _`, take the branch: `piA` against `piA`.
 -/
-import Lean
-
-open Lean Elab Tactic
-
 set_option debug.skipKernelTC true
-
-/-- Closes `lhs = rhs` with `Eq.refl rhs`, without a defeq check by the
-elaborator: only the checker under test compares the sides. -/
-macro "unchecked_rfl" : tactic => `(tactic|
-  run_tac closeMainGoalUsing `unchecked fun goalType _ => do
-    let some (_, _, rhs) := goalType.eq? | throwError "goal is not an equality"
-    Meta.mkEqRefl rhs)
 
 /-- The inverse of the permutation table `t` on `n` points, as in CFSG. -/
 def invCand (n : Nat) (t : Array Nat) : Array Nat := Id.run do
@@ -60,10 +49,13 @@ def piA : Array Nat := invCand 300 tA
 def piB : Array Nat := invCand 300 tB
 def piC : Array Nat := invCand 300 tC
 
-theorem ite_taken_branch_1 : (if true = true then piA else tA) = piA := by unchecked_rfl
-theorem ite_taken_branch_2 : piB = (if true = true then piB else tB) := by unchecked_rfl
+theorem ite_taken_branch_1 : (if true = true then piA else tA) = piA := Eq.refl piA
+theorem ite_taken_branch_2 : piB = (if true = true then piB else tB) :=
+  Eq.refl (if true = true then piB else tB)
 -- The shape of the CFSG proof: a case split on a variable, and the branch
 -- for `true` compared with a `Bool.rec` that reduces to `piC` at once.
 theorem ite_taken_branch_3 (o : Bool) :
     (if o = true then piC else tC) = Bool.rec (motive := fun _ => Array Nat) tC piC o := by
-  cases o <;> unchecked_rfl
+  cases o
+  · exact Eq.refl (Bool.rec (motive := fun _ => Array Nat) tC piC false)
+  · exact Eq.refl (Bool.rec (motive := fun _ => Array Nat) tC piC true)

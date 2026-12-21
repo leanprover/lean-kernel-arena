@@ -39,27 +39,15 @@ noncomputable def rep (m : Nat) : N :=
 noncomputable def rep2 (m : Nat) : N :=
   Nat.rec (motive := fun _ => N) N.O (fun _ ih => N.S (N.S ih)) m
 
-run_elab do
-  let m := 1 <<< 20
-  let l := 128
-  let nTy := mkConst ``N
-  let ty := Expr.forallE `x nTy (mkConst ``Box) .default
-  let fName (i : Nat) : Name := .mkSimple s!"f{i}"
-  Lean.addDecl (.defnDecl {
-    name := fName l, levelParams := [], type := ty
-    value := .lam `x nTy (mkApp (mkConst ``Box.box) (mkConst ``N.O)) .default
-    hints := .regular 1, safety := .safe })
-  for j in [0:l] do
-    let i := l - 1 - j
-    Lean.addDecl (.defnDecl {
-      name := fName i, levelParams := [], type := ty
-      value := .lam `x nTy (mkApp (mkConst (fName (i+1))) (mkApp (mkConst ``N.S) (.bvar 0))) .default
-      hints := .regular (l - i + 1).toUInt32, safety := .safe })
-  let lhs := mkApp (mkConst (fName 0)) (mkApp (mkConst ``rep) (mkRawNatLit m))
-  let rhs := mkApp (mkConst (fName 0)) (mkApp (mkConst ``rep2) (mkRawNatLit (m / 2 + 1)))
-  Lean.addDecl (.thmDecl {
-    name := `kernel_discarded_argument_chain
-    levelParams := []
-    type := mkApp3 (mkConst ``Eq [1]) (mkConst ``Box) lhs rhs
-    value := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Box) lhs
-  })
+def f128 (_ : N) : Box := Box.box N.O
+
+run_cmd do
+  let f (i : Nat) := mkIdent (.mkSimple s!"f{i}")
+  for j in [:128] do
+    let i := 127 - j
+    elabCommand (← `(def $(f i) (x : N) : Box := $(f (i + 1)) (N.S x)))
+
+attribute [local irreducible] rep rep2
+
+theorem kernel_discarded_argument_chain :
+    f0 (rep (nat_lit 1048576)) = f0 (rep2 (nat_lit 524289)) := by rfl

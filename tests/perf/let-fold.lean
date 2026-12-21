@@ -18,13 +18,6 @@ Found by con-leche on openai/math, in
 `OAI.SquareDifference.source_ordered_contraction`, whose
 `let d := Fintype.card TupleVertex` led to an enumeration of permutations.
 -/
-import Lean
-
-open Lean Elab Command
-
-set_option maxRecDepth 1000000
-set_option maxHeartbeats 0
-set_option debug.skipKernelTC true
 
 -- `bits n k` makes 2^n recursive calls before it is a literal. It applies the
 -- recursor directly: structural recursion would compile through `brecOn`.
@@ -32,21 +25,6 @@ noncomputable def bits (n : Nat) : Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat) (fun k => k % 2)
     (fun _ ih k => ih (2 * k) + ih (2 * k + 1)) n
 
-run_elab do
-  let n := 16
-  let nat := mkConst ``Nat
-  let zero := mkNatLit 0
-  let instAdd := mkApp2 (mkConst ``instHAdd [0]) nat (mkConst ``instAddNat)
-  let lhs : Expr → Expr := fun d =>
-    mkAppN (mkConst ``HAdd.hAdd [0, 0, 0]) #[nat, nat, nat, instAdd, d, zero]
-  let rhs : Expr → Expr := fun d => mkApp2 (mkConst ``Nat.add) d zero
-  let eqTy : Expr → Expr := fun d => mkApp3 (mkConst ``Eq [1]) nat (lhs d) (rhs d)
-  let val := mkApp2 (mkConst ``bits) (mkNatLit n) zero
-  let body := mkApp2 (mkConst ``id [0]) (eqTy (.bvar 0))
-    (mkApp2 (mkConst ``Eq.refl [1]) nat (lhs (.bvar 0)))
-  Lean.addDecl (.thmDecl {
-    name := `kernel_let_fold
-    levelParams := []
-    type := eqTy val
-    value := .letE `d nat val body false
-  })
+theorem kernel_let_fold : bits 16 0 + 0 = Nat.add (bits 16 0) 0 :=
+  let d := bits 16 0
+  @id (d + 0 = Nat.add d 0) (Eq.refl (d + 0))
