@@ -8,7 +8,7 @@ description: |
 language: rust
 url: https://github.com/intgrah/sokonanoda
 ref: master
-rev: 368282390cf8143e482e02d436c477deb8b3a28b
+rev: 7184b094dc883946b3d7b8c43a91fd529499822a
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo build --release
 run: |
