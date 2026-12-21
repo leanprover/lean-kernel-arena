@@ -1116,9 +1116,13 @@ def setup_source_directory(
         # (GitHub serves any commit by its hash). This still gives a git checkout
         # with an `origin` remote, which some builds rely on: Mathlib's
         # `lake exe cache get` asks git for the remote and the current commit.
+        # Git cannot fetch SHA-256 objects into a SHA-1 repository.
         print(f"  Fetching {url} at {rev}...")
         src_dir.mkdir()
-        for cmd in (["git", "init", "--quiet"],
+        init_cmd = ["git", "init", "--quiet"]
+        if len(rev) == 64:
+            init_cmd.append("--object-format=sha256")
+        for cmd in (init_cmd,
                     ["git", "remote", "add", "origin", url],
                     ["git", "fetch", "--depth", "1", "origin", rev],
                     ["git", "checkout", "--quiet", "FETCH_HEAD"]):
