@@ -287,7 +287,7 @@ def badInductiveConsts (bad wellFormed : Declaration) : CoreM (Array ConstantInf
 syntax (name := goodInductive) (plainDocComment)? "good_inductive " term " in " command : command
 
 syntax (name := badInductive) (plainDocComment)? "bad_inductive " term
-  (" via " term)? (" lifted")? (" patch " term)? " in " command : command
+  (" via " term)? (" lifted")? (" patch " term)? (" corner_case")? " in " command : command
 
 @[command_elab goodInductive]
 def elabGoodInductive : CommandElab := fun stx => do
@@ -316,7 +316,7 @@ is then not required to be rejected by the kernel.
 def elabBadInductive : CommandElab := fun stx => do
   let descr? : Option (TSyntax ``plainDocComment) :=
     if stx[0].isNone then none else some ⟨stx[0][0]⟩
-  let block ← scratchElabInductive stx[7]
+  let block ← scratchElabInductive stx[8]
   liftTermElabM do
     let flags ← elabFlags ⟨stx[2]⟩
     let wfFlags ← if stx[3].isNone then pure flags else elabFlags ⟨stx[3][1]⟩
@@ -340,6 +340,7 @@ def elabBadInductive : CommandElab := fun stx => do
     registerTestCase {
       decls := (block.types.map (·.name)).toArray
       outcome := .bad
+      cornerCase := !stx[6].isNone
       description := ← getDescr descr?
     }
 

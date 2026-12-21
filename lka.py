@@ -1462,35 +1462,25 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
             print(f"  Error: Script did not create output directory {tmp_output_dir}")
             return False
 
-        # Check that we have good/ and/or bad/ subdirectories with .ndjson files
-        good_dir = tmp_output_dir / "good"
-        bad_dir = tmp_output_dir / "bad"
-
-        subtests_found = []
-        if good_dir.exists():
-            # Sort files alphabetically to avoid dependency on filesystem order
-            for ndjson_file in sorted(good_dir.glob("*.ndjson")):
-                subtest_name = ndjson_file.stem
-                subtests_found.append((subtest_name, "good"))
-
-        if bad_dir.exists():
-            # Sort files alphabetically to avoid dependency on filesystem order
-            for ndjson_file in sorted(bad_dir.glob("*.ndjson")):
-                subtest_name = ndjson_file.stem
-                subtests_found.append((subtest_name, "bad"))
+        outcomes = {"good": "accept", "bad": "reject", "either": "either"}
+        subtests_found = [
+            (path, outcome)
+            for subdir, outcome in outcomes.items()
+            for path in sorted((tmp_output_dir / subdir).glob("*.ndjson"))
+        ]
 
         if not subtests_found:
-            print(f"  Error: No .ndjson files found in {tmp_output_dir}/good/ or {tmp_output_dir}/bad/")
+            print(f"  Error: No .ndjson files found under good/, bad/ or either/ in {tmp_output_dir}")
             return False
 
         # Generate stats for each subtest
         build_info = get_build_metadata()
-        for subtest_name, outcome in subtests_found:
-            subtest_file = tmp_output_dir / outcome / f"{subtest_name}.ndjson"
+        for subtest_file, outcome in subtests_found:
+            subtest_name = subtest_file.stem
 
             stats = _gather_ndjson_stats(subtest_file)
             stats["name"] = f"{name}/{subtest_name}"
-            stats["outcome"] = "accept" if outcome == "good" else "reject"
+            stats["outcome"] = outcome
             stats["yaml_file"] = f"tests/{name}.yaml"
             if test.get("timeout"):
                 stats["timeout"] = test["timeout"]
@@ -1499,7 +1489,7 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
             stats.update(generate_source_links(test, "tests", build_info.get("git_revision")))
 
             # Check for subtest-name.info.json file with description
-            info_file = tmp_output_dir / outcome / f"{subtest_name}.info.json"
+            info_file = subtest_file.with_suffix(".info.json")
             if info_file.exists():
                 try:
                     with open(info_file, "r") as f:
@@ -1509,7 +1499,7 @@ def create_test(test: dict, output_dir: Path, cache_dir: Path | None = None) -> 
                 except Exception as e:
                     print(f"  Warning: Could not read {info_file}: {e}")
 
-            stats_file = tmp_output_dir / outcome / f"{subtest_name}.stats.json"
+            stats_file = subtest_file.with_suffix(".stats.json")
             with open(stats_file, "w") as f:
                 json.dump(stats, f, indent=2)
 

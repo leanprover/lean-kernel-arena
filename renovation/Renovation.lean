@@ -647,9 +647,11 @@ inductive NPTree : Prop where
 /--
 An impredicative proposition nested through a proposition with projections: the auxiliary type for
 `NPBox NPImpTree` would be impredicative (copied from `NPImpTree`) and have projections (copied from
-`NPBox`), which is not allowed.
+`NPBox`). The pinned Lean version rejects this combination of flags on the auxiliary type.
+The expected outcome is `either` until [lean4#17366](https://github.com/leanprover/lean4/pull/17366)
+makes this an `accept` test.
 -/
-bad_inductive { isImpredicative := true } via {} in
+bad_inductive { isImpredicative := true } via {} corner_case in
 inductive NPImpTree : Prop where
   | node (b : NPBox NPImpTree)
   | leaf
