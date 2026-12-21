@@ -1,14 +1,13 @@
-version: "0.1.1"
+version: "0.2.0"
 language: python
 description: |
-  **SprigPi** checks a small axiom-free fragment with dependent functions.
-  It splits universes into zero and positive regions, then compares symbolic
-  maxima and interned normal forms within each region. It declines inductives,
-  the full prelude and conversions outside its implemented fragment.
-
-  OpenAI Codex designed, implemented and tested this project for DeltaWeave
-  (39-Null), with no human coding. No formal correctness proof is claimed.
+  **SprigPi** is a partial Lean checker in Python. It splits universes into
+  zero and positive regions and compares symbolic maxima in each region.
+  It reconstructs recursors for a subset of single inductive families in
+  3.2.0 exports and supports typed conversion, projections and direct recursion.
+  General indexed or nested families, quotients and the full prelude remain
+  outside its scope. No formal correctness proof is claimed.
 url: https://github.com/39-Null/sprigpi
 ref: main
-rev: "b91a007fa881e7cefe23f92fc9b60ae21584d26a"
+rev: "615aa033f76b9816c990f8c705f3c7f24ac5417a"
 run: python3 -B sprigpi.py "$IN"
