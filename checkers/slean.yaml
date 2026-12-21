@@ -42,7 +42,7 @@ language: rust
 version: "lean-4.38"
 url: https://github.com/vjeux/slean
 ref: wip/lean-4.38.0-rc2
-rev: c3b15fb9d8fcc3e6ef9702f09dc0597608a9596f
+rev: 0dbc9df085e9720912bf13d7b1f61269b497c51a
 build: |
   set -eu
   curl -sSfL -o init.ndjson.gz https://github.com/vjeux/slean-cdn/releases/download/pgo-data-v4.38.0/init.ndjson.gz
