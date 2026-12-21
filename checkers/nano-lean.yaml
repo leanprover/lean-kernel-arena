@@ -1,11 +1,10 @@
 description: |
   A parallel Lean 4 kernel written in Rust using hash-consing and de Bruijn indices
 language: rust
+version: "0.5.2"
 url: https://github.com/sdiehl/nano-lean
-ref: v0.4.9
-rev: 6d2c5a9a5290621d9a63756a28f167dc49e28c9f
+ref: v0.5.2
+rev: c72980596a729fee153005e77cb16f2d155a93d7
 build: scripts/pgo.sh
 run: target/release/nl-fast -q -j 4 "$IN"
 threads: 4
-declines:
-  - "bad-prelude/*"
