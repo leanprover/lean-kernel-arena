@@ -1,19 +1,25 @@
 description: |
-  The [con-leche](https://github.com/leanprover/con-leche) development's
-  three theorems: the consistency proof of its verified checker —
-  `model_exists`, every environment the checker accepts has a
-  set-theoretic model, and its corollary `no_proof_of_False`, no proof of
-  `False` is accepted — and the equivalence of its byte-level parser with
-  a naive reference (`scanLineSpec_eq_scanLineFwd`), each with its
-  dependency cone.
+  The main theorems of the [con-leche](https://github.com/leanprover/con-leche)
+  development, a Lean kernel checker verified to be consistent, each with its
+  dependency cone. Each theorem says that whatever a run of the checker accepts
+  has a model in set theory: a `lean4export` file (`main_json_model`), a tree
+  of `.olean` files (`main_oleans`), a modular check (`main_modular`,
+  `main_modular_one`) or a comparator challenge/solution pair
+  (`main_compare_json_model`, `main_compare_model`). The corollary
+  `main_no_False` says that a file that declares a theorem of type `False` is
+  never accepted.
 url: https://github.com/leanprover/con-leche
 ref: master
-rev: cd2eceab2e9b10404c663b468639c8aa99d0d1f2
-module: ConLecheTests
+rev: 2605918cd2ebcb897eb357b29d3a3b7f8298a31e
+module: ConLeche.MainTheorem
 export-decls:
-  - ConLeche.model_exists
-  - ConLeche.no_proof_of_False
-  - ConLeche.Frontend.scanLineSpec_eq_scanLineFwd
+  - ConLeche.main_json_model
+  - ConLeche.main_no_False
+  - ConLeche.main_compare_json_model
+  - ConLeche.main_oleans
+  - ConLeche.main_compare_model
+  - ConLeche.main_modular
+  - ConLeche.main_modular_one
 outcome: accept
 compare-perf: true
 skip-on-ci: true
