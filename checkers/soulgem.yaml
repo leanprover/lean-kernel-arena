@@ -1,0 +1,36 @@
+version: "v0.2.2"
+description: |
+  [**soulgem**](https://github.com/gonercat/soulgem) is a Lean checker,
+  written in Lean, proved sound against Spec_K, soulgem's specification of the
+  Lean 4 kernel's rules. Spec_K is built on
+  [lean4lean](https://github.com/digama0/lean4lean)'s typing judgment, and
+  every environment it admits has a model in
+  [con-leche](https://github.com/leanprover/con-leche)'s set theory (an
+  instance exists given ω + 1 inaccessible cardinals), so it admits no proof
+  of `False`. Spec_K has two profiles, which largely follow the v4.36.0 and
+  v4.38.0-rc1 kernel sources; the export format (3.1.0 or 3.2.0) selects one.
+
+  soulgem has a specification and a checker. Spec_K is a declarative typing
+  relation which the checker is proved sound against. soulgem's checker runs a
+  type-checking algorithm that is proved to accept only what Spec_K admits.
+  Spec_K covers mutual and nested inductives with their recursors, structure η
+  and quotients, and admits the pinned v4.36.0 Init and Mathlib exports apart
+  from their axioms outside the core. Π-injectivity and unique typing are also
+  proved for every environment that the checker's walk reaches.
+
+  The Arena checker comes with a Lean theorem about its checking functions. On
+  an accept, Spec_K admits the export's declarations relative to the axioms on
+  its `AXIOMS assumed` line. When the line lists none, the environment has a
+  set model. A safe axiom that only declares a type or proposition is first
+  given a closed witness and checked as an opaque definition. Lean's compiler
+  and runtime are trusted.
+language: lean
+verified: true
+url: https://github.com/gonercat/soulgem
+ref: v0.2.2
+rev: 826c15e8984a71e13b5ccb6953a240180ec5d52b
+build: |
+  tools/leanbudget.sh setup "$PWD/.lake/sr" tools/leanbudget.tsv 12288 8 "$PWD/.lake/sr/build.log"
+  LAKE_OVERRIDE_LEAN=true LEAN_SYSROOT="$PWD/.lake/sr" lake build sgarena
+threads: 8
+run: .lake/build/bin/sgarena usweep "$IN" /dev/null cap=27801239 policy=off
