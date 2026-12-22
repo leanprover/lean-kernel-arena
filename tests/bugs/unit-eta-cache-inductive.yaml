@@ -1,0 +1,22 @@
+description: |
+  Axiom-free proof of `False` from a unit-eta cache that survives the check of
+  an inductive type.
+
+  ```
+  inductive UsesUnitEta : Type
+    | mk (x y : PUnit) (h : @Eq (x = y) (Eq.refl x) (Eq.refl x)) : UsesUnitEta
+
+  theorem trueEqFalse : true = false := Eq.refl true
+  ```
+
+  The inductive type is valid: the type of `h` needs `x ≡ y`, which holds
+  because `PUnit` is unit-like. The theorem is not: `Bool` is not unit-like.
+
+  hyperlean 0.2.0 accepted it. It checks inductive types in a scratch value
+  store with its own ids, but the cache "this type id is unit-like" was not
+  switched together with the store. The id that `PUnit` had in the scratch
+  store is the id of `Bool` in the main store, so `true` and `false` became
+  equal by unit eta.
+leanfile: tests/bugs/unit-eta-cache-inductive.lean
+export-decls: ["UsesUnitEta", "unitEtaCacheFalse"]
+outcome: reject
