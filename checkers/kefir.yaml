@@ -9,11 +9,11 @@ description: |
   declarations and checks them against the export. The native build uses
   profile-guided optimization trained on Init.Prelude and a wide-arithmetic
   export.
-version: "2147f2e"
+version: "c057d16"
 language: rust
 url: https://github.com/dmitrykorolev/kefir
 ref: main
-rev: 2147f2e91cbeb59407bc9aa6d4d0ee07773e86d6
+rev: c057d16be071b244d6dfef10ba3fd09f326cf15d
 build: |
   nix develop -c sh scripts/pgo.sh
 run: ./target/release/kefir --proof-threads=8 --reject-malformed-literals --axiom-policy=allow-all-declared-axioms
