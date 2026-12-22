@@ -1,0 +1,28 @@
+version: "1.0.0"
+description: |
+  A checker for Lean 4 kernel exports, written in Rust without dependencies.
+  It reads a `lean4export` NDJSON file (format 3.1 and 3.2) in one pass on one
+  thread and checks each declaration as its line arrives.
+
+  The terms of the file are not evaluated to values first. A type is
+  represented as a node of the file together with an environment that says
+  what its variables stand for, so stating the type of an application builds
+  nothing. When function and argument both have types that begin at nodes of
+  the file, the two nodes are compared once, symbolically, and the comparison
+  is kept as a short program that later checks with the same two nodes run.
+  What this leaves goes to a walk over closures under binders, and what that
+  leaves to a conversion checker with unfolding, recursors, eta and proof
+  irrelevance. The first two only answer "equal" or hand the question on.
+
+  Recursors are derived from the inductive types and compared with the file's.
+  Natural number operations and literals are computed natively only when the
+  file's own definitions, and all they rest on, have the shape Lean gives them.
+  Exit codes: 0 accept, 1 reject, 2 decline (a limit, an unknown construct, or
+  a processor without AVX2, BMI2 and ADX).
+language: rust
+url: https://github.com/ma4ypic4y/bee-lean
+ref: main
+rev: "f7d797550b83c3402fed4245b8bcfaade617c187"
+build: bash build.sh
+run: exec ./run "$IN"
+threads: 1
