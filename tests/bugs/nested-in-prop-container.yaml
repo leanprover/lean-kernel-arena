@@ -1,0 +1,37 @@
+description: |
+  Proof of `False` from a type in `Type` that is nested in a proposition.
+
+  ```
+  inductive T : Type
+    | z : T
+    | mk : (x : Nonempty T) → T
+
+  def get : Nonempty T → Prop      -- by `T.rec_1`
+    | ⟨T.z⟩ => True
+    | ⟨T.mk _⟩ => False
+
+  theorem step (a b : Nonempty T) (h : get a) : get b := h   -- `a` and `b` are equal proofs
+  theorem boom : False := step ⟨T.z⟩ ⟨T.mk ⟨T.z⟩⟩ True.intro
+  ```
+
+  Nested occurrences are eliminated by adding an auxiliary type to the block,
+  here `Nonempty T : Prop`, next to `T : Type`.  All types of a block must live in
+  the same universe, so the official kernel rejects `T` ("mutually defined
+  inductive types must live in the same universe").  Without that check `T`, which
+  lives in `Type`, gets recursors into every sort, and `T.rec_1` is one for
+  `Nonempty T`: it takes the witness out of a proof, although all proofs of
+  `Nonempty T` are equal.
+
+  Only `T` is wrong; what follows is well typed once `T` is accepted.  `Nonempty`,
+  `True` and `False` are the usual ones, and there are no axioms.
+  `other/nested-container-universe` is the opposite case, a proposition nested in a
+  container in `Type`, from which no proof of `False` is known.
+
+  aitp (`de05f38`, and `main` on 2026-12-22) accepts the proof of `False`.
+  `specialize_container` in `src/kernel/nested.rs` reads the sort of the container
+  and drops it, and the comparison of universes only covers the types that the
+  export declares.
+# Generated export file: lean4export cannot produce it.  The recursors are the
+# ones that the usual construction yields.
+file: tests/bugs/nested-in-prop-container.ndjson
+outcome: reject
