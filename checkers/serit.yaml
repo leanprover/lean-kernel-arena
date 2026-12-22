@@ -1,0 +1,40 @@
+description: |
+  Serit is an experimental Lean 4 kernel written in Scala 3.
+  The export header selects the rules for format `3.2.x` or `3.1.x`.
+  Workers check each declaration against earlier declarations in the file,
+  even while other workers are still checking them. For inductive types,
+  Serit generates recursors and compares them with the exported ones.
+  Serit accepts only after every check has passed.
+
+  Serit trusts Lean's standard prelude for natural number arithmetic
+  and, in format 3.2, for byte arrays and strings.
+  This entry declines `bad-prelude/*`.
+  See the [trust assumptions](https://github.com/wiwa/serit/blob/24bcb17602347a63c0d76cb1dc4a23b1503244328a6a99f9a602a587a06cac30/design.md#trust-assumptions).
+
+  AI agents wrote almost all of Serit under human guidance.
+version: "24bcb17"
+language: scala
+url: https://github.com/wiwa/serit
+ref: master
+rev: "24bcb17602347a63c0d76cb1dc4a23b1503244328a6a99f9a602a587a06cac30"
+build: ./mill --no-server cli.assembly
+run: |
+  # The JVM can print warnings or exit 1 before Serit starts.
+  status=0
+  output=$(java -Xmx8g -XX:+UseParallelGC -Dserit.reportVerdict=true \
+    -jar out/cli/assembly.dest/out.jar -j 4 "$IN") || status=$?
+  case "$status" in
+    0|1|2)
+      if printf '%s\n' "$output" | grep -Fxq "serit: verdict=$status"; then
+        exit "$status"
+      fi
+      echo "No Serit verdict matching exit code $status" >&2
+      status=70 ;;
+  esac
+  # A JVM crash report can appear on stdout.
+  [ -z "$output" ] || printf '%s\n' "$output" >&2
+  exit "$status"
+# Four declaration workers, two JSON parsers and one reader.
+threads: 7
+declines:
+  - "bad-prelude/*"
