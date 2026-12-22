@@ -1,0 +1,34 @@
+description: |
+  Proof of `False` from a binder's variable that is handed out again while a
+  type that mentions it is still being reduced.
+
+  ```
+  -- the type of `B x h` is `Eq.rec (motive := fun _ _ => Type 1) Type h`, which
+  -- reduces to `Type` by rule K if `fun _ => x` and `fun y => y` are the same function
+  def B (x : Bool) (h : (fun _ : Bool => x) = (fun y => y)) : Eq.rec .. h
+  theorem constEqId : ∀ x : Bool, (fun _ : Bool => x) = (fun y => y) :=
+    second (fun H : (∀ x : Bool, (fun _ : Bool => x) = (fun y => y)) => ((x : Bool) → B x (H x)))
+      (fun (_ : Prop) (x : Bool) => use x rfl)  -- `second _ q := q True`, `use x h := h`
+  theorem constEqIdFalse : False := ..  -- `constEqId true` applied to `false`
+  ```
+
+  A checker may open binders with variables that depend only on the binder's
+  type, or on its type and depth, so that sibling binders share one. It must
+  then keep a variable taken for as long as anything that mentions it is in use.
+  To check `(x : Bool) → B x (H x)`, the type of `B x (H x)` has to be reduced to
+  a sort, and rule K compares `fun _ => x` with `fun y => y`. If `x` is released
+  once the type of the body is known, but before that type is reduced, `y` is
+  opened with the same variable as `x`, and the two functions are found equal.
+  The result is remembered, and when `use x rfl` is checked with the same
+  variable for `x`, it proves `constEqId`, and so `False`, without axioms.
+
+  The official kernel rejects `constEqId` ("type expected").
+
+  Three checkers accept the proof of `False`, all by reducing the type of the
+  body of a `Pi` only after leaving the binder: gruszka 0.3.8 (`4d2cce8`,
+  `src/kernel/tc.rs`), nano-lean 0.5.2 (`c729805`, `infer_slow` in
+  `src/value_checker/infer.rs`) and lean-jl (`e3a990c`, `inferpi` in
+  `src/infer.jl`).
+leanfile: tests/bugs/binder-local-reuse.lean
+export-decls: ["constEqIdFalse"]
+outcome: reject
