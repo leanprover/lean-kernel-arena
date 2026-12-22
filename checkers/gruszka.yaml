@@ -44,10 +44,10 @@ description: |
   natively only after their definitions in the file are checked against the
   operations' defining equations; otherwise they are unfolded.
 language: rust
-version: "0.4.0"
+version: "0.4.1"
 url: https://github.com/jasisz/gruszka
-ref: v0.4.0
-rev: f1644d6273480673a36a256811cdb20ce510795c
+ref: v0.4.1
+rev: 053804bcd60587b1e187f0b150615d29e70d2b8d
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.8.0 --locked --root "$PWD/.susz"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
