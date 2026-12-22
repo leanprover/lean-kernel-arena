@@ -1,0 +1,41 @@
+description: |
+  [**con-panqueque**](https://github.com/flamingoponderado/con-panqueque) is
+  [con-leche](https://github.com/leanprover/con-leche) ported to
+  [Pancake](https://cakeml.org/pancake), the low-level language of the CakeML
+  project, following [con-ron](https://github.com/leanprover/con-ron)'s design
+  (hash-consed terms named by handles, a persistent tier for the environment
+  and a scratch tier per declaration).
+
+  The checker is a Pancake program written and verified in Lean, using
+  [Flapjack](https://github.com/flamingoponderado/flapjack)'s Lean model of
+  Pancake's semantics. The theorem `main_pipeline_pool` states that if the
+  program accepts an input, con-leche's frontend parses it and con-leche's
+  pure checker accepts it, so con-leche's consistency theorem (no accepted
+  proof of `False`) carries over. The program is compiled with Flapjack's
+  Pancake compiler, which has its own correctness proof in Lean. The result
+  rests on [stated assumptions](https://github.com/flamingoponderado/con-panqueque/blob/main/docs/SOUNDNESS.md):
+  that the two proofs fit together, a small C harness (input, memory mapping,
+  the process pool) and Lean's runtime hashes. It does not cover the converse:
+  a rejection may mean an unsupported feature or an exhausted resource.
+
+  Here it runs with four worker processes: one shared front end, then a fork,
+  with each process checking the records it claims off a shared counter.
+  Like con-leche and con-ron, it declines (exit 2) a stream with an axiom
+  con-leche does not support.
+
+  Experimental research code, written by AI (Claude) under human guidance.
+version: "0.1.1"
+language: lean
+verified: true
+url: https://github.com/flamingoponderado/con-panqueque
+ref: main
+rev: d270c4d3512e761f2483bfe7b0539d550280ac10
+threads: 4
+# The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
+# proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
+# revision, builds its compiler `x64main` with lake, compiles the program and
+# links the C harness; the clone (about 9 GB when built) is
+# then deleted. Needs git, elan/lake, make and a C compiler; Linux
+# x86-64 only.
+build: make -C pancake checker_pool && rm -rf pancake/build/flapjack
+run: PNK_JOBS=4 scripts/arena-run.sh "$IN"
