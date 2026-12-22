@@ -1,0 +1,21 @@
+description: |
+  Proof of `False` from a prelude whose `Nat.lor` agrees with bitwise or on a
+  few small inputs, but not on all of them.
+
+  The export defines `Nat.lor x y` as `y` if `x` is `0`, `0` if `x` is `1`,
+  and `7` otherwise. This agrees with bitwise or on `0 5`, `6 3` and `5 2`,
+  but `Nat.lor 1 0` unfolds to `0`. The export proves
+  `lorZero : ∀ y, Nat.zero = Nat.lor 1 y` by unfolding, and transports
+  `True.intro : isZero Nat.zero` along `lorZero 0` to a proof of
+  `isZero (Nat.lor 1 0)`. A checker that computes `Nat.lor` natively, as
+  bitwise or, reduces `Nat.lor 1 0` to `1` and so accepts this as a proof of
+  `False`.
+
+  Unlike `bad-prelude/forged-nat-*`, where the forged operation is a constant,
+  this one is caught only by checking the definition itself, not by testing
+  it on sample inputs.
+# Hand-edited export file (Lean v4.38.0-rc1): the export of `bad` from
+# tests/bad-prelude/nat-lor-sampled.lean, with the name `Nat.myLor` changed to
+# `Nat.lor`.
+file: tests/bad-prelude/nat-lor-sampled.ndjson
+outcome: reject
