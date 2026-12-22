@@ -1,0 +1,23 @@
+description: |
+  The declaration to check is `fun X => X : Sort l → Sort r` with 100 universe
+  parameters, where `l` and `r` are the same level, written differently:
+
+      l = max over i of  imax (max uᵢ uᵢ₊₁) (max vᵢ vᵢ₊₁)
+      r = the same in the opposite order, with the arguments of the inner `max`es swapped
+
+  An `imax` can be resolved by a case split on whether a parameter is zero.  To
+  split the two whole levels on every `vᵢ` takes **2ⁿ** steps.  Official 4.38
+  brings each level into a normal form once and compares the normal forms.
+
+  n=50 in the Lean source.
+
+  Official accepts it in 0.1 s.  aitp (`de05f38`) runs out of fuel after 40 s and
+  then rejects it as a type mismatch (`compare_levels` in `src/kernel/universe.rs`
+  tries both cases for each parameter).  hyperlean (`289b604`), lean-jl
+  (`e3a990c`), leap-kernel (`501b93c`), serit (`24bcb17`) and soulgem (`826c15e`)
+  do not finish within a minute; soulgem does not with n=12 either.
+leanfile: tests/perf/level-max-imax.lean
+export-decls: ["level_max_imax"]
+outcome: accept
+compare-perf: true
+timeout: 40
