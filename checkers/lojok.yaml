@@ -1,0 +1,18 @@
+description: |
+  **lojok** (Lean + mOJO + Kernel) is a Lean 4 kernel written in Mojo.
+
+  A normalisation-by-evaluation engine checks most declarations. It may only
+  accept: whatever it cannot settle is checked again by a second engine that
+  follows the official kernel's algorithm. Exports of format 3.2 are checked by
+  the rules of Lean 4.38, older ones by those of Lean 4.36.
+
+  It does not trust the prelude: literals and the built-in `Nat` and
+  `ByteArray` operations are used only when the export defines them as Lean does.
+version: "0.0.1"
+language: mojo
+url: https://github.com/pmatos/lojok
+ref: main
+rev: 45034722ef1d0b8e2d803ea995f82f750e9dd3e3
+threads: 1
+build: bash scripts/arena-build.sh
+run: MODULAR_THREAD_BUSY_WAIT_US=0 build/lojok -j 1 "$IN"
