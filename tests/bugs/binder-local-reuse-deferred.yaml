@@ -1,0 +1,39 @@
+description: |
+  Proof of `False` from a binder's variable that is handed out again while a
+  deeply nested reduction that mentions it is still to be done.
+
+  ```
+  def Claim := ∀ x : Bool, (fun _ : Bool => x) = (fun y => y)
+  -- `true` by rule K only if `fun _ => y` and `fun z => z` are the same function
+  def base (H : Claim) (y : Bool) : Bool := Eq.rec true (H y)
+  def D (H : Claim) (y : Bool) : Bool := not (not (.. (base H y)))  -- 9000 times
+  -- `Bool → Bool` by rule K only if `D H y` is `true` for a variable `y`
+  def T (H : Claim) (h : (fun y => D H y) = (fun _ => true)) : Type := Eq.rec (Bool → Bool) h
+  theorem constEqId : Claim :=
+    second (fun H h (t : T H h) => t true)
+      (fun (_ : Prop) (x : Bool) => use x rfl)  -- `second _ q := q True`, `use x h := h`
+  theorem constEqIdFalse : False := ..  -- `constEqId true` applied to `false`
+  ```
+
+  To see that `t` is a function, its type `T H h` is reduced, and rule K compares
+  `D H y` with `true` under a binder with variable `y`. To save stack, a checker
+  may stop a reduction nested too deep, return to the outermost one, and work out
+  the inner one first from there. The binder of `y` is then closed, but the inner
+  reduction still mentions `y`. If variables are shared by binders that are not
+  open together, `z` in `base` can now be opened with the variable of `y`. Then
+  `fun _ => y` equals `fun z => z`, `t true` is accepted, and the remembered
+  result proves `constEqId` when `use x rfl` is checked, and so `False`, without
+  axioms.
+
+  This is a third way to the mistake in `binder-local-reuse` and
+  `binder-local-reuse-value`: a checker can be right on those and wrong here.
+
+  The official kernel rejects `constEqId` ("function expected").
+
+  These accept the proof of `False`:
+  - gruszka 0.4.0 (`f1644d6`, `trampoline` in `src/kernel/tc.rs`), still with the
+    causes of the two other tests corrected
+  - pestka 0.3.3 (`jobDone` in `check/tc.av`), which rejects the two other tests
+leanfile: tests/bugs/binder-local-reuse-deferred.lean
+export-decls: ["constEqIdFalse"]
+outcome: reject
