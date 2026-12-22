@@ -1,0 +1,24 @@
+description: |
+  Proof of `False` from a variable that a checker confuses with the next one
+  out, because its de Bruijn index is 65535.
+
+  ```
+  def isFalse : Bool :=
+    let w := Nat.ble 8 8; let x := false
+    let y₁ := 8 - 8; let y₂ := y₁ - y₁; …; let y₆₅₅₃₅ := y₆₅₅₃₄ - y₆₅₅₃₄
+    if x then Nat.ble y₆₅₅₃₅ 0 else false
+  theorem good : isFalse = false := rfl
+  theorem bad : and (long 12 1) isFalse = true := rfl  -- wrong
+  theorem contradiction : False := …  -- from `good` and `bad`
+  ```
+
+  AITP (`de05f38`) accepts all of it. It hands a long computation (`long 12 1`
+  has 4096 leaves) to a second evaluator (`src/kernel/fast_eval.rs`), which
+  keeps for each term the number of enclosing binders it needs in 16 bits.
+  For variable 65535 that number is 65536, which saturates to 65535.
+  When `let x := false` is inlined, `beta_subst` concludes that its body does
+  not mention `x`, removes the binder and leaves the body as it is, so that
+  the variable now means `w`, which is `true`.
+leanfile: tests/bugs/bvar-index-overflow.lean
+export-decls: ["contradiction"]
+outcome: reject
