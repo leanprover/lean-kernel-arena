@@ -1,0 +1,29 @@
+description: |
+  A variable plus `2^64`, against the successor of the variable plus `2^64 - 1`:
+
+  ```
+  theorem natLitOffset (x : Nat) :
+      x + 18446744073709551616 = (x + 18446744073709551615) + 1 := rfl
+  ```
+
+  This must be accepted.  One unfolding step of `Nat.add` on the larger literal
+  makes both sides identical.  `x` is a variable, so the addition cannot be
+  computed natively, and a checker that takes one successor off both sides at a
+  time has `2^64` steps to go.  `other/nat-lit-open-op` asks the same of `Nat.mul`
+  and `Nat.sub`.
+
+  slean (`0dbc9df`) does not finish, though it accepts the statement with `2^63`
+  and with `2^128`.  It takes a literal off both sides at once, but only if both
+  literals fit in 64 bits (`nat_offset` in `nbe/conv.rs`), and here one does and
+  one does not.
+
+  hyperlean (`289b604`) gives up after a step limit, already with `2^32` in place
+  of `2^64`.  `def_eq_peel_unary_ctor` in `src/conv.rs` takes off one successor at a
+  time.
+
+  rpylean, run untranslated under PyPy, accepts the statement with small literals,
+  but its time grows linearly with them (16 s for `2^14`, 31 s for `2^15`).
+leanfile: tests/other/nat-lit-offset.lean
+export-decls: ["natLitOffset"]
+outcome: accept
+timeout: 60

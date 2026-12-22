@@ -1,0 +1,20 @@
+description: |
+  The declaration to check is
+
+      inductive SharedNested : Type
+        | mk : (x : Nat) → (T x → List SharedNested) → SharedNested
+
+  with the type `T x` of `perf/shared-type-let`, which has **2ⁿ** leaves and n
+  distinct conjunctions.  This is a nested inductive type: `List SharedNested` is
+  replaced by an auxiliary type, and the auxiliary type by `List SharedNested`
+  again in the generated recursors.  Either replacement takes **Θ(n)** if it
+  remembers the subterms it has seen, and **Θ(2ⁿ)** if not.
+
+  n=60 in the Lean source.  leap-kernel (`501b93c`), Lean.jl, nano-lean
+  (`c729805`), pestka, sokonanoda (`273cf2a`) and soulgem (`826c15e`) did not
+  finish.  In leap-kernel this is `Nested::restore` in
+  `kernel/src/inductive.rs`.
+leanfile: tests/perf/shared-type.lean
+export-decls: ["SharedNested"]
+outcome: accept
+timeout: 40

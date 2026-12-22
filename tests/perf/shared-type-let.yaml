@@ -1,0 +1,23 @@
+description: |
+  The declaration to check is
+
+      theorem sharedLet : T 0 → T 0 :=
+        let x := 0
+        let _y := 0
+        fun (h : T x) => h
+
+  where `T x` is `x = x ∧ x = x` with the conjunction repeated n times, each time
+  of the previous result with itself.  Written out, `T x` has **2ⁿ** leaves, but
+  it has only n distinct conjunctions, and the export stores each of them once.
+
+  The type of the value is `T x → T x` under the two `let`s, of which `_y` is not
+  used.  Looking for `_y` in that type visits all leaves, for **Θ(2ⁿ)**, unless
+  subterms that were already searched are skipped, for **Θ(n)**.
+
+  n=60 in the Lean source.  Lean Ember (`1f5a717`) and pestka did not finish.
+  In Lean Ember this is `has_loose_bvar` in `src/mojolean/store.mojo`, which
+  `mk_binding` calls to drop unused `let`s.
+leanfile: tests/perf/shared-type.lean
+export-decls: ["sharedLet"]
+outcome: accept
+timeout: 40
