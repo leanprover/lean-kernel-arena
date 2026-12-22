@@ -1,0 +1,15 @@
+description: |
+  `2 ^ 8388610 % 3 = 1`, proved by `decide +kernel`.
+
+  The power has 8388611 bits, about 1 MB.  The official kernel computes it: it
+  refuses an exponent that does not fit in 32 bits (see `bugs/nat-pow-huge`) or a
+  result larger than its size limit, and this one is within both.
+
+  A checker with a lower limit should decline the file.  hyperlean (`289b604`)
+  rejects it ("Nat shift/exponent exceeds kernel size limit"): it estimates the
+  size as the bit length of the base times the exponent, here 2 * 8388610, and
+  `reject_nat_overflow` in `src/reduce.rs` turns an estimate above `MAX_NAT_BITS`
+  (2^24) into a rejection.
+leanfile: tests/bugs/nat-pow-size.lean
+export-decls: ["natPowSize"]
+outcome: accept

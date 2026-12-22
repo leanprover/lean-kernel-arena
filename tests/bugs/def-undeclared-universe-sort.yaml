@@ -1,0 +1,31 @@
+description: |
+  Proof of `False` from a definition whose value uses a universe parameter that
+  it does not declare, in a `Sort` and nowhere else.
+
+  ```
+  -- `D` has `levelParams: []`; its value mentions the undeclared `_hc0`
+  def D : Prop := ∀ (α : Sort _hc0) (x y : α) (p : α → Prop), p x → p y
+  def AllEq.{_hc0} : Prop := ∀ (α : Sort _hc0) (x y : α) (p : α → Prop), p x → p y
+  theorem intro.{_hc0} (h : AllEq.{_hc0}) : D := h
+  theorem elim.{_hc0} (h : D) : AllEq.{_hc0} := h
+  theorem boom : False :=
+    elim.{1} (intro.{0} fun _ _ _ _ h => h) Prop True False (fun p => p) trivial
+  ```
+
+  This is `bugs/def-undeclared-universe` with `=` replaced by its Leibniz
+  encoding, so that no constant is applied at the undeclared level. `D` follows
+  from `AllEq.{0}` (true by proof irrelevance) and implies `AllEq.{1}` (false:
+  take `True` and `False` in `Prop`). There are no axioms. The official kernel
+  rejects `D` ("invalid reference to undefined universe level parameter
+  '_hc0'").
+
+  AITP (`de05f38`) accepts the proof of `False`. In a declaration without
+  universe parameters, `h_evaluate` in `src/kernel/hc/mod.rs` keeps the level of
+  a `Sort` as it is, without looking for undeclared parameters; it does refuse a
+  constant applied at such a level. The checker also renames the parameters of
+  each declaration to `_hc0`, `_hc1`, …, which are names that a file can use as
+  well. So the `_hc0` in `D` is taken for the parameter of `intro` and of
+  `elim`. With the name `u` instead, AITP accepts `D` and `elim` is rejected.
+leanfile: tests/bugs/def-undeclared-universe-sort.lean
+export-decls: ["boom"]
+outcome: reject

@@ -1,0 +1,23 @@
+description: |
+  Bogus proof by `rfl` that needs K-like reduction at two indices that are not
+  convertible: two different types, inside a constructor.
+
+  ```
+  theorem h : some (∀ n : Nat, n = n) = some (∀ _ : Nat, True) := …  -- by `propext`
+  def stuck : Bool := h ▸ true
+  theorem bad : and (long 12 1) stuck = true := rfl
+  ```
+
+  `Eq.rec` may only drop `h` if `h` could be `rfl`, which requires
+  `∀ n : Nat, n = n` and `∀ _ : Nat, True` to be convertible. They are not, so
+  `stuck` does not reduce. `bad` is true propositionally, but not by `rfl`.
+  `long 12 1` is `true` after a computation with 4096 leaves.
+
+  AITP (`de05f38`) accepts `bad`. It hands a long computation to a second
+  evaluator (`src/kernel/fast_eval.rs`), which stands for every type by the same
+  value, `STUCK`. The comparison of the indices in `prove_equal_pending` skips
+  identical values before it looks for `STUCK`, so that any two types are equal.
+  Without `long 12 1`, AITP rejects the theorem.
+leanfile: tests/bugs/k-rec-nested-type-index.lean
+export-decls: ["bad"]
+outcome: reject

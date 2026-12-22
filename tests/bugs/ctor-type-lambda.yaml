@@ -1,0 +1,21 @@
+description: |
+  A constructor whose type is a function instead of a type.
+
+  The export is that of
+  ```
+  inductive LamParam (α : Type) : Type
+    | mk (a : α) : LamParam α
+  ```
+  with the type of `LamParam.mk` changed from `∀ {α : Type}, α → LamParam α` to
+  `fun {α : Type} => α → LamParam α`.  That is not a type, so the declaration
+  must be rejected.
+
+  Lean Ember (`1f5a717`) accepted it.  `_open_params` in
+  `src/mojolean/inductive.mojo` opens the parameters of a constructor type
+  whether they are bound by `∀` or by `fun`, and `add_inductive` then rebuilds
+  the type with `∀`.  Only the rebuilt type is checked and declared, so what was
+  accepted is not the declaration in the file.
+# Hand-edited export file (Lean v4.38.0-rc1): expression 7 was a `forallE`.  With
+# that restored, the official kernel accepts the file.
+file: tests/bugs/ctor-type-lambda.ndjson
+outcome: reject
