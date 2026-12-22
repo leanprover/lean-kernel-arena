@@ -1,0 +1,22 @@
+description: |
+  A valid theorem whose check unfolds one definition at 16384 different universe
+  instances.
+
+  ```
+  def T0.{a, b, c, d, e, f, g} (p : Prop) : Prop := …  -- `p`
+  def T1.{b, c, d, e, f, g} (p : Prop) : Prop :=
+    T0.{0, b, …} (T0.{1, b, …} (T0.{2, b, …} (T0.{3, b, …} p)))
+  …
+  def T7 (p : Prop) : Prop := T6.{0} (T6.{1} (T6.{2} (T6.{3} p)))
+  theorem many : T7 True := trivial
+  ```
+
+  The official kernel accepts the file in 0.1 s. A checker that keeps a table of
+  universe instances needs one that can grow or be renewed.
+
+  AITP (`de05f38`) panics with "hc substitution limit exceeded"
+  (`src/kernel/hc/heap.rs`): it has room for 8191 pairs of universe parameters
+  and levels, and frees them only between declarations.
+leanfile: tests/perf/many-universe-instances.lean
+export-decls: ["many"]
+outcome: accept
