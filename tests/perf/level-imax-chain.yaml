@@ -1,0 +1,27 @@
+description: |
+  The type of a chain of arrows, each starting in its own universe:
+
+      PUnit.{u₀} → PUnit.{u₁} → ... → PUnit.{u₃₉} → PUnit.{v}
+
+  Its inferred type is `Sort (imax u₀ (imax u₁ (... (imax u₃₉ v))))`, and it
+  is declared with the equal type `Sort (imax (max u₀ u₁ ... u₃₉) v)`.
+
+  To put a level in normal form, `imax u (imax v w)` can be rewritten to
+  `max (imax u w) (imax v w)`. If `w` is again such a chain, it is now visited
+  twice, so a chain of n arrows takes **2ⁿ** steps. Rewriting to
+  `imax (max u v) w` instead visits it once. Every parameter counts under the
+  same condition, `v ≠ 0`, so the normal form itself is small.
+
+  n=40 in the Lean source.
+
+  Official (v4.38.0-rc1) needs twice the time for each further arrow: 2 s for
+  n=24, 33 s for n=28, 130 s for n=30, so about 1.5 days for n=40.  The case is
+  `.imax u (.imax v w)` of `normalizeAux` in `src/Lean/Level.lean`.  v4.37.0
+  needs no time.  slean, sokonanoda and soulgem also need about twice as long
+  for each further arrow, and nano-lean three times.  lean-ember needs four times
+  as long, and declines more than 16 parameters.
+leanfile: tests/perf/level-imax-chain.lean
+export-decls: ["level_imax_chain"]
+outcome: accept
+compare-perf: true
+timeout: 40

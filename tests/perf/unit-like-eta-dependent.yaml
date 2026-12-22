@@ -1,0 +1,35 @@
+description: |
+  Like `unit-like-eta-nested`, but the types of the later fields mention the
+  first field:
+
+      structure Triple (A : Type) (B C : A → Type) where
+        x : A
+        y : B x
+        z : C x
+
+  `T 0` is `Unit`, and `T (n+1)` is `Triple (T n) (K₁ (T n)) (K₂ (T n))`,
+  where `K₁ A x` and `K₂ A x` unfold to `A`. So `T 40` is unit-like and any
+  two of its elements are definitionally equal:
+
+      ∀ x y : T 40, x = y   by   fun x y => Eq.refl x
+
+  Remembering which types are unit-like does not help if they are looked up
+  as they appear: the field types `K₁ (T n) x` and `K₂ (T n) x` hold a fresh
+  variable for `x` on each visit, so they are never found, and visiting `T n`
+  for each of them takes **2ⁿ** steps. Looking them up once reduced to `T n`
+  makes it **Θ(n)**.
+
+  n=40 in the Lean source.
+
+  Official (v4.38.0-rc1) needs twice the time and twice the memory for each
+  further level: 13 s and 1.1 GB for n=20, 56 s and 4.0 GB for n=22, 304 s and
+  15 GB for n=24.  It looks up the type as it appears (`is_unit_like` in
+  `src/kernel/type_checker.cpp`).  v4.37.0 has no such check and needs no time.
+  con-agua, con-leche, con-ron and lean-ember need three times as long for each
+  further level.  kefir and lean-jl decline from n=18 on, serit from
+  n=24 on.
+leanfile: tests/perf/unit-like-eta-dependent.lean
+export-decls: ["unit_like_eta_dependent"]
+outcome: accept
+compare-perf: true
+timeout: 40

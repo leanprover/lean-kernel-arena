@@ -1,0 +1,24 @@
+description: |
+  Two tuples that differ only in their last component, 24 pairs down, and
+  whose first components are equal:
+
+      first (0, 1, 2, ..., 23, 0) = first (0, 1, 2, ..., 23, 1)   by   rfl
+
+  Unfolding `first` settles it, but a checker usually compares the arguments
+  first, which has to fail. Comparing `(a, s)` with `(a, t)` can compare `s`
+  with `t` up to three times: as the arguments of the same constructor, and
+  through structure eta in each direction. If each failure is found again
+  from scratch, n nested pairs take **3ⁿ** steps; a checker that remembers
+  the failure, or skips eta between two constructor applications, takes n.
+
+  n=24 in the Lean source.
+
+  Official (v4.38.0-rc1) needs three times as long for each further pair: 6 s
+  for n=14, 51 s for n=16, 163 s for n=17, so about 4 days for n=24.  v4.37.0
+  does the same.  So does lean-ember; serit needs between two and three times as
+  long for each further pair.
+leanfile: tests/perf/nested-pair-mismatch.lean
+export-decls: ["nested_pair_mismatch"]
+outcome: accept
+compare-perf: true
+timeout: 40
