@@ -1,0 +1,47 @@
+description: |
+  Proof of `False` from a binder's variable that is handed out again while a
+  type that mentions it is still being reduced, in a second place than in
+  `binder-local-reuse`.
+
+  ```
+  def f (c : Bool) (g : Bool → Bool) : Bool := const c (g true)  -- `const _ _ := true`
+  theorem h (c x : Bool) : f c (fun _ => x) = f c (fun y => y) := rfl
+  -- the type of `B c x (h c x)` reduces to `Type` by rule K
+  def g₁ (c : Bool) : (x : Bool) → B c x (h c x) := fun x => x
+  def g₂ (c : Bool) : (x : Bool) → B c x (h c x) := fun x => x
+  -- `q.1` is the primitive projection
+  def Same (c : Bool) : Prop := ∀ q, q.1 (fun x => id (g₁ c x)) = q.1 (g₂ c)
+  theorem same (c : Bool) :
+      ∀ q, q.1 (fun x => id (g₁ c x)) = q.1 (fun x => id (g₁ c x)) := fun _ => rfl
+  theorem triv (c : Bool) (_ : Same c) : True := trivial
+  theorem use (c x : Bool) (h : (c, fun _ : Bool => x) = (c, fun y => y)) :
+      (fun _ : Bool => x) = (fun y => y) := congrArg Prod.snd h
+  theorem constEqId : ∀ x : Bool, (fun _ : Bool => x) = (fun y => y) :=
+    second (triv true (same true))
+      (fun (_ : Prop) (x : Bool) => use true x rfl)  -- `second _ q := q True`
+  theorem constEqIdFalse : False := ..  -- `constEqId true` applied to `false`
+  ```
+
+  Here everything but `use true x rfl` is well typed. To check
+  `triv true (same true)`, a checker compares `fun x => id (g₁ true x)` with
+  `g₂ true`, and may first ask whether they are proofs, that is whether their
+  type `(x : Bool) → B true x (h true x)` is a proposition. For that the type of
+  `B true x (h true x)` is reduced to a sort, and rule K compares
+  `f true (fun _ => x)` with `f true (fun y => y)`. These are equal, but if `x` is
+  released before the reduction, a comparison of the arguments also finds
+  `fun _ => x` equal to `fun y => y`. The result is remembered, and proves
+  `constEqId` when `use true x rfl` is checked, and so `False`, without axioms.
+
+  The official kernel rejects `constEqId` ("application type mismatch").
+
+  These accept the proof of `False`:
+  - gruszka 0.3.8 (`4d2cce8`, `infer_val_miss` in `src/kernel/tc.rs`)
+  - kefir (`c057d16`, `infer_value` in `src/check/environment/kernel/infer.rs`)
+  - nano-lean 0.5.2 (`c729805`, `type_of` in `src/value_checker/infer.rs`)
+  - slean (`0dbc9df`, `type_of` in `engines/slean-kernel/src/nbe/infer.rs`)
+
+  gruszka and nano-lean still accept it with only the cause of `binder-local-reuse`
+  corrected.
+leanfile: tests/bugs/binder-local-reuse-value.lean
+export-decls: ["constEqIdFalse"]
+outcome: reject
