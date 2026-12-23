@@ -12,7 +12,7 @@ version: "0.0.1"
 language: mojo
 url: https://github.com/pmatos/lojok
 ref: main
-rev: 81addf0efbe47b89187ece15005dbd9f96a824e1 
+rev: c491be7ec5df63b23b1216b45ac7ae4ed3619238
 threads: 1
 build: bash scripts/arena-build.sh
 run: MODULAR_THREAD_BUSY_WAIT_US=0 build/lojok -j 1 "$IN"
