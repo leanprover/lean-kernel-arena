@@ -8,11 +8,10 @@ description: |
 
   It does not trust the prelude: literals and the built-in `Nat` and
   `ByteArray` operations are used only when the export defines them as Lean does.
-version: "0.0.1"
 language: mojo
 url: https://github.com/pmatos/lojok
 ref: main
-rev: c491be7ec5df63b23b1216b45ac7ae4ed3619238
+rev: cfdaf2e2327898d40d2c09a6d3b9820bba9cd5d8
 threads: 1
 build: bash scripts/arena-build.sh
 run: MODULAR_THREAD_BUSY_WAIT_US=0 build/lojok -j 1 "$IN"
