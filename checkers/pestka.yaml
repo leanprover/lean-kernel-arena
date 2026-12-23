@@ -4,7 +4,8 @@ description: |
   designed for AI to write and humans to review, which compiles to Rust.
   It implements Lean's type theory on its own (universe levels,
   definitional equality, inductive types with their recursors, quotients,
-  and the Nat and String literal extensions), following the reference
+  and the Nat, String and
+  ByteArray literal extensions), following the reference
   kernel's substitution-based algorithm, without NbE, to see how far that
   algorithm can be pushed. It was written by an AI agent under human guidance.
 
@@ -20,7 +21,8 @@ description: |
   next, and declarations are grouped by namespace so that this is reused
   while still warm. A free variable is named by its type, value and how many
   of its kind are open, so a binder opened again gets the same variable and
-  what was found under it holds again. Proof arguments of one constant are
+  what was found under it holds again; it counts as open for as long as
+  anything still to be reduced mentions it. Proof arguments of one constant are
   not compared. Weak head normalization runs a lazy machine that unfolds a
   matcher into its callers once and goes from a casesOn straight to its
   branch. A recursive definition that keeps unfolding gets a rule, derived
@@ -36,22 +38,26 @@ description: |
   is tried within a bounded attempt, and the reference path runs when it
   does not meet. Caches are bounded by default (low-memory mode).
 
+  The 14 Nat operations, `ByteArray.size` and `ByteArray.getAsNat!` are
+  computed natively only after their definitions in the file are checked
+  against the operations' defining equations; otherwise they are unfolded.
+
   Pestka 0.2.4 checks all of CFSG (39,656,013 declarations) in 1:59:43 on
   64 workers (AWS r7a.16xlarge) at 124.8 GiB peak memory. Pestka 0.2.1
   reads exports without `isReflexive` (Susz kind 8) and follows the
   renovation's rules: `Quot` in `Sort (max 1 u)`, complete level
   comparison, eta for partial applications and unit-like types.
 
-  The build installs `susz` 0.7.1 and the Aver release pinned in
+  The build installs `susz` 0.8.0 and the Aver release pinned in
   `.aver-version` (0.39.0) from crates.io, and builds Pestka with a profile from
   checking `Init`.
 language: aver
-version: "0.3.3"
+version: "0.4.0"
 url: https://github.com/jasisz/pestka
-ref: v0.3.3
-rev: b1fa46a330dfae72b877ebb0715423e5ab1df757
+ref: v0.4.0
+rev: 37d40953d74bf4d5b42ec15745020018631e966c
 build: |
-  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.7.1 --locked --root "$PWD/.susz"
+  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.8.0 --locked --root "$PWD/.susz"
   cargo install aver-lang --version "$(cat .aver-version)" --locked --root "$PWD/.aver"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
   echo "b775c241147ff359c4b50aceef2f47282dad9123ecb9f39e28b3c4db21d638d4  init.susz" | sha256sum -c
@@ -59,5 +65,3 @@ build: |
   rm -f init.susz
 run: bin/arena-run "$IN" 4
 threads: 4
-declines:
-  - "bad-prelude/*"
