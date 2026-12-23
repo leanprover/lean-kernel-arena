@@ -1,0 +1,19 @@
+version: "0.1.1"
+language: rust
+description: |
+  **lean-meat** is a single-threaded fork of [bee-lean](https://github.com/ma4ypic4y/bee-lean).
+  It caches digests of natural number literals with exact equality checks,
+  vectorizes bitwise OR and XOR, and borrows short substitution keys.
+  It trades memory for shorter probe chains and caches equality questions
+  using a length-aware hash with exact key comparison. It reuses decoded
+  operands across collisions and avoids a second root variable lookup.
+  It also checks parameter uniformity for direct recursive arguments
+  of nested containers, including phantom parameters. The bundled
+  profile was collected on Lake from Lean 4.36.0.
+  Requires Linux x86-64-v3 with ADX.
+url: https://github.com/adelardw/lean-meat
+ref: main
+rev: "79457850e5cf60537ded4f849b24870005e47121"
+build: bash build.sh
+run: exec ./run "$IN"
+threads: 1
