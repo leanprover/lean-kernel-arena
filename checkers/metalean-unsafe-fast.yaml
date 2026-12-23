@@ -1,0 +1,23 @@
+description: |
+  [Metalean](https://github.com/intgrah/metalean) is a verified typechecker
+  for Lean. It is sound, complete, and consistent.
+
+  UnsafeFast is one of four reference checkers which uses some unsafe code
+  and does not have a proof of completeness, although the other three do.
+
+  Due to foundational implementation differences with Lean, there are some
+  known issues, especially relating to the use of nested inductives, that
+  are not planned to be fixed. They should not affect most code.
+language: lean
+verified: true
+url: https://github.com/intgrah/metalean
+ref: master
+rev: "3113d20b74a313ed5df10808fb553b01775d2f43"
+build: lake exe cache get Main.lean && lake build metalean
+threads: 4
+run: .lake/build/bin/metalean unsafefast --jobs=4 "$IN"
+declines:
+  - cedar
+  - con-leche
+  - navier-stokes-euler
+  - reachability
