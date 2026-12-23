@@ -24,12 +24,12 @@ description: |
   con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "0.1.1"
+version: "0.1.2"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: d270c4d3512e761f2483bfe7b0539d550280ac10
+rev: 73f2c169626066ce4370fe55fcc3bac5e0573ace
 threads: 4
 # The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
 # proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
