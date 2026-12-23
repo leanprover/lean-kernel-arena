@@ -1,0 +1,75 @@
+description: |
+  A Lean kernel written in sed. Every kernel decision is a sed rule; the
+  shell around it only starts sed and sorts files.
+  The export is turned into sed pages, one per node, and four sed processes
+  rewrite one line per declaration until it says ACCEPT or REJECT.
+  It declines what it does not read or hold.
+  On the Arena it runs on [sedes](https://github.com/jasisz/sedes), a sed
+  written in Rust whose output is byte for byte that of GNU sed 4.10 (C
+  locale), or a refusal; it knows nothing about Sedno. Sedno gives the same
+  verdicts on GNU sed and BSD sed, only slower. Init.Prelude takes it
+  seconds on four cores; the larger libraries are out of reach.
+  It follows the kernel of Lean 4.38 and declines byte array literals. It
+  does not compare a file's own Nat operations with Lean's, so it declines
+  the tests in `bad-prelude/`.
+language: sed
+url: https://github.com/jasisz/sedno
+ref: v2.4.0
+rev: d28e664a1e2b8b45cc7c9c03336c054a5b2cd588
+version: "2.4.0"
+threads: 4
+build: cargo install sedes-sed --version 0.5.0 --locked --root "$PWD/.sedes"
+run: SED="$PWD/.sedes/bin/sedes" bin/arena-run "$IN" 4
+timeout: 400
+declines:
+  # the libraries beyond Init.Prelude
+  - init
+  - std
+  - mathlib
+  - cslib
+  - cedar
+  - con-leche
+  - navier-stokes-euler
+  - reachability
+  # a forged prelude is not recognized
+  - "bad-prelude/*"
+  # no verdict within the test's limit on an M2 with sedes, or a closure of
+  # over 99 values (app-lam, beta-ladder, let-ladder)
+  - bugs/bvar-index-overflow
+  - bugs/k-rec-nested-type-index
+  - bugs/nat-pow-huge
+  - bugs/nat-pow-size
+  - other/nat-pow-base-zero-one
+  - perf/app-lam
+  - perf/beta-ladder
+  - perf/discarded-argument
+  - perf/discarded-argument-chain
+  - perf/discarded-argument-match
+  - perf/fueled-chain
+  - perf/gf3-matrix-product
+  - perf/grind-ring-5
+  - perf/ite-taken-branch
+  - perf/ite-taken-branch-bad
+  - perf/let-fold
+  - perf/let-ladder
+  - perf/loop-unfolded-once
+  - perf/loop-unfolded-once-bad
+  - perf/magma-list-deep-n21
+  - perf/magma-list-deep-n36
+  - perf/magma-list-pair-n21
+  - perf/magma-list-pair-n7
+  - perf/magma-string-n4
+  - perf/magma-string-pair-n9
+  - perf/proj-applied-struct-arg-bad
+  - perf/proj-applied-struct-bad
+  - perf/proj-lazy-struct
+  - perf/prop-struct-projections
+  - perf/shared-subterm
+  - perf/shared-type-let
+  - perf/shared-type-nested
+  - perf/short-circuit-and
+  - perf/short-circuit-and-bad
+  - perf/unfold-before-literal
+  - perf/unfold-before-literal-bad
+  - perf/unfold-before-literal-fallback
+  - perf/unit-like-eta-fail
