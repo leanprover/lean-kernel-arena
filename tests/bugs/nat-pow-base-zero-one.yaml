@@ -1,0 +1,16 @@
+description: |
+  `Nat.pow 1 (2^32 - 1) = 1` and `Nat.pow 0 (2^32 - 1) = 0`, proved by
+  `decide +kernel`.
+
+  The exponent is the largest one that the official kernel accepts (see
+  `bugs/nat-pow-huge`), and the results are tiny, so there is nothing large to
+  compute. The official kernel computes both.
+
+  A checker with a lower limit on the exponent should not apply it to the bases 0
+  and 1, or should decline the file. bee-lean (`f7d7975`) rejects it ("a term does
+  not have the type that is wanted"): it leaves a power with an exponent above
+  `BIG_SHIFT` (2^24) uncomputed, whatever the base is, and then finds the two
+  sides different. It accepts the same theorems with the exponent 2^24.
+leanfile: tests/bugs/nat-pow-base-zero-one.lean
+export-decls: ["natPowOneLarge", "natPowZeroLarge"]
+outcome: accept
