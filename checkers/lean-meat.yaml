@@ -1,4 +1,4 @@
-version: "0.1.1"
+version: "0.1.2"
 language: rust
 description: |
   **lean-meat** is a single-threaded fork of [bee-lean](https://github.com/ma4ypic4y/bee-lean).
@@ -13,7 +13,7 @@ description: |
   Requires Linux x86-64-v3 with ADX.
 url: https://github.com/adelardw/lean-meat
 ref: main
-rev: "79457850e5cf60537ded4f849b24870005e47121"
+rev: "a29bebcc2c12ca9d9e8bc15d10450b72407ebe92"
 build: bash build.sh
 run: exec ./run "$IN"
 threads: 1
