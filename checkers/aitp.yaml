@@ -13,7 +13,7 @@ language: rust
 version: "0.1.0"
 url: https://github.com/wogikaze/AITP
 ref: main
-rev: de05f38fb45620bed4ea6fd3d420c69f15f24d4c
+rev: 7606ef4474c8674187c6ce222af6f9a6baa4c7a5
 build: bash scripts/arena-build.sh
 run: ./target/arena-build/aitp "$IN"
 threads: 8
