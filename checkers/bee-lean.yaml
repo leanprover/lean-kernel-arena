@@ -1,4 +1,4 @@
-version: "1.0.1"
+version: "1.1.0"
 description: |
   A checker for Lean 4 kernel exports, written in Rust without dependencies.
   It reads a `lean4export` NDJSON file (format 3.1 and 3.2) in one pass on one
@@ -14,6 +14,16 @@ description: |
   leaves to a conversion checker with unfolding, recursors, eta and proof
   irrelevance. The first two only answer "equal" or hand the question on.
 
+  A term that is an earlier one up to its variables is not checked again when
+  the types of those variables are the same up to the same renaming, and the
+  let values too where the earlier variables had any: the earlier check holds
+  for it, step by step.
+
+  An "equal" that rests on a number Lean may refuse to compute is looked at
+  again, in Lean's order. When the look meets a number that Lean refuses, the
+  file is declined. The look ends after a set number of steps and does not see
+  every such number.
+
   Recursors are derived from the inductive types and compared with the file's.
   Natural number operations and literals are computed natively only when the
   file's own definitions, and all they rest on, have the shape Lean gives them.
@@ -22,7 +32,7 @@ description: |
 language: rust
 url: https://github.com/ma4ypic4y/bee-lean
 ref: main
-rev: "650d30ce359374d5f69c03086fed7f54f2714552"
+rev: "7dba70b9e5f576faa9e959287d774d55a9bbafd8"
 build: bash build.sh
 run: exec ./run "$IN"
 threads: 1
