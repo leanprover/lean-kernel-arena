@@ -1,0 +1,36 @@
+description: |
+  Proof of `False` from a definition whose name is the anonymous name, in an
+  export that does not declare `Nat.ble`.
+
+  ```
+  inductive False : Prop
+  inductive Nat | zero | succ (n : Nat)
+  inductive Bool | false | true
+  def [anonymous] (a b : Nat) : Bool := Bool.false
+  def g (n : Nat) : Prop :=
+    Bool.rec (motive := fun _ => Prop) (False → False) False ([anonymous] n n)
+  theorem bad : False := (fun (h : ∀ n, g n) => h Nat.zero) (fun n (x : False) => x)
+  ```
+
+  `[anonymous]` stands for the anonymous name, which has index 0 in the export
+  format.  It is a legal name for a declaration (`other/anonymous-name-def`), and
+  here it names an ordinary definition that returns `false`.  So `g n` is
+  `False → False` for every `n`, the function `fun n x => x` has the type
+  `∀ n, g n`, and `h Nat.zero` has the type `False → False`, which is not
+  `False`.  The official kernel rejects `bad` with a type mismatch.
+
+  A checker in the arena accepted it.  It kept the name of each constant that it
+  computes natively in a slot that held the anonymous name until the export
+  declared that constant.  The export never declares `Nat.ble`, so the checker
+  took `[anonymous] Nat.zero Nat.zero` for `Nat.ble 0 0`, which is `true`, and
+  `g Nat.zero` became `False`, while `g n` for a variable `n` was computed from
+  the definition.
+
+  The export redefines no declaration of the prelude.  It leaves `Nat.ble` out,
+  as an export restricted to the dependencies of a theorem does.
+  `bugs/anonymous-name-bool` and `bugs/anonymous-name-quot-lift` are the same
+  for other built-in constants.
+# Hand-written export file: the elaborator does not produce a declaration with
+# the anonymous name from ordinary syntax.
+file: tests/bugs/anonymous-name-nat-ble.ndjson
+outcome: reject

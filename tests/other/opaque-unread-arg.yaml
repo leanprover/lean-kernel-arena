@@ -1,0 +1,24 @@
+description: |
+  Two applications of an opaque constant that differ in an argument which its
+  value does not read.
+
+  ```
+  opaque o (a b : Nat) : Nat := a
+  theorem bad : o 1 2 = o 1 3 := Eq.refl (o 1 2)
+  ```
+
+  An `opaque` constant has no unfolding rule.  The kernel never looks at its
+  value, so `o 1 2` and `o 1 3` are convertible only if their arguments are, and
+  `2` and `3` are not.  The theorem is added without the kernel check.
+
+  A checker in the arena accepted it.  Where it compared two applications of the
+  same constant, it skipped the arguments that the value of the constant does not
+  use.  That is sound for a definition and wrong for an opaque constant.  The
+  equation is true of the hidden value, so no proof of `False` follows, but the
+  statement has no proof in Lean.
+
+  `other/opaque-unread-arg-def` is the same through a definition and with
+  variables.
+leanfile: tests/other/opaque-unread-arg.lean
+export-decls: ["bad"]
+outcome: reject
