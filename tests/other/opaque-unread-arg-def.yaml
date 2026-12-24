@@ -1,0 +1,17 @@
+description: |
+  `other/opaque-unread-arg` with variables, and with the opaque constant behind a
+  definition.
+
+  ```
+  opaque o (a b : Nat) : Nat := a
+  def f (a b : Nat) : Nat := o a b
+  theorem bad_def : ∀ x y z, f x y = f x z := fun x y z => Eq.refl (f x y)
+  ```
+
+  `f x y` unfolds to `o x y` and `f x z` to `o x z`.  `o` is opaque and `y` and
+  `z` are different variables, so the two sides are not convertible.  A checker
+  that knows which arguments a constant's value reads, for `f` by way of `o`,
+  must not use that across an opaque constant.
+leanfile: tests/other/opaque-unread-arg.lean
+export-decls: ["bad_def"]
+outcome: reject

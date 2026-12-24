@@ -1,0 +1,16 @@
+description: |
+  An export whose format version is written with a JSON escape.
+
+  The file is the export of `inductive M.U : Type | a` with one edit in the
+  header: `"format":{"version":"3.2.0"}` is written
+  `"format":{"version":"\u0033.2.0"}`.  JSON decodes both to the string `3.2.0`,
+  so the file is a format 3.2.0 export of a valid environment.
+
+  A checker in the arena read the version as raw bytes, did not recognize it,
+  fell back to the rules of an older format, and rejected the first inductive
+  record for a field that format 3.2.0 no longer has.  The `renovation` test
+  `byteArrayHexEscaped` and `other/str-escape-bmp` are the same edit on a
+  `byteArrayVal` and on a `strVal`.
+# Edited export file: lean4export does not write escapes for ASCII characters.
+file: tests/other/format-version-escaped.ndjson
+outcome: accept

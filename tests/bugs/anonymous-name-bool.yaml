@@ -1,0 +1,35 @@
+description: |
+  Proof of `False` from an inductive type whose name is the anonymous name, in an
+  export that does not declare `Bool`.
+
+  ```
+  inductive False : Prop
+  inductive Nat | zero | succ (n : Nat)
+  inductive [anonymous].{u} : Prop
+    | mk (f : ∀ (α : Sort u) (P : α → Prop) (a b : α), P a → P b)
+  theorem bad : False :=
+    (fun (w : [anonymous].{1}) => w.1 Prop (fun p => p) (False → False) False (fun x => x))
+      ([anonymous].mk.{0} (fun α P a b h => h))
+  ```
+
+  `[anonymous]` stands for the anonymous name (index 0 in the export format).
+  The type states that any two elements of any type in `Sort u` satisfy the same
+  predicates.  At `u := 0` this is proof irrelevance, and `[anonymous].mk.{0}` is
+  given a proof of it.  At `u := 1` it identifies the propositions `False → False`
+  and `False`.  The argument has the type `[anonymous].{0}` and the function
+  expects `[anonymous].{1}`, so the official kernel rejects `bad` with an
+  application type mismatch.
+
+  A checker in the arena accepted it.  It kept the name of each constant that it
+  treats specially in a slot that held the anonymous name until the export
+  declared that constant.  The export never declares `Bool`, so the checker took
+  the constant `[anonymous]` for `Bool.true`, and its shortcut for closed
+  Boolean values found `[anonymous].{0}` and `[anonymous].{1}` equal without
+  comparing the universe levels.
+
+  The export redefines no declaration of the prelude; it leaves `Bool` out.  See
+  `bugs/anonymous-name-nat-ble` for the same with `Nat.ble`.
+# Hand-written export file: the elaborator does not produce a declaration with
+# the anonymous name from ordinary syntax.
+file: tests/bugs/anonymous-name-bool.ndjson
+outcome: reject

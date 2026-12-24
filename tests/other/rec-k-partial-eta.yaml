@@ -1,0 +1,31 @@
+description: |
+  Function eta between a variable and a recursor with rule K that lacks more
+  than its major premise.
+
+  ```
+  theorem t1 (p : Prop) (a : p) (g : {b : p} → a = b → Nat) :
+      @g = @Eq.rec p a (fun _ _ => Nat) (g (Eq.refl a)) := rfl
+  ```
+
+  The recursor on the right lacks its index `b` and its major premise.  The
+  kernel eta-expands a partial application of a recursor that has rule K, or
+  whose major premise has structure eta, by every missing argument up to and
+  including the major premise, reduces the result, and compares it with the other
+  side (Lean PRs [#15373](https://github.com/leanprover/lean4/pull/15373) and
+  [#15374](https://github.com/leanprover/lean4/pull/15374)).  Here
+  `b` equals `a` by proof irrelevance, so rule K applies and the right side
+  becomes `fun b h => g (Eq.refl a)`, which is `g` by function eta and proof
+  irrelevance.
+
+  The file has four such theorems, each proved by `rfl` and checked by the
+  kernel: `t1`; `t2`, with the two sides exchanged; `t3`, where the index lies in
+  `Unit` instead of a proposition; and `t4`, with `HEq.rec` lacking its second
+  index and its major premise.
+
+  The `renovation` tests `etaRecStruct` and `etaRuleK` cover a recursor that
+  lacks only its major premise.  Two checkers in the arena passed those and
+  rejected this file: they applied the rule only when exactly the major premise
+  was missing.
+leanfile: tests/other/rec-k-partial-eta.lean
+export-decls: ["t1", "t2", "t3", "t4"]
+outcome: accept

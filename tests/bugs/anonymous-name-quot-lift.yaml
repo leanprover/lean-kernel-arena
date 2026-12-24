@@ -1,0 +1,35 @@
+description: |
+  Proof of `False` from a definition whose name is the anonymous name, in an
+  export that declares `Quot` and `Quot.mk` and not `Quot.lift`.
+
+  ```
+  inductive False : Prop
+  inductive Eq …
+  -- the quotient constants Quot and Quot.mk; r := fun (a b : Prop) => a
+  def [anonymous] (α : Type) (x₁ x₂ : Prop) (f : Prop → Type) (x₄ : Prop)
+      (q : Quot r) : Type := α → Prop
+  inductive T : Type
+    | mk : [anonymous] T False False (fun _ => Prop) False (Quot.mk r False) → T
+  theorem bad : False := …
+  ```
+
+  `[anonymous]` stands for the anonymous name (index 0 in the export format).
+  It names an ordinary definition with six arguments, and the type of the field
+  of `T.mk` unfolds to `T → Prop`.  That is a negative occurrence of `T`, so the
+  official kernel rejects `T`.  With such a `T` one defines a proposition
+  `P := out t t` that is its own negation; `bad` is that argument written out.
+
+  A checker in the arena accepted it.  It kept the name of each constant that it
+  treats specially in a slot that held the anonymous name until the export
+  declared that constant.  The export never declares `Quot.lift`, so the
+  positivity check took `[anonymous] T False False (fun _ => Prop) False
+  (Quot.mk r False)` for an application of `Quot.lift` to `Quot.mk`, reduced it
+  by the quotient rule to `(fun _ => Prop) False`, which is `Prop`, and found no
+  occurrence of `T`.  The rest of the checker unfolded the definition.
+
+  The export redefines no declaration of the prelude; it leaves `Quot.lift` and
+  `Quot.ind` out.  See `bugs/anonymous-name-nat-ble` for the same with `Nat.ble`.
+# Hand-written export file: the elaborator does not produce a declaration with
+# the anonymous name from ordinary syntax.
+file: tests/bugs/anonymous-name-quot-lift.ndjson
+outcome: reject

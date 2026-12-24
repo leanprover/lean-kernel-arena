@@ -1,0 +1,32 @@
+description: |
+  A recursor that is stated with the same universe parameter twice.
+
+  ```
+  inductive T.{u} (α : Sort u) : Sort (max 1 u) | mk (x : α)
+
+  -- the record of the block states the recursor with levelParams [u, u]:
+  --   T.rec.{u,u} : (α : Sort u) → (motive : T.{u} α → Sort u) →
+  --     ((x : α) → motive (T.mk.{u} α x)) → (t : T.{u} α) → motive t
+
+  def probe : (α : Type) → (motive : T.{1} α → Type) →
+      ((x : α) → motive (T.mk.{1} α x)) → (t : T.{1} α) → motive t := T.rec.{1,0}
+  ```
+
+  No declaration may repeat a universe parameter (the `tutorial` test
+  `inductLevelParam` has that for an inductive type).  The recursor that the
+  kernel derives is `T.rec.{u_1,u}`, with the motive in `Sort u_1`.
+
+  The file is invalid for both ways of treating a stated recursor.  A checker
+  that validates it rejects the record.  A checker that ignores it and derives
+  its own gets `T.rec.{1,0}` with `α : Prop`, which does not have the type of
+  `probe`; the official checker rejects the file there, with a declaration type
+  mismatch.
+
+  A checker in the arena accepted the file.  It named the motive universe of the
+  recursor it derived after the first universe parameter of the stated one, so
+  the derived recursor had the repeated list too and compared equal to the stated
+  one.  It then read every `u` as the first universe argument, which gives
+  `T.rec.{1,0}` the type of `probe`.  No proof of `False` from this is known.
+# Hand-written export file: lean4export cannot produce it.
+file: tests/other/rec-duplicate-level-param.ndjson
+outcome: reject

@@ -1,0 +1,22 @@
+description: |
+  A valid environment with a definition whose name is the anonymous name.
+
+  ```
+  def [anonymous] (a b : Nat) : Bool := Bool.false
+  def f (a b : Nat) : Bool :=
+    Bool.rec (motive := fun _ => Bool) Bool.false Bool.true ([anonymous] a b)
+  theorem t : f 1 2 = Bool.false := Eq.refl Bool.false
+  ```
+
+  `[anonymous]` stands for `Name.anonymous`, which has index 0 in the export
+  format.  It is an ordinary name, and the kernel has no rule against a constant
+  with it: the three declarations are added with `addDecl` with the kernel check
+  on.  The elaborator does not produce such a declaration from ordinary syntax.
+
+  `Nat.ble` is not a dependency of `t`, so the export does not contain it.  A
+  checker in the arena rejected the file: it took `[anonymous] 1 2` for
+  `Nat.ble 1 2`, which is `true`.  `bugs/anonymous-name-nat-ble` is the unsound
+  direction of the same confusion.
+leanfile: tests/other/anonymous-name-def.lean
+export-decls: ["t"]
+outcome: accept
