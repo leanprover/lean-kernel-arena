@@ -14,8 +14,8 @@ url: https://github.com/intgrah/metalean
 ref: master
 rev: "3113d20b74a313ed5df10808fb553b01775d2f43"
 build: lake exe cache get Main.lean && lake build metalean
-threads: 4
-run: .lake/build/bin/metalean unsafefast --jobs=4 "$IN"
+threads: 8
+run: .lake/build/bin/metalean unsafefast --jobs=8 "$IN"
 declines:
   - cedar
   - con-leche
