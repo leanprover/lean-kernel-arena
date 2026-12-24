@@ -1,0 +1,20 @@
+description: |
+  Doppio is a single-threaded Lean proof checker written in x86-64 assembly for Linux.
+  [Doppio.sound](https://github.com/leanprover/doppio/blob/83734e6c1ea9fd9afcfa489e7d4fb64cebf7ac47/Doppio/Headline.lean#L18-L22)
+  is a machine-checked theorem about the release executable. If Doppio accepts an export,
+  con-leche's reference checker accepts the declarations parsed from the bytes Doppio read.
+  Under con-leche's set-theoretic assumptions, those declarations have a model and cannot
+  include a theorem of type `False`. Doppio can decline valid inputs.
+  See the [theorem statement](https://github.com/leanprover/doppio/blob/83734e6c1ea9fd9afcfa489e7d4fb64cebf7ac47/Doppio/Headline/Statement.lean#L49-L66)
+  and [instructions for checking the proof](https://github.com/leanprover/doppio/blob/83734e6c1ea9fd9afcfa489e7d4fb64cebf7ac47/VERIFY.md).
+version: "2026-12-24"
+language: x86
+verified: true
+threads: 1
+url: https://github.com/leanprover/doppio
+ref: release-20261224
+rev: "83734e6c1ea9fd9afcfa489e7d4fb64cebf7ac47"
+build: |
+  test -x checker/bin/doppio &&
+    echo 'ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa  checker/bin/doppio' | sha256sum -c -
+run: exec ./checker/bin/doppio "$IN"
