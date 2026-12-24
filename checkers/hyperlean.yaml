@@ -38,10 +38,10 @@ description: |
   binary trained strictly on a SHA-256-verified Lean `v4.38.0-rc1` `Init`
   export.
 language: rust
-version: "0.2.0"
+version: "0.2.1"
 url: https://github.com/seanyang0813/hyperlean
 ref: main
-rev: 289b6049ddb03007d00f84ab6743310dc10c8914
+rev: 37fb7cd66fe97d47d354fab3dee9dfce0fb0537c
 build: |
   set -eu
   bash scripts/build-pgo.sh
