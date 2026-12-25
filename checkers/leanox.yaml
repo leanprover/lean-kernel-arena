@@ -1,0 +1,24 @@
+description: |
+  **[LeanOx](https://github.com/querygraph/leanox)** is a parallel checker for
+  Lean exports and `.olean` files, written in OxCaml (Jane Street's OCaml with
+  unboxed types and multicore domains). It checks exports of format 3.2 by the
+  rules of Lean 4.38 and older ones by those of Lean 4.37.
+
+  The export is read in one pass by several domains into a flat, hash-consed
+  store of terms, which is then frozen and read by every domain without locks.
+  Conversion is decided by normalization by evaluation over integer arrays,
+  with ideas from [slean](https://github.com/vjeux/slean) and nano-lean; a
+  second kernel, by substitution on terms, generates recursors and checks
+  inductive types. Recursors must be exactly those that Lean generates, the
+  declared features of inductive types are validated, and definitions that the
+  kernel computes with natively must be those of Lean's `Init`.
+
+  LeanOx is written by AI agents under human guidance.
+language: ocaml
+version: "2026-12-24"
+url: https://github.com/querygraph/leanox
+ref: main
+rev: 5a43965cf8228158698cd92032b246539e3903c0
+build: sh tools/arena-build.sh
+run: ./leanox check -j 8 "$IN"
+threads: 8

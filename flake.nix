@@ -32,6 +32,9 @@
           binaryen
           ocaml
           opam
+          autoconf
+          rsync
+          which
           gmp
           zig
           ghc
