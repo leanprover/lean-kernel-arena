@@ -1,10 +1,11 @@
 name: Merge Checker Updates
 
 # Merges open pull requests that are routine updates of a checker by the
-# owner of its repository (only version, description and source pins change;
-# see .github/merge-checker-bumps.py for the exact rules) into master, in one
-# octopus merge commit pushed directly to master. Checker updates that passed
-# CI and are old enough but do not qualify get the label needs-manual-merge.
+# owner of its repository or whoever added it (only version, description and
+# source pins change; see .github/merge-checker-bumps.py for the exact rules)
+# into master, in one octopus merge commit pushed directly to master. The label
+# will-auto-merge (see label-checker-bumps.yml) previews this; it is not used
+# here.
 #
 # The ruleset of master requires the "Build and deploy site" check, which a
 # new merge commit does not have yet, and GitHub Actions cannot bypass it.
@@ -18,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       dry-run:
-        description: Only report what would be merged and labelled, change nothing
+        description: Only report what would be merged, change nothing
         type: boolean
         default: false
 
@@ -36,8 +37,6 @@ jobs:
     if: github.repository == 'leanprover/lean-kernel-arena'
     permissions:
       contents: read # the push uses the deploy key
-      pull-requests: write # add the label
-      issues: write # create the label
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -51,7 +50,7 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install --quiet 'pyyaml==6.0.3'
 
       - name: Merge checker updates
-        run: '"$RUNNER_TEMP/venv/bin/python" -I .github/merge-checker-bumps.py'
+        run: '"$RUNNER_TEMP/venv/bin/python" -I .github/merge-checker-bumps.py merge'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MERGE_BOT_SSH_KEY: ${{ secrets.MERGE_BOT_SSH_KEY }}

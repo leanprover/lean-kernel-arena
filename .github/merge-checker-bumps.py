@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
-"""Merge routine checker update pull requests into master.
+"""Merge routine checker update pull requests into master, or label them.
 
-Run by .github/workflows/merge-checker-bumps.yml. Looks at all open pull
-requests against master whose CI passed on their head commit and that have
-not been updated for an hour. Of these, the checker updates (that only
-modify existing files checkers/<name>.yaml) are merged if
+Usage: merge-checker-bumps.py merge|label
 
+An open pull request against master qualifies if
+
+  * it is not a draft,
   * no reviewer currently requests changes,
+  * it only modifies existing files checkers/<name>.yaml,
   * in each of these, only the fields `version`, `description`, `rev` and
     `ref` change (compared as parsed YAML), with `rev` a full commit hash,
   * its author is the GitHub user that owns the repository in the checker's
     `url`, or that added the checker file (see `adder`), and
   * master did not change these files since the pull request branched off.
 
-All qualifying pull requests go into a single octopus merge commit that is
-pushed to master. Checker updates that passed CI and are old enough, but do
-not qualify, get the label `needs-manual-merge`; other pull requests are left
-alone.
+`merge` (.github/workflows/merge-checker-bumps.yml) puts all qualifying pull
+requests whose CI passed on their head commit and that were last pushed to at
+least an hour ago into a single octopus merge commit and pushes that to master.
+
+`label` (.github/workflows/label-checker-bumps.yml) sets the label
+`will-auto-merge` on the qualifying pull requests, whatever their CI status and
+age, and removes it from all others. The label is only a preview: `merge`
+ignores it and checks everything itself.
 
 Everything from the pull requests (titles, file names and contents, logins)
 is untrusted. It is validated before use and only ever passed to git as
@@ -27,8 +32,9 @@ ruleset of master (a new merge commit lacks its required check, and GitHub
 Actions cannot be a bypass actor). Unlike a push with GITHUB_TOKEN, this push
 starts the build of master.
 
-Environment: GITHUB_TOKEN, GITHUB_REPOSITORY, MERGE_BOT_SSH_KEY; DRY_RUN
-(non-empty: only report, change nothing); GITHUB_STEP_SUMMARY (optional).
+Environment: GITHUB_TOKEN, GITHUB_REPOSITORY, MERGE_BOT_SSH_KEY (only for
+`merge`); DRY_RUN (non-empty: only report, change nothing);
+GITHUB_STEP_SUMMARY (optional).
 """
 
 import datetime
@@ -45,9 +51,9 @@ import urllib.request
 import yaml
 
 BASE_BRANCH = "master"
-LABEL = "needs-manual-merge"
-LABEL_COLOR = "d93f0b"
-LABEL_DESCRIPTION = "CI passed, but not a routine checker update the bot may merge"
+LABEL = "will-auto-merge"
+LABEL_COLOR = "0e8a16"
+LABEL_DESCRIPTION = "Routine checker update, to be merged by the bot once CI passed"
 MIN_AGE = datetime.timedelta(hours=1)
 # The check that the master ruleset requires
 REQUIRED_CHECK = "Build and deploy site"
@@ -71,16 +77,7 @@ REF_RE = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._/+-]{0,199}")
 
 
 class Disqualified(Exception):
-    """The pull request is not a routine checker update."""
-
-
-class NotABump(Exception):
-    """The pull request does more than modify existing checker files, so it
-    is no checker update at all; no label."""
-
-
-class Deferred(Exception):
-    """Not merged in this run, but may be in a later one; no label."""
+    """The pull request is not to be merged by the bot (at least for now)."""
 
 
 # --------------------------------------------------------------------------
@@ -146,12 +143,15 @@ query($owner: String!, $name: String!, $base: String!, $cursor: String) {
         number
         title
         isDraft
-        updatedAt
+        createdAt
         baseRefName
         headRefOid
         reviewDecision
         author { __typename login }
         labels(first: 100) { nodes { name } }
+        timelineItems(last: 1, itemTypes: [HEAD_REF_FORCE_PUSHED_EVENT]) {
+          nodes { ... on HeadRefForcePushedEvent { createdAt } }
+        }
         latestReviews(first: 100) {
           pageInfo { hasNextPage }
           nodes { state author { login } }
@@ -166,7 +166,7 @@ query($owner: String!, $name: String!, $base: String!, $cursor: String) {
                   pageInfo { hasNextPage }
                   nodes {
                     __typename
-                    ... on CheckRun { name status conclusion }
+                    ... on CheckRun { name status conclusion startedAt }
                     ... on StatusContext { context state }
                   }
                 }
@@ -220,9 +220,25 @@ def ci_passed(pr: dict) -> bool:
     return required_seen
 
 
+def parse_time(time: str) -> datetime.datetime:
+    return datetime.datetime.fromisoformat(time.replace("Z", "+00:00"))
+
+
 def old_enough(pr: dict, now: datetime.datetime) -> bool:
-    updated = datetime.datetime.fromisoformat(pr["updatedAt"].replace("Z", "+00:00"))
-    return now - updated >= MIN_AGE
+    """Whether the last push to pr is at least MIN_AGE ago.
+
+    The dates in the commits are up to their author, so this uses when GitHub
+    first ran a check on the head commit, and when it was last force-pushed (to
+    a commit that may have been checked before). The updatedAt of the pull
+    request is of no use, as setting LABEL changes it. Assumes ci_passed(pr).
+    """
+    contexts = pr["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"]["nodes"]
+    started = [c["startedAt"] for c in contexts if c["__typename"] == "CheckRun"]
+    if not started or not all(started):
+        return False
+    times = [min(map(parse_time, started)), parse_time(pr["createdAt"])]
+    times += [parse_time(e["createdAt"]) for e in pr["timelineItems"]["nodes"]]
+    return now - max(times) >= MIN_AGE
 
 
 def ensure_label() -> None:
@@ -238,6 +254,22 @@ def add_label(number: int) -> None:
     api("POST", f"/repos/{REPO}/issues/{number}/labels", {"labels": [LABEL]})
 
 
+def remove_label(number: int) -> None:
+    api("DELETE", f"/repos/{REPO}/issues/{number}/labels/{LABEL}", ok_404=True)
+
+
+def update_labels(prs: list[dict], wanted: set[int]) -> list[str]:
+    """Make exactly the pull requests in wanted have LABEL; report changes."""
+    labelled = {pr["number"] for pr in prs if any(x["name"] == LABEL for x in pr["labels"]["nodes"])}
+    add, remove = sorted(wanted - labelled), sorted(labelled - wanted)
+    if not DRY_RUN:
+        if add:
+            ensure_label()
+        for number in add:
+            add_label(number)
+        for number in remove:
+            remove_label(number)
+    return [f"#{n}: label added" for n in add] + [f"#{n}: label removed" for n in remove]
 
 
 # --------------------------------------------------------------------------
@@ -406,32 +438,30 @@ def adder(master: str, path: str) -> str | None:
 def evaluate(pr: dict, master: str) -> tuple[str, list[str]]:
     """Validate pr; return its head commit and the files it changes."""
     if pr["baseRefName"] != BASE_BRANCH:
-        raise NotABump(f"not against {BASE_BRANCH}")
+        raise Disqualified(f"not against {BASE_BRANCH}")
     head = pr["headRefOid"]
     if not isinstance(head, str) or not SHA_RE.fullmatch(head):
         raise RuntimeError(f"unexpected head of #{pr['number']}: {head!r}")
     number = pr["number"]
     git("fetch", "--quiet", "--no-tags", "origin", f"+refs/pull/{number}/head:refs/merge-bot/pr-{number}")
     if rev_parse(f"refs/merge-bot/pr-{number}") != head:
-        raise Deferred("head moved while looking at it")
+        raise Disqualified("head moved while looking at it")
 
-    # First, whether it is a checker update at all
     bases = git("merge-base", "--all", master, head).stdout.split()
     if len(bases) != 1 or not SHA_RE.fullmatch(bases[0]):
-        raise NotABump("no unique merge base")
+        raise Disqualified("no unique merge base")
     merge_base = bases[0]
     changes = changed_files(merge_base, head)
     if not changes:
-        raise NotABump("changes nothing")
+        raise Disqualified("changes nothing")
     paths = []
     for old_mode, new_mode, status, path in changes:
         if not CHECKER_PATH_RE.fullmatch(path):
-            raise NotABump("changes files other than checkers/*.yaml")
+            raise Disqualified("changes files other than checkers/*.yaml")
         if status != "M" or old_mode != "100644" or new_mode != "100644":
-            raise NotABump(f"adds, removes or changes the mode of {path}")
+            raise Disqualified(f"adds, removes or changes the mode of {path}")
         paths.append(path)
 
-    # Then, whether it is one the bot may merge
     author = pr["author"] or {}
     login = author.get("login") or ""
     if author.get("__typename") != "User" or not LOGIN_RE.fullmatch(login):
@@ -484,8 +514,8 @@ def merge_and_push(master: str, merges: list[tuple[dict, str, list[str]]]) -> st
     lines = [f"Merge checker updates {numbers}", ""]
     lines += [f"* #{pr['number']}: {clean_title(pr['title'])} (by {pr['author']['login']})" for pr, _, _ in merges]
     lines += ["", "Merged by .github/workflows/merge-checker-bumps.yml: each of these only",
-              "updates version, description and source pins of checkers owned by",
-              "its author, passed CI and was unchanged for an hour."]
+              "updates version, description and source pins of checkers owned or",
+              "added by its author, passed CI and was unchanged for an hour."]
     message = "\n".join(lines) + "\n"
 
     git("checkout", "--quiet", "--detach", master)
@@ -522,58 +552,54 @@ def merge_and_push(master: str, merges: list[tuple[dict, str, list[str]]]) -> st
 
 
 def main() -> None:
+    if len(sys.argv) != 2 or sys.argv[1] not in ("merge", "label"):
+        sys.exit("usage: merge-checker-bumps.py merge|label")
+    mode = sys.argv[1]
     now = datetime.datetime.now(datetime.timezone.utc)
     git("fetch", "--quiet", "--no-tags", "origin", f"+refs/heads/{BASE_BRANCH}:refs/remotes/origin/{BASE_BRANCH}")
     master = rev_parse(f"refs/remotes/origin/{BASE_BRANCH}")
 
     summary = []
-    to_merge: list[tuple[dict, str, list[str]]] = []
-    to_label: list[int] = []
+    qualifying: list[tuple[dict, str, list[str]]] = []
     claimed: set[str] = set()
 
-    for pr in open_pull_requests():
+    prs = open_pull_requests()
+    for pr in prs:
         number = pr["number"]
         if not isinstance(number, int):
             raise RuntimeError(f"unexpected pull request number {number!r}")
-        if pr["isDraft"] or not ci_passed(pr) or not old_enough(pr, now):
-            continue
-        labelled = any(label["name"] == LABEL for label in pr["labels"]["nodes"])
         try:
+            if pr["isDraft"]:
+                raise Disqualified("draft")
+            if mode == "merge":
+                if not ci_passed(pr):
+                    raise Disqualified("CI has not passed")
+                if not old_enough(pr, now):
+                    raise Disqualified("pushed to less than an hour ago")
             head, paths = evaluate(pr, master)
-            if claimed.intersection(paths):
-                raise Deferred("touches the same checker as an earlier pull request")
-            if len(to_merge) >= MAX_PRS_PER_MERGE:
-                raise Deferred("too many pull requests for one merge")
+            if mode == "merge":
+                if claimed.intersection(paths):
+                    raise Disqualified("touches the same checker as an earlier pull request")
+                if len(qualifying) >= MAX_PRS_PER_MERGE:
+                    raise Disqualified("too many pull requests for one merge")
         except Disqualified as e:
-            summary.append(f"#{number}: needs manual merge: {e}")
-            if not labelled:
-                to_label.append(number)
-            continue
-        except NotABump as e:
-            summary.append(f"#{number}: not a checker update: {e}")
-            continue
-        except Deferred as e:
-            summary.append(f"#{number}: deferred: {e}")
+            summary.append(f"#{number}: no: {e}")
             continue
         claimed.update(paths)
-        to_merge.append((pr, head, paths))
-        summary.append(f"#{number}: merging {head[:12]} ({', '.join(paths)})")
+        qualifying.append((pr, head, paths))
+        summary.append(f"#{number}: yes: {head[:12]} ({', '.join(paths)})")
 
+    if mode == "label":
+        summary += update_labels(prs, {pr["number"] for pr, _, _ in qualifying})
+    elif not qualifying:
+        summary.append("Nothing to merge.")
+    elif not DRY_RUN:
+        merge = merge_and_push(master, qualifying)
+        summary.append(f"Pushed {merge} to {BASE_BRANCH}.")
     if DRY_RUN:
-        summary.append("Dry run: no labels added, nothing merged.")
-    else:
-        if to_label:
-            ensure_label()
-            for number in to_label:
-                add_label(number)
-        if to_merge:
-            merge = merge_and_push(master, to_merge)
-            summary.append(f"Pushed {merge} to {BASE_BRANCH}.")
-        else:
-            summary.append("Nothing to merge.")
+        summary.append("Dry run: nothing changed.")
 
-    text = "\n".join(summary)
-    print(text)
+    print("\n".join(summary))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write("## Checker updates\n\n" + "".join(f"* {line}\n" for line in summary))

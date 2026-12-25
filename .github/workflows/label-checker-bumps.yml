@@ -1,0 +1,54 @@
+name: Label Checker Updates
+
+# Sets the label will-auto-merge on the open pull requests that
+# merge-checker-bumps.yml will merge once their CI passed, and removes it from
+# all others. Only informative: that workflow does not look at the label.
+#
+# Runs whenever a build is requested (a push to a pull request or to master),
+# without waiting for it. Not pull_request(_target): the former cannot set labels on
+# pull requests from forks, and the latter would add this job to the checks of the
+# pull request, which have to pass for it to be merged. As workflow_run does not
+# say which pull request from a fork it is about, this looks at all of them.
+# Reviews and draft changes only show in the label after the next build of any
+# pull request; they are visible on the pull request anyway.
+
+on:
+  workflow_run:
+    workflows: [Build and Deploy Site]
+    types: [requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer run replaces a waiting one, but does not cancel a running one
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    name: Label checker updates
+    runs-on: ubuntu-latest
+    if: github.repository == 'leanprover/lean-kernel-arena'
+    permissions:
+      contents: read
+      pull-requests: write # set the label
+      issues: write # create the label
+    steps:
+      # Always master, never code from the pull request
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Install PyYAML
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet 'pyyaml==6.0.3'
+
+      - name: Label checker updates
+        run: '"$RUNNER_TEMP/venv/bin/python" -I .github/merge-checker-bumps.py label'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
