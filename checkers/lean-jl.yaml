@@ -2,7 +2,7 @@ description: |
   A Lean 4 kernel checker in Julia that checks NDJSON exports using normalization by evaluation.
 language: julia
 url: https://github.com/tani/Lean.jl
-rev: 8ca974795567e5ca70d8ce1d0035b1c87c9fef8a
+rev: 5d0305781cbb69bde43a30ec50b6e9ad66466cdd
 build: |
   julia -O3 --min-optlevel=3 --inline=yes --startup-file=no --threads=1 --project=. -e 'using Lean'
 run: |
