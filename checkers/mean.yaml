@@ -52,7 +52,7 @@ description: |
 language: ocaml
 url: https://github.com/paul-snively/mean-bean
 ref: main
-rev: 23f8f4877a676063645f75fdf7464f7d4f07c78c   # CI-confirmed head of `main` at the Part-451 landing (code landed at ce04a10fffeb; CI 51651423591/51667951956/51670640968 GREEN); binaries are identical across these revs (PLAN/records-only deltas after the code change).
+rev: 857126a58631ffe58a3f1b27e44faaba243ecfe4   # CI-confirmed head of `main` at the Part-453 landing (CI 51721626405 GREEN incl. the 538-pin corpus gate on-runner). Carries three verdict fixes measured against leanprover/lean4:v4.38.0-rc1: cluster-universe law for nested-elimination aux inductives (bugs/nested-in-prop-container now rejected, official rc=1), fold-gate coverage of the six extended reduce_nat names (bad-prelude/nat-lor-sampled rejected per our prelude-canonicality doctrine; the pinned official measures accept there — same blessed class as the other 26 bad-prelude rows), and the uint32_count 2-limb value window (other/nat-pow-base-zero-one accepted, official rc=0; bean-only gap — mean was already exact). PLAN parts 452-453, records/453/trace453.md.
 build: |
   opam init -a -y --disable-sandboxing || true
   eval $(opam env) || true
