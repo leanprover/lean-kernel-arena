@@ -1,0 +1,80 @@
+# mean: the industrial-scale sibling entrant to `bean` — the same audited kernel functor over a
+# library-backed tier. Every claim below is measured at `rev`; full measurement records are in the
+# repo: https://github.com/paul-snively/mean-bean (README.md, PLAN.md, tests/).
+
+description: |
+  **mean**, as in "lean and mean," is a full Lean 4 kernel verifier with its top priority
+  being fulfilling the [de Bruijn criterion](https://en.wikipedia.org/wiki/De_Bruijn_criterion).
+  It does so by being 2,000 LOC or less and having a small Trusted Computing Base of libraries
+  only for purposes of performance engineering.
+  It is intended to be auditable by a CS undergrad who has developed a compiler in OCaml
+  as a term project, worked through [The Little Typer](https://www.amazon.com/Little-Typer-MIT-Press/dp/0262536439/ref=sr_1_1?sr=8-1),
+  and has studied Lean's type system in some depth, in a single sitting atop Ballmer Peak.
+  mean is industrial-strength: it should verify any Lean 4 export in the world, given enough memory,
+  which it manages carefully (streaming, eviction, etc.). mean is a
+  _complete_ verifier in the sense that no features of Lean 4 have been deliberately
+  left unimplemented.
+
+  mean has a less ambitious sibling, **bean**, that drops the libraries supporting streaming,
+  more sophisticated memory management, and multicore
+  support, aiming to be a pedagogical Lean 4 kernel, while _still_ being 2,000
+  LOC or less. Although bean is simple, it is not a toy, and is intended to verify any Lean 4
+  export it can fit in memory, and by satisfying the de Bruijn criterion, to be one of a few Lean 4
+  verifiers that can be considered definitive by itself, without comparison to any other verifier.
+
+
+  **Export-format status at this revision (measured, PLAN 441–451).** mean reads export format 3.2.0
+  and implements the kernel semantics the v4.38.0-rc1 renovation added, on the same audited kernel
+  as bean: the five per-inductive feature flags (`isImpredicative`, `isK`, `hasProjections`,
+  `hasEta`, `hasLargeElim`) are taken as raw inputs and validated against Lean's admissibility
+  rules before use (not re-derived); canonical universe-level comparison, the extended eta rules,
+  and the 4.38 `Quot` rules are implemented; the loader's format invariants (dense-sequential
+  name/level/expr indices, duplicate declarations, surrogate-escape validation) are enforced with
+  the official's verdicts. Nat numerals compute natively (GMP) under the 4.38 size/count guards as
+  rejected verdicts; Nat/String literal folding is Lean-faithful; string-literal bytes are carried
+  transparently. Byte-array literals are implemented (PLAN 451): `byteArrayVal` is read as the
+  loader's lowercase-hex-pair string (malformed hex or a non-string value REJECTS, mirroring the
+  official loader's `badByteArrayVal` load failure); `ByteArray.size` and `ByteArray.getAsNat!` are
+  name-keyed fold arms ahead of delta (`getAsNat!` total, out-of-range → `0`); a literal under
+  projection reduces to the canonical `Array.mk`/`List.cons`/`UInt8.ofNat` data chain exactly as
+  4.38 `byte_array_lit_data` builds it, `String.0` reduces to the ByteArray literal of the UTF-8
+  bytes, and String/ByteArray literals iota-expand like 4.38's `expand_eta_struct`. All 21 board
+  `byteArrayVal` fixtures match the pinned `leanchecker` verdicts (11 accept, 10 reject). The
+  built-in literal folds fire only over canonical prelude declarations (PLAN 443, P-441v): a
+  shadowed or contradicting declaration REJECTS at the fold site. All 26 `bad-prelude/*` board
+  tests declare `outcome=reject`; mean REJECTS all 26 (26/26 on the board) — the pinned leanchecker
+  measures 20 accepts / 6 rejects on those bytes and its own manifest declines the class, so the
+  delta is the blessed policy class recorded in PLAN 443 §E (owner ruling 2026-12-22). mean is
+  measured byte-for-byte verdict-identical to bean on all 529 repo fixtures at K=1 (0 divergences;
+  PLAN 451), with a K=2/K=4 concurrency conformance ladder (528-identical stderr) recorded in the
+  repo; this manifest entry runs mean at its default single-core K=1.
+
+language: ocaml
+url: https://github.com/paul-snively/mean-bean
+ref: main
+rev: 857126a58631ffe58a3f1b27e44faaba243ecfe4   # CI-confirmed head of `main` at the Part-453 landing (CI 51721626405 GREEN incl. the 538-pin corpus gate on-runner). Carries three verdict fixes measured against leanprover/lean4:v4.38.0-rc1: cluster-universe law for nested-elimination aux inductives (bugs/nested-in-prop-container now rejected, official rc=1), fold-gate coverage of the six extended reduce_nat names (bad-prelude/nat-lor-sampled rejected per our prelude-canonicality doctrine; the pinned official measures accept there — same blessed class as the other 26 bad-prelude rows), and the uint32_count 2-limb value window (other/nat-pow-base-zero-one accepted, official rc=0; bean-only gap — mean was already exact). PLAN parts 452-453, records/453/trace453.md.
+build: |
+  opam init -a -y --disable-sandboxing || true
+  eval $(opam env) || true
+  opam install -y dune zarith hc yojson domainslib
+  eval $(opam env)
+  dune build mean/mean.exe && cp _build/default/mean/mean.exe ./mean.exe
+# mean exits 2 (recorded upstream as `declined`) even on a wrong argument count or an
+# unopenable input, so the run line proves the fixture exists and exits 3 (`error`) otherwise.
+run: 'if [ ! -f "$IN" ]; then echo "mean: fixture not found: $IN" >&2; exit 3; fi; ./mean.exe "$IN"'
+declines: []
+  # Owner ruling 2026-12-22 (PLAN 441 §V(e)): mean runs EVERY fixture; recorded gaps score
+  # honestly; no manifest declines. mean's measured verdicts match bean's on 529/529 repo
+  # fixtures at K=1 (PLAN 451 sweep, 0 divergences). bad-prelude/*: the 26 board tests declare
+  # outcome=reject and mean rejects all 26 (official measures 20 accepts / 6 rejects on those
+  # bytes; its own manifest declines the class un-run; blessed policy class, PLAN 443 §E). The
+  # 21 `byteArrayVal` exports now run and match official verdicts (PLAN 451). Perf/heavy
+  # no-verdict rows (roadmap P3.2.0-F: the init-stall, grind, and magma classes, incl.
+  # gf3-matrix-product and magma-pair rows) run and score as measured — the timeout ceiling
+  # below records them as timeouts, with the repo pins carrying the measured walls (e.g. mean
+  # accepts magma-list-pair-n21-class rows only in extended lanes; the K-ladder captures show
+  # 3.5 GB peaks for gf3-class rows). All divergence rows are pinned with gap tags and
+  # measurement records in the repo (tests/corpora/expected.tsv).
+
+timeout: 600   # mirrors mean's slowest deliberate in-lane accept (fueled-chain ~243 s at 4 GB); a test's own smaller limit applies
+threads: 1
