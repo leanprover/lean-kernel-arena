@@ -1,4 +1,4 @@
-version: "1.1.0"
+version: "1.1.1"
 description: |
   A checker for Lean 4 kernel exports, written in Rust without dependencies.
   It reads a `lean4export` NDJSON file (format 3.1 and 3.2) in one pass on one
@@ -32,7 +32,7 @@ description: |
 language: rust
 url: https://github.com/ma4ypic4y/bee-lean
 ref: main
-rev: "7dba70b9e5f576faa9e959287d774d55a9bbafd8"
+rev: "f3e7ba68015e963e8763ff8588c1ba03f7034f42"
 build: bash build.sh
 run: exec ./run "$IN"
 threads: 1
