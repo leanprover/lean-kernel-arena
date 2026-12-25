@@ -1,4 +1,4 @@
-version: "v0.2.3"
+version: "v0.2.4"
 description: |
   [**soulgem**](https://github.com/gonercat/soulgem) is a Lean checker with a
   Lean theorem about the bytes of its executable. When it accepts a file, each
@@ -21,8 +21,9 @@ description: |
 language: lean
 verified: true
 url: https://github.com/gonercat/soulgem
-ref: v0.2.3
-rev: 930f2329c41d56ffe9d012883bf2d3014e4c8e8b
+ref: v0.2.4
+rev: a57ca128673320e084fe394c6e9ed0bde9dcdf81
+build: python3 tools/rebuild.py
 threads: 8
 timeout: 300
-run: ./bin/soulgem < "$IN"
+run: ./.lake/program/soulgem < "$IN"
