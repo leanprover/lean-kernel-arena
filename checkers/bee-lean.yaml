@@ -1,4 +1,4 @@
-version: "1.1.0"
+version: "740649d"
 description: |
   A checker for Lean 4 kernel exports, written in Rust without dependencies.
   It reads a `lean4export` NDJSON file (format 3.1 and 3.2) in one pass on one
@@ -31,8 +31,8 @@ description: |
   a processor without AVX2, BMI2 and ADX).
 language: rust
 url: https://github.com/ma4ypic4y/bee-lean
-ref: main
-rev: "7dba70b9e5f576faa9e959287d774d55a9bbafd8"
+ref: perf/mathlib-checked
+rev: "740649dcfbe6f5a400f9bde20f4244c04cef9d50"
 build: bash build.sh
 run: exec ./run "$IN"
 threads: 1
