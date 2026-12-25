@@ -1,5 +1,5 @@
 description: |
-  **leap-kernel** is the kernel of [Leap](https://github.com/zksecurity/leap), a fast Lean 4 toolchain written in Rust. It's written in safe Rust and has a [machine-checked proof](https://github.com/zksecurity/leap/blob/aa3a287b6b9dd0e77cd680b43b14c6390247e66d/kernel/verification/README.md) that its checking engine is sound and consistent. The proof covers the engine as Leap calls it, not the `lean4export` reader and command-line path used here.
+  **leap-kernel** is the kernel of [Leap](https://github.com/zksecurity/leap), a fast Lean 4 toolchain written in Rust. It's written in safe Rust and has a [machine-checked proof](https://github.com/zksecurity/leap/blob/7168ee44dc83cb6f96de1e38bcd250713209b28d/kernel/verification/README.md) that its checking engine is sound and consistent. The proof covers the engine as Leap calls it, not the `lean4export` reader and command-line path used here.
 
   - **Sound:** every safe declaration the engine accepts follows Lean's typing rules, as formalized in [metalean](https://github.com/intgrah/metalean).
   - **Consistent:** with only Lean's three standard axioms, you can't prove `False`, and everything you prove is true in a set-theoretic model.
@@ -20,7 +20,7 @@ language: rust
 version: "0.1.0"
 url: https://github.com/zksecurity/leap
 ref: next-4.38
-rev: "aa3a287b6b9dd0e77cd680b43b14c6390247e66d"
+rev: "7168ee44dc83cb6f96de1e38bcd250713209b28d"
 build: cd kernel && ./build.sh
 run: KERNEL_THREADS=4 kernel/target/release/leap-kernel < "$IN"
 threads: 4
