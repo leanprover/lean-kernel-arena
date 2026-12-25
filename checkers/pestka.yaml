@@ -48,16 +48,16 @@ description: |
   renovation's rules: `Quot` in `Sort (max 1 u)`, complete level
   comparison, eta for partial applications and unit-like types.
 
-  The build installs `susz` 0.8.0 and the Aver release pinned in
+  The build installs `susz` 0.8.1 and the Aver release pinned in
   `.aver-version` (0.39.0) from crates.io, and builds Pestka with a profile from
   checking `Init`.
 language: aver
-version: "0.4.0"
+version: "0.4.1"
 url: https://github.com/jasisz/pestka
-ref: v0.4.0
-rev: 37d40953d74bf4d5b42ec15745020018631e966c
+ref: v0.4.1
+rev: 855166c37e81fc648262ec0497801f5f7d0ed0fd
 build: |
-  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.8.0 --locked --root "$PWD/.susz"
+  RUSTFLAGS="-C target-cpu=native" cargo install susz --version 0.8.1 --locked --root "$PWD/.susz"
   cargo install aver-lang --version "$(cat .aver-version)" --locked --root "$PWD/.aver"
   curl -sSfL -o init.susz https://huggingface.co/datasets/jasisz/susz/resolve/108beeec4e2524eeee237330ec6dd99ee2e50216/susz-0.1/init.susz
   echo "b775c241147ff359c4b50aceef2f47282dad9123ecb9f39e28b3c4db21d638d4  init.susz" | sha256sum -c
