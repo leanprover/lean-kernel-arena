@@ -2,15 +2,17 @@ name: Label Checker Updates
 
 # Sets the label will-auto-merge on the open pull requests that
 # merge-checker-bumps.yml will merge once their CI passed, and removes it from
-# all others. Only informative: that workflow does not look at the label.
+# all others. Also adds the check "Auto-merge" to every open pull request, with
+# the reasons why it is not going to be merged. Only informative: that workflow
+# looks at neither.
 #
 # Runs whenever a build is requested (a push to a pull request or to master),
-# without waiting for it. Not pull_request(_target): the former cannot set labels on
-# pull requests from forks, and the latter would add this job to the checks of the
-# pull request, which have to pass for it to be merged. As workflow_run does not
-# say which pull request from a fork it is about, this looks at all of them.
-# Reviews and draft changes only show in the label after the next build of any
-# pull request; they are visible on the pull request anyway.
+# without waiting for it. Not pull_request(_target): the former cannot set labels
+# on pull requests from forks, and with the latter, this job itself would be a
+# check of the pull request, and prevent the merge when cancelled or failing.
+# As workflow_run does not say which pull request from a fork it is about, this
+# looks at all of them. Reviews and draft changes only show up after the next
+# build of any pull request; they are visible on the pull request anyway.
 
 on:
   workflow_run:
@@ -35,6 +37,7 @@ jobs:
       contents: read
       pull-requests: write # set the label
       issues: write # create the label
+      checks: write # add the check
     steps:
       # Always master, never code from the pull request
       - name: Checkout repository

@@ -20,8 +20,9 @@ least an hour ago into a single octopus merge commit and pushes that to master.
 
 `label` (.github/workflows/label-checker-bumps.yml) sets the label
 `will-auto-merge` on the qualifying pull requests, whatever their CI status and
-age, and removes it from all others. The label is only a preview: `merge`
-ignores it and checks everything itself.
+age, and removes it from all others. It also adds a check to each pull request
+that says why it is not going to be merged. Both are only a preview: `merge`
+ignores them and checks everything itself.
 
 Everything from the pull requests (titles, file names and contents, logins)
 is untrusted. It is validated before use and only ever passed to git as
@@ -54,6 +55,10 @@ BASE_BRANCH = "master"
 LABEL = "will-auto-merge"
 LABEL_COLOR = "0e8a16"
 LABEL_DESCRIPTION = "Routine checker update, to be merged by the bot once CI passed"
+CHECK_NAME = "Auto-merge"
+# Tells our checks from a job of the same name in the workflow of a pull request
+CHECK_ID = "merge-checker-bumps"
+MAX_CHECK_TITLE = 250
 MIN_AGE = datetime.timedelta(hours=1)
 # The check that the master ruleset requires
 REQUIRED_CHECK = "Build and deploy site"
@@ -78,6 +83,10 @@ REF_RE = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._/+-]{0,199}")
 
 class Disqualified(Exception):
     """The pull request is not to be merged by the bot (at least for now)."""
+
+    def __init__(self, *reasons: str):
+        super().__init__("; ".join(reasons))
+        self.reasons = reasons
 
 
 # --------------------------------------------------------------------------
@@ -272,6 +281,45 @@ def update_labels(prs: list[dict], wanted: set[int]) -> list[str]:
     return [f"#{n}: label added" for n in add] + [f"#{n}: label removed" for n in remove]
 
 
+def update_check(head: str, reasons: list[str]) -> bool:
+    """Make the check CHECK_NAME on head show reasons, or that there are none.
+    Returns whether it had to be changed.
+
+    It never fails, as `merge` wants all checks to pass, and this one may be
+    outdated.
+    """
+    assert SHA_RE.fullmatch(head)
+    if reasons:
+        conclusion, title = "neutral", "Not auto-merging: " + "; ".join(reasons)
+    else:
+        conclusion, title = "success", "Will be merged by the bot, once CI passed and an hour after the last push"
+    title = clean_line(title, MAX_CHECK_TITLE)
+    found = api("GET", f"/repos/{REPO}/commits/{head}/check-runs?check_name={CHECK_NAME}&per_page=100")
+    ours = [c for c in found["check_runs"] if c["external_id"] == CHECK_ID]
+    if ours and ours[0]["conclusion"] == conclusion and ours[0]["output"]["title"] == title:
+        return False
+    if DRY_RUN:
+        return True
+    check = {
+        "name": CHECK_NAME,
+        "external_id": CHECK_ID,
+        "status": "completed",
+        "conclusion": conclusion,
+        "output": {
+            "title": title,
+            "summary": "Whether this is a routine checker update that the bot merges by itself; "
+            f"see [the rules](https://github.com/{REPO}/blob/{BASE_BRANCH}/.github/merge-checker-bumps.py). "
+            "Updated when CI starts on any pull request, so changes of the draft status "
+            "and reviews may show up late.",
+        },
+    }
+    if ours:
+        api("PATCH", f"/repos/{REPO}/check-runs/{int(ours[0]['id'])}", check)
+    else:
+        api("POST", f"/repos/{REPO}/check-runs", {**check, "head_sha": head})
+    return True
+
+
 # --------------------------------------------------------------------------
 # git (always argument lists, never a shell)
 
@@ -371,29 +419,33 @@ def check_checker_file(path: str, merge_base: str, master: str, head: str, autho
 
     old_data = parse_checker(old, f"{path} (before)")
     new_data = parse_checker(new, path)
-    for key in sorted((old_data.keys() | new_data.keys()) - MUTABLE_FIELDS, key=str):
-        if key not in old_data or key not in new_data or old_data[key] != new_data[key]:
-            raise Disqualified(f"{path} changes field `{key}`")
+    reasons = []
+    changed = [
+        f"`{key}`"
+        for key in sorted((old_data.keys() | new_data.keys()) - MUTABLE_FIELDS, key=str)
+        if key not in old_data or key not in new_data or old_data[key] != new_data[key]
+    ]
+    if changed:
+        reasons.append(f"{path} changes {', '.join(changed)}")
 
     rev = new_data.get("rev")
     if not isinstance(rev, str) or not SHA_RE.fullmatch(rev):
-        raise Disqualified(f"{path}: `rev` is not a full commit hash")
+        reasons.append(f"{path}: `rev` is not a full commit hash")
     ref = new_data.get("ref")
     if ref is not None and not (isinstance(ref, str) and REF_RE.fullmatch(ref)):
-        raise Disqualified(f"{path}: unexpected `ref`")
+        reasons.append(f"{path}: unexpected `ref`")
     version = new_data.get("version")
     if version is not None and not (isinstance(version, (str, int, float)) and len(str(version)) <= 100):
-        raise Disqualified(f"{path}: unexpected `version`")
+        reasons.append(f"{path}: unexpected `version`")
     description = new_data.get("description")
     if description is not None and not isinstance(description, str):
-        raise Disqualified(f"{path}: unexpected `description`")
+        reasons.append(f"{path}: unexpected `description`")
 
-    # Both before and after (they are equal), the repository of the checker
-    if repo_owner(new_data.get("url")).lower() == author.lower():
-        return
-    if (adder(master, path) or "").lower() == author.lower():
-        return
-    raise Disqualified(f"author neither owns the repository of nor added {path}")
+    # The repository of the checker as on master, whatever the pull request says
+    if author.lower() not in (repo_owner(old_data.get("url")).lower(), (adder(master, path) or "").lower()):
+        reasons.append(f"author neither owns the repository of nor added {path}")
+    if reasons:
+        raise Disqualified(*reasons)
 
 
 _adders: dict[str, str | None] = {}
@@ -435,8 +487,23 @@ def adder(master: str, path: str) -> str | None:
     return login
 
 
+def on_hold(pr: dict) -> list[str]:
+    """Reasons not to merge pr that are not about its content."""
+    reasons = []
+    if pr["isDraft"]:
+        reasons.append("draft")
+    reviews = pr["latestReviews"]
+    if pr["reviewDecision"] == "CHANGES_REQUESTED" or any(
+        r["state"] == "CHANGES_REQUESTED" for r in reviews["nodes"]
+    ):
+        reasons.append("changes requested")
+    elif reviews["pageInfo"]["hasNextPage"]:
+        reasons.append("too many reviews")
+    return reasons
+
+
 def evaluate(pr: dict, master: str) -> tuple[str, list[str]]:
-    """Validate pr; return its head commit and the files it changes."""
+    """Validate the content of pr; return its head commit and the files it changes."""
     if pr["baseRefName"] != BASE_BRANCH:
         raise Disqualified(f"not against {BASE_BRANCH}")
     head = pr["headRefOid"]
@@ -466,21 +533,24 @@ def evaluate(pr: dict, master: str) -> tuple[str, list[str]]:
     login = author.get("login") or ""
     if author.get("__typename") != "User" or not LOGIN_RE.fullmatch(login):
         raise Disqualified("author is not a user")
-    if pr["reviewDecision"] == "CHANGES_REQUESTED":
-        raise Disqualified("changes requested")
-    reviews = pr["latestReviews"]
-    if reviews["pageInfo"]["hasNextPage"]:
-        raise Disqualified("too many reviews")
-    if any(r["state"] == "CHANGES_REQUESTED" for r in reviews["nodes"]):
-        raise Disqualified("changes requested")
+    reasons = []
     for path in paths:
-        check_checker_file(path, merge_base, master, head, login)
+        try:
+            check_checker_file(path, merge_base, master, head, login)
+        except Disqualified as e:
+            reasons += e.reasons
+    if reasons:
+        raise Disqualified(*reasons)
     return head, paths
 
 
+def clean_line(text: str, limit: int) -> str:
+    text = re.sub(r"[\x00-\x1f\x7f]", " ", text or "").strip()
+    return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
 def clean_title(title: str) -> str:
-    title = re.sub(r"[\x00-\x1f\x7f]", " ", title or "").strip()
-    return title[:150] or "(no title)"
+    return clean_line(title, 150) or "(no title)"
 
 
 def push(commit: str) -> None:
@@ -562,28 +632,34 @@ def main() -> None:
     summary = []
     qualifying: list[tuple[dict, str, list[str]]] = []
     claimed: set[str] = set()
+    why_not: dict[int, list[str]] = {}
 
     prs = open_pull_requests()
     for pr in prs:
         number = pr["number"]
         if not isinstance(number, int):
             raise RuntimeError(f"unexpected pull request number {number!r}")
+        reasons = on_hold(pr)
         try:
-            if pr["isDraft"]:
-                raise Disqualified("draft")
             if mode == "merge":
+                if reasons:
+                    raise Disqualified(*reasons)
                 if not ci_passed(pr):
                     raise Disqualified("CI has not passed")
                 if not old_enough(pr, now):
                     raise Disqualified("pushed to less than an hour ago")
             head, paths = evaluate(pr, master)
+            if reasons:
+                raise Disqualified()
             if mode == "merge":
                 if claimed.intersection(paths):
                     raise Disqualified("touches the same checker as an earlier pull request")
                 if len(qualifying) >= MAX_PRS_PER_MERGE:
                     raise Disqualified("too many pull requests for one merge")
         except Disqualified as e:
-            summary.append(f"#{number}: no: {e}")
+            reasons += [r for r in e.reasons if r not in reasons]
+            why_not[number] = reasons
+            summary.append(clean_line(f"#{number}: no: {'; '.join(reasons)}", 500))
             continue
         claimed.update(paths)
         qualifying.append((pr, head, paths))
@@ -591,6 +667,9 @@ def main() -> None:
 
     if mode == "label":
         summary += update_labels(prs, {pr["number"] for pr, _, _ in qualifying})
+        for pr in prs:
+            if update_check(pr["headRefOid"], why_not.get(pr["number"], [])):
+                summary.append(f"#{pr['number']}: check updated")
     elif not qualifying:
         summary.append("Nothing to merge.")
     elif not DRY_RUN:
