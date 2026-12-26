@@ -1,0 +1,15 @@
+description: |
+  **[pluplu](https://github.com/firstpair/pluplu)** is a parallel C++23 checker
+  for Lean 4 exports in formats 3.1 and 3.2. It checks ordinary declarations
+  with a closure-based evaluator. A separate reference kernel handles
+  inductive blocks, quotients and declarations the fast path cannot decide.
+  The build uses [FTLC](https://github.com/rysana-os/ftlc) 0.4.24.
+
+  AI agents developed pluplu under human guidance.
+language: cpp
+url: https://github.com/firstpair/pluplu
+ref: astra/closed-codomain
+rev: ced652e9dee6e5993ea5ac2715fe4d3f26a076b4
+build: make pluplu
+run: ./pluplu -j 8 "$IN"
+threads: 8
