@@ -100,6 +100,7 @@ LANGUAGES = {
     "mojo": ("Mojo", "mojo.svg"),
     "ocaml": ("OCaml", "ocaml.svg"),
     "python": ("Python", "python.svg"),
+    "rattle": ("Rattle", "rattle.svg"),
     "rust": ("Rust", "rust.svg"),
     "scala": ("Scala", "scala.svg"),
     "sed": ("sed", "sed.svg"),
