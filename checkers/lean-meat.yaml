@@ -1,15 +1,15 @@
-version: "0.2.0"
+version: "jet65"
 language: rust
 description: |
   **lean-meat** is a single-threaded fork of [bee-lean](https://github.com/ma4ypic4y/bee-lean)
-  based on version 1.1.0. It recovers exact variable ranges for deep binders,
-  bounds context comparisons and rechecks terms when the comparison budget runs out.
-  It reclaims temporary nodes between declarations, reads Pi bodies directly from
-  tagged nodes and groups parser dispatch entries by prefix.
-  Requires Linux x86-64-v3 with ADX.
+  based on version 1.1.1. It can defer up to six argument comparisons within the
+  same context. It checks each outstanding pair by conversion and falls back to
+  comparing the whole application if a pair fails to match.
+  A frequency filter selects which equality questions to cache. Reuse requires
+  an exact key match. Requires Linux x86-64-v3 with ADX.
 url: https://github.com/adelardw/lean-meat
-ref: release/lean-meat-020
-rev: "ef1b14c314fe4db9efc0878de953994a5a585620"
+ref: main
+rev: "d06de69aa3ba8db4e4be0b826d1610c677e81aea"
 build: bash build.sh
 run: exec ./run "$IN"
 threads: 1
