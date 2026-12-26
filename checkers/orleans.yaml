@@ -1,0 +1,29 @@
+description: |
+  **[Orleans](https://github.com/querygraph/orleans)** is a parallel checker
+  for Lean exports written in [Rattle](https://github.com/anthropics/rattle),
+  a language with Rust's syntax whose compiler turns every overflow and index
+  into a proof goal. It checks exports of format 3.2 by the rules of Lean 4.38
+  and older ones by those of Lean 4.37.
+
+  The export is read by several threads into one flat store of terms, which
+  is then frozen and read by every worker without locks. The kernel is a port
+  of Lean's own, function by function, working by substitution on terms, with
+  Lean's caches. Each declaration is checked from an empty state, so the
+  verdict does not depend on the number of workers. Recursors must be exactly
+  those that Lean generates, and definitions that the kernel computes with
+  natively must be Lean's.
+
+  The big-number arithmetic is proved by Rattle to have no overflow and no
+  index out of bounds; the rest of the program is not proved yet. Orleans
+  follows [slean](https://github.com/vjeux/slean) and
+  [Gruszka](https://github.com/jasisz/gruszka) and is a sibling of LeanOx.
+
+  Orleans is written by AI agents under human guidance.
+language: rattle
+version: "2026-12-26"
+url: https://github.com/querygraph/orleans
+ref: main
+rev: e6590d41f7b877faf27e84f8cfd65359cadecd15
+build: sh tools/arena-build.sh
+run: ./orleans check "$IN" 8 --lean=format
+threads: 8
