@@ -12,7 +12,7 @@ description: |
   verdict does not depend on the number of workers. Recursors must be exactly
   those that Lean generates. The declarations that the kernel computes with
   natively (`Nat.add`, `String` and the like) must be those of Lean's own
-  library of 4.36 to 4.38, by a fingerprint of each and of all that it rests
+  library of 4.34 to 4.38, by a fingerprint of each and of all that it rests
   on; the fingerprint is not a cryptographic hash.
 
   The big-number arithmetic is proved by Rattle to have no overflow and no
@@ -25,7 +25,7 @@ language: rattle
 version: "2026-12-26"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: 5d2a7d4ba268ba98371c0ab37af351e0d50df3b5
+rev: c71949878a8ad1d97adb15da0106253008b373cf
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
