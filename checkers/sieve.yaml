@@ -22,22 +22,25 @@ description: |
   - **Unified single-value-domain `Val` engine**: bidirectional type checking
     (`check`/`infer`), weak-head reduction (`core`/`whnf`/`iota`/`Quot`),
     definitional equality (`eq`/`compute`), and inductive/quotient verification
-    executing in one hash-consed `Val` space with 16-byte `Memo[v]` slots,
-    compiled constant telescopes, bounded `CopyCache`, single-variable thunk
-    caching, flat `Heap::args`, and hybrid inline/heap-backed stack execution
-    (verified under a `NATIVE_DEPTH_LIMIT=0` `force-iter` CI gate) so checks run
-    on default OS thread stacks and WASM32 without requiring a 192 MiB worker
-    stack.
+    executing in one hash-consed `Val` space with 32-byte `ValEntry` AoS slots,
+    64-byte cache-line-aligned 8-slot `Binding` environments, compiled constant
+    telescopes with `GroupFact` checked prefix caches, multi-hop projection
+    caches (`proj_def_cache` / `proj_step_cache`), bounded `CopyCache`,
+    single-variable thunk caching, flat `Heap::args`, and hybrid
+    inline/heap-backed stack execution (verified under a `NATIVE_DEPTH_LIMIT=0`
+    `force-iter` CI gate) so checks run on default OS thread stacks and WASM32
+    without requiring a 192 MiB worker stack.
   - **Direct streaming NDJSON loader**: parses raw `lean4export` v3.1.0/v3.2.0
     NDJSON directly into an immutable `OwnedProgram` (`DirectCold` cold storage
     + compact 8-byte hot `SrcExpr` view with transparent `MData` stripping and
     dense `by_name` lookup) via a bounded streaming regular-file reader (zero
     `mmap`, recursive duplicate-key rejection, no `serde`, no external
     preprocessor, and no subprocesses).
-  - **Locality-aware parallel scheduler & standalone tooling**: `RelatedOrder` +
-    `AnyPlace` parallel verification across four worker threads (`-j 4`) over
-    immutable `ProgramView` with exact declaration-order prefix visibility;
-    outside the Arena, also supports standalone `.olean`/`.olean.private`/
+  - **Locality-aware scheduling & standalone tooling**: runs single-threaded
+    (`-j 1`, `RelatedOrder` + `AnyPlace` over immutable `ProgramView` with exact
+    declaration-order prefix visibility) in the Arena to minimize total
+    instruction count and peak RSS (~3.0 GiB on Mathlib), while also supporting
+    parallel `-j N` checking, standalone `.olean`/`.olean.private`/
     `.olean.server` and `--lazy-proofs` verification, `KPRF\x01` daemon mode,
     `FLKSNAP\x01`/`v2` snapshots, and Linux Landlock/seccomp containment.
 
@@ -53,12 +56,12 @@ description: |
 language: rust
 url: https://github.com/goldbach-proofs-resources/sieve
 ref: main
-rev: 6f44ad4e91d8c3126489037e36c5b3e96ca23c8f
-threads: 4
+rev: 0124aa1cc2c34f5c3cee8f613aec160d7baed956
+threads: 1
 build: |
   set -eu
   if command -v elan >/dev/null 2>&1; then
     elan run --install leanprover/lean4:v4.38.0-rc1 lean --print-prefix >/dev/null 2>&1 || true
   fi
   ELAN_TOOLCHAIN=leanprover/lean4:v4.38.0-rc1 bash scripts/arena_build.sh --train-init
-run: ./target/release/fast-lean-kernel --strict-arena -j 4 -- "$IN"
+run: ./target/release/fast-lean-kernel --strict-arena -j 1 -- "$IN"
