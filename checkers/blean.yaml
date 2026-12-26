@@ -17,8 +17,8 @@ description: |
 language: blood
 version: "2026-12-26"
 url: https://github.com/querygraph/blean
-ref: native-kernel
-rev: 3eccce80814c47943f28c951249fa13528589887
+ref: arena-next
+rev: 51354af6e5707cb4935cb2e335407727d6c32711
 build: sh tools/arena-build.sh
 run: ./blean native -j 8 "$IN"
 threads: 8
