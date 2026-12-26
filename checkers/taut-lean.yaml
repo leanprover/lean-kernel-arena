@@ -23,7 +23,7 @@ description: |
 language: taut
 url: https://github.com/taut-lang/taut-lean
 ref: main
-rev: f3be881e41a1f5054d903f7f3f3b49b0a7b9545a
+rev: 02eb58e0f134445d924aff8007c769ac0c607934
 threads: 8
 build: bash scripts/build.sh
 run: exec ./build/taut-lean check --arena --threads 8 "$IN"
