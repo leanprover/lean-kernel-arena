@@ -1,9 +1,9 @@
 description: |
-  **leap-kernel** is the kernel of [Leap](https://github.com/zksecurity/leap), a fast Lean 4 toolchain written in Rust. It's written in safe Rust and has a [machine-checked proof](https://github.com/zksecurity/leap/blob/6d1815d14a5d2bc73f43440d8cfe0e8e0041545f/kernel/verification/README.md) that its checking engine is sound and consistent. The proof covers the engine as Leap calls it, not the `lean4export` reader and command-line path used here.
+  **leap-kernel** is the kernel of [Leap](https://github.com/zksecurity/leap), a fast Lean 4 toolchain written in Rust. It's written in safe Rust and has a [machine-checked proof](https://github.com/zksecurity/leap/blob/a21634ceae28f243e55c3d7245620016b5c67509/kernel/verification/README.md) that its checking engine is sound and consistent. The proof covers the engine as Leap calls it, not the `lean4export` reader and command-line path used here.
 
   - **Sound:** every safe declaration the engine accepts follows Lean's typing rules, as formalized in [metalean](https://github.com/intgrah/metalean).
   - **Consistent:** with only Lean's three standard axioms, you can't prove `False`, and everything you prove is true in a set-theoretic model.
-  - **Fast:** In the Arena, leap-kernel checked all of Mathlib in 25 seconds using 4 threads. The official kernel took 11 minutes.
+  - **Fast:** in the Arena, leap-kernel checks all of Mathlib in less than 25 seconds. The official kernel takes 11 minutes.
   - **The real thing:** the proof is about the same optimized Rust engine that runs here, not a slower reference version.
 
   Part of Leap, it checks definitional equality using normalization by evaluation (NbE) with hash-consed values and memoized evaluation and conversion.
@@ -14,13 +14,13 @@ description: |
 
   Applying the proof trusts Lean's kernel and axioms (plus the inaccessible-cardinal assumption for the set model and consistency), `rustc` and LLVM, Leap’s forks `charon-pp` and `aeneas-pp` (including its `Aeneas.Std`), explicit models of Rust's standard library and five crates, and the documented host, caller, and artifact-provenance rules (matching a release binary to the proved source requires separate evidence). The proof leaves Leap's elaborator, error recovery (which can install a named axiom in place of a rejected proof), unsafe and partial definitions, completeness, performance, and termination outside its scope. This command-line checker runs the same Rust checking engine, but its `lean4export` NDJSON reader and export checking path are outside the proof as a deliberate prioritization: we verified the typed kernel interface that the Leap toolchain actually uses first (declarations, checkpoints, queries, inspections, modules, artifacts, snapshots, freeze/thaw, and checking pools), whereas `con-leche`, `con-ron`, `con-agua`, and `con-panqueque` verify their `lean4export` parser over the input bytes (with file reading and worker scheduling assumed or left to a small trusted driver or harness). Because the export reader and driver are outside the proof, the proof does not cover a run of this Arena binary.
 
-  As a standalone checker, it reads a [lean4export](https://github.com/leanprover/lean4export) newline-delimited JSON (NDJSON) stream on standard input and exits 0 to accept, 1 to reject, 2 to decline, or 3 on startup errors or panics. With `KERNEL_THREADS=4`, up to four worker threads check queued declarations in parallel, reporting the first failing declaration in stream order for ordinary check failures. The 14 binary `Nat` operations compute natively on numerals only after the kernel checks their definitions against equation schemas with native arithmetic disabled. The build runs `kernel/build.sh`, producing a profile-guided release build trained on an `Init.Prelude` export generated at build time with `elan` and `leanexport` from the Lean toolchain pinned in `kernel/tests/fixtures/lean-toolchain`.
+  As a standalone checker, it reads a [lean4export](https://github.com/leanprover/lean4export) newline-delimited JSON (NDJSON) stream on standard input and exits 0 to accept, 1 to reject, 2 to decline, or 3 on startup errors or panics. With `KERNEL_THREADS=8`, up to eight worker threads check queued declarations in parallel, reporting the first failing declaration in stream order for ordinary check failures. The 14 binary `Nat` operations compute natively on numerals only after the kernel checks their definitions against equation schemas with native arithmetic disabled. The build runs `kernel/build.sh`, producing a profile-guided release build trained on an `Init.Prelude` export generated at build time with `elan` and `leanexport` from the Lean toolchain pinned in `kernel/tests/fixtures/lean-toolchain`.
 verified: true
 language: rust
 version: "0.1.0"
 url: https://github.com/zksecurity/leap
 ref: next-4.38
-rev: "6d1815d14a5d2bc73f43440d8cfe0e8e0041545f"
+rev: "a21634ceae28f243e55c3d7245620016b5c67509"
 build: cd kernel && ./build.sh
-run: KERNEL_THREADS=4 kernel/target/release/leap-kernel < "$IN"
-threads: 4
+run: KERNEL_THREADS=8 kernel/target/release/leap-kernel < "$IN"
+threads: 8
