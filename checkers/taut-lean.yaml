@@ -1,0 +1,29 @@
+description: |
+  [**taut-lean**](https://github.com/taut-lang/taut-lean) is an independent
+  Lean 4 proof kernel written in 100% pure [Taut](https://github.com/taut-lang/taut)
+  with zero `unsafe` blocks and compiled to native x86-64 machine code via
+  [Kova](https://github.com/taut-lang/kova).
+
+  The kernel streams `lean4export` 3.1.0 and 3.2.0 NDJSON directly into
+  hash-consed name, universe-level, and expression arenas without any
+  preprocessor or external runtime dependencies. Every declaration is checked
+  from scratch, including inductive positivity/elimination, recursor derivation,
+  quotient reduction, and export 3.2.0 per-inductive feature flags. Built-in
+  `Nat`, `String`, and `ByteArray` literal shortcuts are enabled only after the
+  exported prelude definitions are verified symbolically against their expected
+  constructors and defining equations; non-standard preludes fall back to full
+  unfolding or rejection.
+
+  Declarations are checked in parallel across 8 worker threads over a frozen
+  environment with DAG-memoized `let`/projection reduction and bounded WHNF
+  caches while preserving deterministic verdicts. The kernel itself is
+  compile-time verified by Taut's L0/Z3 verifier for memory, bounds, and
+  arithmetic safety (with companion Lean 4 metatheory proofs of core kernel
+  invariants in `proofs/lean4/`).
+language: taut
+url: https://github.com/taut-lang/taut-lean
+ref: main
+rev: 02eb58e0f134445d924aff8007c769ac0c607934
+threads: 8
+build: bash scripts/build.sh
+run: exec ./build/taut-lean check --arena --threads 8 "$IN"
