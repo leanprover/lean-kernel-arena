@@ -25,7 +25,7 @@ language: rattle
 version: "2026-12-26"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: c71949878a8ad1d97adb15da0106253008b373cf
+rev: f19ae0f9054fa89f521249bc173a168d187a072f
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
