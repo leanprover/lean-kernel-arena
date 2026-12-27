@@ -29,10 +29,10 @@ description: |
   (memoized unit-like, partial constructor, and partial recursor eta),
   O(1)-stack iterative evaluators for deep `Nat`/projection/`let`/unary chains,
   and L3-matched zero-churn bounded retention (`1.55M` values by default). It
-  supports both single-threaded (`-j 1`, used here to minimize total
-  instruction count and peak memory) and deterministic multi-threaded
-  (`-j N`, `64 MiB` windowed parallel NDJSON parser + Forward Factoring +
-  proof-carrying Reverse-Tail LPT) checking.
+  supports both single-threaded (`-j 1`, which minimizes total instruction
+  count and peak memory) and deterministic multi-threaded (`-j N`, used here
+  with eight threads; `64 MiB` windowed parallel NDJSON parser + Forward
+  Factoring + proof-carrying Reverse-Tail LPT) checking.
 
   The build runs `scripts/build-pgo.sh`, which produces a native PGO release
   binary trained strictly on a SHA-256-verified Lean `v4.38.0-rc1` `Init`
@@ -47,4 +47,5 @@ build: |
   bash scripts/build-pgo.sh
   cp target/release/hyperlean ./hyperlean
   rm -rf target
-run: exec ./hyperlean -j 1 "$IN"
+run: exec ./hyperlean -j 8 "$IN"
+threads: 8
