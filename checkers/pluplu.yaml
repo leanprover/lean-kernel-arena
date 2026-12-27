@@ -8,8 +8,8 @@ description: |
   AI agents developed pluplu under human guidance.
 language: cpp
 url: https://github.com/firstpair/pluplu
-ref: opus/merged
-rev: 242ccca8768ff774374cfa3749481b6104367de1
+ref: astra/rejections
+rev: f4fd683bbf8fa071689369becee3400b054abdee
 build: make pluplu
 run: ./pluplu -j 8 "$IN"
 threads: 8
