@@ -9,6 +9,7 @@ description: |
   is then frozen and read by every worker without locks. An export of format
   3.2 is checked by two kernels. The first evaluates terms to values that are
   each stored once, and a worker keeps them from one declaration to the next.
+  Terms that differ only in which loose variables they read share evaluations.
   It accepts a definition or theorem or gives it up, and never rejects one.
   The second is a port of Lean's own kernel, function by function, working by
   substitution on terms, with Lean's caches and from an empty state for each
@@ -19,6 +20,9 @@ description: |
   the kernels compute with natively (`Nat.add`, `String` and the like) must
   be those of Lean's own library of 4.34 to 4.38, by a fingerprint of each and
   of all that it rests on; the fingerprint is not a cryptographic hash.
+  Lean refuses some numerals only for their size. Orleans's limit isn't exactly
+  Lean's, so it accepts a few true equations between very large numbers that
+  Lean refuses.
 
   The big-number arithmetic is proved by Rattle to have no overflow and no
   index out of bounds; the rest of the program is not proved yet. Orleans
@@ -28,10 +32,10 @@ description: |
 
   Orleans is written by AI agents under human guidance.
 language: rattle
-version: "2026-12-26.3"
+version: "2026-12-26.4"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: 9c418c8d2c2e7da216b09127b98489020584312d
+rev: 97d54304cf6a6a51c6e929908743138518d930a9
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
