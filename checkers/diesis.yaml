@@ -13,12 +13,12 @@ description: |
   of at most 40 MB that it can finish in ten seconds. If the two disagree,
   Diesis gives no verdict.
 
-  The [design notes](https://github.com/michaelreaton/Diesis/blob/49d7763c3a822f75a3ac9f63db1b44b28accd951/docs/design.md)
+  The [design notes](https://github.com/michaelreaton/Diesis/blob/00a26f69c8658eb71b0e635a3c9d55e6ad18a3d0/docs/design.md)
   describe the reduction order, universe comparisons and differences from Lean.
 language: csharp
 url: https://github.com/michaelreaton/Diesis
-version: "2.0.0"
-rev: "49d7763c3a822f75a3ac9f63db1b44b28accd951"
+version: "2.1.0"
+rev: "00a26f69c8658eb71b0e635a3c9d55e6ad18a3d0"
 threads: 8
 # The Arena shell provides .NET 10. Use the SDK pinned in global.json,
 # verified against Microsoft's .NET 11 release metadata.
