@@ -105,6 +105,7 @@ LANGUAGES = {
     "scala": ("Scala", "scala.svg"),
     "sed": ("sed", "sed.svg"),
     "solidity": ("Solidity", "solidity.svg"),
+    "taut": ("Taut", "taut.svg"),
     "tex": ("TeX", "tex.svg"),
     "vow": ("Vow", "vow.png"),
     "x86": ("x86-64 assembly", "x86.svg"),

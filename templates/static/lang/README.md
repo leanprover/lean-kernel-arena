@@ -11,6 +11,8 @@ Sources:
   [jasisz/aver](https://github.com/jasisz/aver) (MIT license).
 * `blood`: the icon from [blood-lang.org](https://blood-lang.org), unmodified. Blood is
   under the [MIT license](https://github.com/anomalyco/blood).
+* `taut`: vector rendering of the `.brand-mark` emblem from
+  [taut-lang/taut](https://github.com/taut-lang/taut) (MIT license).
 * `vow`: the icon from [vow-lang.com](https://vow-lang.com), scaled to 64×64.
 * `lean`: redrawn after the stacked L∃∀N mark on
   [lean-lang.org](https://lean-lang.org).
