@@ -1,0 +1,25 @@
+version: "nightly-2026-12-27"
+description: |
+  The official Lean 4 kernel checker implementation, from the latest Lean
+  nightly, to show how the kernel under development handles the tests. The
+  `official` entry uses the release candidate.
+
+  It declines the tests in `bad-prelude/`, which redefine constants of Lean's
+  prelude such as `Nat`: the official kernel assumes a benign prelude and, by
+  design, makes no guarantees if that assumption is violated.
+
+  It also declines the corpora that are exported with older toolchains, in an
+  older version of the export format, which `leanchecker` does not read: the
+  exporter is meant to be used with the `leanchecker` of the same toolchain.
+language: cpp
+build: |
+  echo leanprover/lean4:nightly-2026-12-27 > lean-toolchain
+  lean --version
+run: leanchecker --from-export "$IN"
+declines:
+  - "bad-prelude/*"
+  # Exported in an older version of the export format
+  - cedar
+  - con-leche
+  - navier-stokes-euler
+  - reachability
