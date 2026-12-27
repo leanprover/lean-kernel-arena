@@ -3,6 +3,10 @@ description: |
   It is not the kernel of [Diesis](https://github.com/michaelreaton/Diesis), and the
   proof says nothing about that one.
 
+  **How C# is verified in Lean:** a tool of ours, `diesis --model`, reads the compiled
+  code (IL) of each method and writes a Lean definition of what the method does, as
+  Aeneas does for Rust. The proofs are about these definitions.
+
   **What is proved:** every theorem that the reader hands over in a file that Largo
   accepts is stored by the check of
   [con-leche](https://github.com/leanprover/con-leche) with the same type, and nothing
