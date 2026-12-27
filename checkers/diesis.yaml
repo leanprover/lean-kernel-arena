@@ -9,12 +9,16 @@ description: |
   Eight workers share the frozen environment. If parallel checking does
   not accept the export, a sequential run decides the verdict.
 
-  The [design notes](https://github.com/michaelreaton/Diesis/blob/7b3c79c2b9c941f2db5ae51b73e15b1df760c767/docs/design.md)
+  A second kernel, written without the code of the first, checks every file
+  of at most 40 MB that it can finish in ten seconds. If the two disagree,
+  Diesis gives no verdict.
+
+  The [design notes](https://github.com/michaelreaton/Diesis/blob/49d7763c3a822f75a3ac9f63db1b44b28accd951/docs/design.md)
   describe the reduction order, universe comparisons and differences from Lean.
 language: csharp
 url: https://github.com/michaelreaton/Diesis
-version: "1.7.4"
-rev: "7b3c79c2b9c941f2db5ae51b73e15b1df760c767"
+version: "2.0.0"
+rev: "49d7763c3a822f75a3ac9f63db1b44b28accd951"
 threads: 8
 # The Arena shell provides .NET 10. Use the SDK pinned in global.json,
 # verified against Microsoft's .NET 11 release metadata.

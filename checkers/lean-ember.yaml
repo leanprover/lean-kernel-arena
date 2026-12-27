@@ -6,7 +6,7 @@ description: |
 language: mojo
 url: https://github.com/itsalissonsilva/lean-ember
 ref: main
-rev: "0ce55d1da06bcd80a9829d65dae60fc16f3d6359"
+rev: "244b096efc79d7e2f355d67f934806049e409e58"
 build: |
   set -eu
   python3 -m venv .venv
