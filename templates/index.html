@@ -136,6 +136,10 @@ details.page-details > summary h3 {
         </p>
 
         <p>
+            A 🧵 next to a checker marks it as multi-threaded: it checks declarations on several threads (most use eight). The ⏱️ column counts CPU time summed over all threads, not wall-clock time.
+        </p>
+
+        <p>
             Checkers that do not implement all features may choose to explicitly decline to process certain tests (column 🚫). These tests are not taken into account for correctness scoring. Tests that crash the checker (💥) or exceed the test's time limit (⌛) are also considered declined.
         </p>
 
@@ -245,7 +249,7 @@ details.page-details > summary h3 {
             {% for checker in checkers %}
             <tr>
                 <td><a href="checker/{{ checker.name }}/">{{ checker.name }}</a></td>
-                <td class="verified-col">{% if checker.verified %}<span title="Checker verified to be consistent">🧾</span>{% endif %}</td>
+                <td class="verified-col">{% if checker.verified %}<span title="Checker verified to be consistent">🧾</span>{% endif %}{% if (checker.threads or 1) > 1 %}<span title="Checker runs {{ checker.threads }} threads">🧵</span>{% endif %}</td>
                 <td class="lang-col">{{ language_icon(checker.language, root_path) }}</td>
                 <td style="white-space: nowrap;">{{ checker.commit_date[:10] if checker.commit_date else '' }}</td>
                 <td>{{ checker.version or '' }}</td>

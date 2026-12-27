@@ -8,7 +8,7 @@ description: |
   an abstract typing relation.
 
   Written in Lean, entirely by Claude under close human guidance. It
-  runs in verified mode here (the mode the theorem is about) with four
+  runs in verified mode here (the mode the theorem is about) with eight
   worker threads for the check phase. It accepts only the three standard
   axioms and declines streams that use others.
 language: lean
@@ -17,5 +17,5 @@ url: https://github.com/leanprover/con-leche
 ref: master
 rev: 2899d8c104009e09bc8eca475e1e6467fdf9aa24
 build: lake build con-leche
-threads: 4
-run: .lake/build/bin/con-leche --verified --jobs=4 "$IN"
+threads: 8
+run: .lake/build/bin/con-leche --verified --jobs=8 "$IN"
