@@ -8,8 +8,8 @@ description: |
   AI agents developed pluplu under human guidance.
 language: cpp
 url: https://github.com/firstpair/pluplu
-ref: astra/closed-codomain
-rev: ced652e9dee6e5993ea5ac2715fe4d3f26a076b4
+ref: astra/closed-eval
+rev: 5f089bbe50ff41a3846738ee872bc60dc5ccb0eb
 build: make pluplu
 run: ./pluplu -j 8 "$IN"
 threads: 8
