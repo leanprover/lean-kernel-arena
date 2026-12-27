@@ -22,7 +22,7 @@ run: |
   # The JVM can print warnings or exit 1 before Serit starts.
   status=0
   output=$(java -Xmx8g -XX:+UseParallelGC -Dserit.reportVerdict=true \
-    -jar out/cli/assembly.dest/out.jar -j 4 "$IN") || status=$?
+    -jar out/cli/assembly.dest/out.jar -j 8 "$IN") || status=$?
   case "$status" in
     0|1|2)
       if printf '%s\n' "$output" | grep -Fxq "serit: verdict=$status"; then
@@ -34,7 +34,7 @@ run: |
   # A JVM crash report can appear on stdout.
   [ -z "$output" ] || printf '%s\n' "$output" >&2
   exit "$status"
-# Four declaration workers, two JSON parsers and one reader.
-threads: 7
+# Eight declaration workers, two JSON parsers and one reader.
+threads: 11
 declines:
   - "bad-prelude/*"

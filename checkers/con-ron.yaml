@@ -29,7 +29,7 @@ description: |
   machine-checked consistency argument.
 
   Like con-leche it runs in `--verified` mode here (the mode the theorem is
-  about), with four worker threads for the check phase; it ingests raw
+  about), with eight worker threads for the check phase; it ingests raw
   `lean4export` NDJSON with no preprocessor and no subprocess, and an axiom it
   does not recognise makes it decline the stream rather than reject it.  Exit
   codes are the arena's: 0 accept, 1 reject, 2 decline, 3 error.  Running out
@@ -44,11 +44,11 @@ verified: true
 url: https://github.com/leanprover/con-ron
 ref: master
 rev: 7570e7d70f5475731105cd50390a3a00abb224ec
-threads: 4
+threads: 8
 # Nothing but a Rust toolchain and a C compiler (for the mimalloc allocator the
 # unverified binaries use by default); every pin the checker needs — con-leche's
 # prelude and its `natOpPinSets` — is embedded in the binary, and the release
 # profile keeps arithmetic overflow checks on, because the checked-arithmetic
 # semantics is what the Lean model describes.
 build: cargo build --release
-run: ./target/release/con-ron --verified --jobs=4 "$IN"
+run: ./target/release/con-ron --verified --jobs=8 "$IN"

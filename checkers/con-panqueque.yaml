@@ -30,7 +30,7 @@ verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
 rev: 73f2c169626066ce4370fe55fcc3bac5e0573ace
-threads: 4
+threads: 8
 # The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
 # proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
@@ -38,4 +38,4 @@ threads: 4
 # then deleted. Needs git, elan/lake, make and a C compiler; Linux
 # x86-64 only.
 build: make -C pancake checker_pool && rm -rf pancake/build/flapjack
-run: PNK_JOBS=4 scripts/arena-run.sh "$IN"
+run: PNK_JOBS=8 scripts/arena-run.sh "$IN"

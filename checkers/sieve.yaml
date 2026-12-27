@@ -35,7 +35,7 @@ description: |
     `mmap`, recursive duplicate-key rejection, no `serde`, no external
     preprocessor, and no subprocesses).
   - **Locality-aware parallel scheduler & standalone tooling**: `RelatedOrder` +
-    `AnyPlace` parallel verification across four worker threads (`-j 4`) over
+    `AnyPlace` parallel verification across eight worker threads (`-j 8`) over
     immutable `ProgramView` with exact declaration-order prefix visibility;
     outside the Arena, also supports standalone `.olean`/`.olean.private`/
     `.olean.server` and `--lazy-proofs` verification, `KPRF\x01` daemon mode,
@@ -54,11 +54,11 @@ language: rust
 url: https://github.com/goldbach-proofs-resources/sieve
 ref: main
 rev: 6f44ad4e91d8c3126489037e36c5b3e96ca23c8f
-threads: 4
+threads: 8
 build: |
   set -eu
   if command -v elan >/dev/null 2>&1; then
     elan run --install leanprover/lean4:v4.38.0-rc1 lean --print-prefix >/dev/null 2>&1 || true
   fi
   ELAN_TOOLCHAIN=leanprover/lean4:v4.38.0-rc1 bash scripts/arena_build.sh --train-init
-run: ./target/release/fast-lean-kernel --strict-arena -j 4 -- "$IN"
+run: ./target/release/fast-lean-kernel --strict-arena -j 8 -- "$IN"

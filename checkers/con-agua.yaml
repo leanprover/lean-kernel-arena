@@ -22,7 +22,7 @@ description: |
   a bug in the Lean compiler and runtime, in `rustc` and Aeneas, or in the
   x86 model, unless bugs in all three settings conspire.
 
-  It runs with four worker threads for the check phase, on raw `lean4export`
+  It runs with eight worker threads for the check phase, on raw `lean4export`
   NDJSON.  It exits with 0 on accept, 1 on a rejection and 2 on a decline, each
   with the reason con-ron would give, and with 3 when a resource runs out or an
   abort has no specific reason (it then claims nothing).  The theorem covers
@@ -35,6 +35,6 @@ verified: true
 url: https://github.com/leanprover/con-agua
 ref: master
 rev: 112d3ecc89f88bc586ffc09609fdf22b7566983b
-threads: 4
+threads: 8
 build: make
-run: ./checker --jobs=4 "$IN"
+run: ./checker --jobs=8 "$IN"

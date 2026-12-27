@@ -16,7 +16,7 @@ description: |
   invalid is rejected, one it cannot convert is declined. Pestka reads a
   theorem's proof from the Susz file only when the theorem is checked.
 
-  Declarations are checked on four workers, which take jobs from a queue
+  Declarations are checked on eight workers, which take jobs from a queue
   as they become free; each keeps what it finds from one declaration to the
   next, and declarations are grouped by namespace so that this is reused
   while still warm. A free variable is named by its type, value and how many
@@ -57,5 +57,5 @@ url: https://github.com/jasisz/pestka
 ref: main
 rev: f33cc41f07cfe2564ba770ed7c1d4ed4fe6a87ae
 build: bin/arena-build
-run: bin/arena-run "$IN" 4
-threads: 4
+run: bin/arena-run "$IN" 8
+threads: 8

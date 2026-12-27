@@ -6,5 +6,5 @@ url: https://github.com/sdiehl/nano-lean
 ref: v0.5.3
 rev: a9c8b009e1b8d67d33787ec212b6fae6ec881f55
 build: scripts/pgo.sh
-run: target/release/nl-fast -q -j 4 "$IN"
-threads: 4
+run: target/release/nl-fast -q -j 8 "$IN"
+threads: 8

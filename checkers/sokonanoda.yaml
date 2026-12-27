@@ -12,7 +12,7 @@ rev: 273cf2a279ca21e1800efc2bfa458030eae07bf5
 build: |
   RUSTFLAGS="-C target-cpu=native" cargo build --release
 run: |
-  target/release/sokonanoda --stdin --nat-extension --string-extension --axiom-allow-all --threads 4 < "$IN"
-threads: 4
+  target/release/sokonanoda --stdin --nat-extension --string-extension --axiom-allow-all --threads 8 < "$IN"
+threads: 8
 declines:
   - "bad-prelude/*"

@@ -1,7 +1,7 @@
 description: |
   A Lean kernel written in sed. Every kernel decision is a sed rule; the
   shell around it only starts sed and sorts files.
-  The export is turned into sed pages, one per node, and four sed processes
+  The export is turned into sed pages, one per node, and eight sed processes
   rewrite one line per declaration until it says ACCEPT or REJECT.
   It declines what it does not read or hold.
   On the Arena it runs on [sedes](https://github.com/jasisz/sedes), a sed
@@ -17,9 +17,9 @@ url: https://github.com/jasisz/sedno
 ref: v2.4.0
 rev: d28e664a1e2b8b45cc7c9c03336c054a5b2cd588
 version: "2.4.0"
-threads: 4
+threads: 8
 build: cargo install sedes-sed --version 0.5.0 --locked --root "$PWD/.sedes"
-run: SED="$PWD/.sedes/bin/sedes" bin/arena-run "$IN" 4
+run: SED="$PWD/.sedes/bin/sedes" bin/arena-run "$IN" 8
 timeout: 400
 declines:
   # the libraries beyond Init.Prelude
