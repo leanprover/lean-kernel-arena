@@ -87,6 +87,7 @@ REPO_URL = "https://github.com/leanprover/lean-kernel-arena"
 LANGUAGES = {
     "aver": ("Aver", "aver.svg"),
     "blood": ("Blood", "blood.svg"),
+    "c": ("C", "c.svg"),
     "cobol": ("COBOL", "cobol.svg"),
     # Alien logo by Conrad Barski, public domain: https://www.lisperati.com/logo.html
     "common-lisp": ("Common Lisp", "common-lisp.png"),

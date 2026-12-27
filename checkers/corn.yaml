@@ -1,0 +1,26 @@
+description: |
+  Corn is a kernel.
+  It uses an algorithm called Normalisation by Sheafification with Lazy Threshing and Hereditary Cultivation.
+  Roughly this includes putting the terms into Wheat-Head Normal Form and comparing grains modulo husks.
+  Some optimisations include seasonal harvesting, silos, and fibre bundling.
+language: c
+url: https://github.com/intgrah/corn
+ref: master
+rev: 791e034e606f0e4a8dc9b5b42db74ed7c6375305
+build: make pgo
+run: |
+  ./corn-pgo "$IN" 8 && exit 0
+  status=$?
+  [ "$status" -eq 101 ] || exit "$status"
+  jq -ne 'input.meta | .format.version == "3.2.0" and (.lean.version | startswith("4.38."))' "$IN" >/dev/null && exit 1
+  case $? in
+    1) exit 2 ;;
+    *) exit 3 ;;
+  esac
+threads: 8
+declines:
+  - "bad-prelude/*"
+  - cedar
+  - con-leche
+  - navier-stokes-euler
+  - reachability

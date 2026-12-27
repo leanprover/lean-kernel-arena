@@ -4,7 +4,7 @@ field of the checker YAML.
 
 Sources:
 
-* `cpp`, `csharp`, `fortran`, `haskell`, `java`, `julia`, `ocaml`, `python`,
+* `c`, `cpp`, `csharp`, `fortran`, `haskell`, `java`, `julia`, `ocaml`, `python`,
   `rust`, `scala`, `solidity`, `tex`: [Devicon](https://github.com/devicons/devicon) v2.16.0
   (MIT license), the `-original` variants.
 * `aver`: `docs/logo-mark-light.svg` from
