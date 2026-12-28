@@ -10,10 +10,10 @@ description: |
   enabling. Exit codes follow the arena convention: 0 accept, 1 reject,
   2 unsupported/limit (decline).
 language: rust
-version: "0.1.0"
+version: "0.1.2"
 url: https://github.com/wogikaze/AITP
 ref: main
-rev: 7606ef4474c8674187c6ce222af6f9a6baa4c7a5
+rev: 60549a06689434f1959f3c48cdb9c9a70838712e
 build: bash scripts/arena-build.sh
 run: ./target/arena-build/aitp "$IN"
 threads: 8
