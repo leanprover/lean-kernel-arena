@@ -19,9 +19,9 @@ description: |
   and axioms, and it alone rejects.
 
   Recursors must be exactly those that Lean generates. The declarations that
-  the kernels compute with natively (`Nat.add`, `String` and the like) must
-  be those of Lean's own library of 4.34 to 4.38, by a fingerprint of each and
-  of all that it rests on; the fingerprint is not a cryptographic hash.
+  Lean's kernel takes for its own by their names (`Nat.add`, `String`,
+  `outParam` and the like) must be those of Lean's own library of 4.34 to 4.38,
+  by 128 bits of a SHA-256 over each and all that it rests on.
   Lean refuses some numerals only for their size. Orleans's limit isn't exactly
   Lean's, so it accepts a few true equations between very large numbers that
   Lean refuses. Of exports of format 3.1 it accepts some true declarations that
@@ -36,10 +36,10 @@ description: |
 
   Orleans is written by AI agents under human guidance.
 language: rattle
-version: "2026-12-28.1"
+version: "2026-12-28.2"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: ece6885c3cc0203ae8a7a257b871cc743a062cb0
+rev: 0ef2d6aa98e2d49925d88d1cee73b3ecc97d2450
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
