@@ -22,9 +22,12 @@ description: |
   - **Unified single-value-domain `Val` engine**: bidirectional type checking
     (`check`/`infer`), weak-head reduction (`core`/`whnf`/`iota`/`Quot`),
     definitional equality (`eq`/`compute`), and inductive/quotient verification
-    executing in one hash-consed `Val` space with 16-byte `Memo[v]` slots,
-    compiled constant telescopes, bounded `CopyCache`, single-variable thunk
-    caching, flat `Heap::args`, and hybrid inline/heap-backed stack execution
+    executing in one hash-consed `Val` space with 32-byte `ValEntry` AoS slots,
+    64-byte cache-line-aligned 8-slot `Binding` environments, compiled constant
+    telescopes with `GroupFact` checked prefix caches, exact 16-byte
+    open-addressing `ReplaceTable`, 64-byte 3-way `CopyBucket3` `CopyCache`,
+    L2/L3 direct-mapped `const`/`reg1`/`reg2`/`reg36` and multi-hop projection
+    caches, flat `Heap::args`, and hybrid inline/heap-backed stack execution
     (verified under a `NATIVE_DEPTH_LIMIT=0` `force-iter` CI gate) so checks run
     on default OS thread stacks and WASM32 without requiring a 192 MiB worker
     stack.
@@ -53,7 +56,7 @@ description: |
 language: rust
 url: https://github.com/goldbach-proofs-resources/sieve
 ref: main
-rev: 6f44ad4e91d8c3126489037e36c5b3e96ca23c8f
+rev: a3f8d0a4ad393157aee963d2ae9670407a03860c
 threads: 8
 build: |
   set -eu
