@@ -11,7 +11,7 @@ version: "0.7.0"
 language: cpp
 url: https://github.com/ksmzzang2003/apex-lean
 ref: main
-rev: 09559474469e0bdfbdfd9d7fda67c334312a5217
+rev: aa18299136003f0e78880a24320a9779c1439fd5
 build: make
 run: ./apex-lean -j 8 "$IN"
 threads: 8
