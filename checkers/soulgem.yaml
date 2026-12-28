@@ -1,28 +1,24 @@
-version: "v0.2.4"
+version: "v0.2.5"
 description: |
   [**soulgem**](https://github.com/gonercat/soulgem) is a Lean checker with a
   Lean theorem about the bytes of its executable. When it accepts a file, each
   safe declaration of the file has a derivation in soulgem's type theory, and
-  no theorem without an `UNPROVED` line is stated as `∀ p : Prop, p`. The type
-  theory is a modified copy of
-  [metalean](https://github.com/intgrah/metalean)'s. The rules largely follow
-  Lean v4.38.0-rc2 and are a little wider; files in export format 3.1.0 get the
-  rules of the older versions that write them.
+  no theorem without an `UNPROVED` line is stated as `∀ p : Prop, p`. The rules
+  largely follow Lean v4.38.0-rc2 and are a little wider; files in export format
+  3.1.0 get the rules of Lean 4.26 to 4.37.
 
-  This theorem covers the whole run from the first instruction to the exit
+  This theorem covers the run from the first instruction to the exit
   code. This includes file reading, worker processes, and printed output. An
   accept is relative to the axioms of the file. `UNPROVED` lines name each constant
   that is unsafe or partial, or that needs an axiom outside the standard three.
 
-  The theorem assumes `∀ n, Upto n`: a sentence whose proof needs at most `n`
-  universes of sets is true. Lean proves this for each single numeral `n`.
   soulgem's descriptions of the x86-64 processor and of Linux are trusted. Lean's
   compiler and runtime are not trusted for the checker.
 language: lean
 verified: true
 url: https://github.com/gonercat/soulgem
-ref: v0.2.4
-rev: a57ca128673320e084fe394c6e9ed0bde9dcdf81
+ref: v0.2.5
+rev: 31be91f38ef539481fae63c11d6402224c9e0091
 build: python3 tools/rebuild.py
 threads: 8
 timeout: 300
