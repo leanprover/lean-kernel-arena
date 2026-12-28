@@ -1,0 +1,22 @@
+description: |
+  **kernel-x** - A greenfield Lean 4 kernel checker written in Rust,
+  designed from scratch around three ideas: symbolic pair programs with
+  F_ARG/F_CLEAN permanent flags (definitional-equality questions are
+  partially evaluated once and reused across contexts), local
+  normalization with session facts (binder naming by type and ordinal so
+  memoized facts are context-independent), and cache-resident worker
+  heaps with epoch resets. Expressions live in a packed 8-byte node
+  arena; a 2-bit-per-node flag bitmap records proven argument/clean
+  facts. Built-in Nat/String shortcuts activate only when the defining
+  declaration's structural hash matches the expected fingerprint, never
+  on name alone. Exit codes follow the arena convention: 0 accept,
+  1 reject, 2 decline. Work in progress; rev bumps land as correctness
+  gates improve.
+language: rust
+version: "0.1.0"
+url: https://github.com/ksmzzang2003/kernel-x
+ref: master
+rev: ea5c7e373959ebea841680fc7032d5473f179b57
+build: RUSTFLAGS="-Ctarget-cpu=native" cargo build --release
+run: ./target/release/kernel-x "$IN"
+threads: 1
