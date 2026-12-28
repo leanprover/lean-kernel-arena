@@ -1,0 +1,17 @@
+description: |
+  **apex-lean** - A high-performance C++20 Lean 4 proof checker using
+  stack-frame closure NbE with call-by-need lazy thunks, 32-byte
+  cache-aligned value cells, flat open-addressed hash-consing, DAG
+  memoization, a frequency-filtered definitional-equality cache, and
+  deferred spine comparison. Universe levels use syntactic Max/IMax
+  splitting with lazy residual case-splitting; Nat literals use
+  arbitrary-precision base-2^64 arithmetic. Exit codes follow the arena
+  convention: 0 accept, 1 reject, 2 decline.
+version: "0.7.0"
+language: cpp
+url: https://github.com/ksmzzang2003/apex-lean
+ref: main
+rev: 09559474469e0bdfbdfd9d7fda67c334312a5217
+build: make
+run: ./apex-lean -j 8 "$IN"
+threads: 8
