@@ -16,7 +16,7 @@ language: rust
 version: "0.1.0"
 url: https://github.com/ksmzzang2003/kernel-x
 ref: master
-rev: c397716d6b64fdc358ff19950e31dda276a6f36d
+rev: ebd49e9fb55afd5a3fc68c4f5866b383eb1aa38a
 build: RUSTFLAGS="-Ctarget-cpu=native" cargo build --release
 run: ./target/release/kernel-x "$IN"
 threads: 1
