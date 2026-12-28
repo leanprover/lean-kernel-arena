@@ -6,11 +6,11 @@ description: |
 
   The build installs the pinned Rust toolchain and the `wasm32-wasip1`
   standard library through rustup, local to the checkout.
-version: "b1c5c6f"
+version: "c6872b9"
 language: rust
 url: https://github.com/dmitrykorolev/kefir
 ref: main
-rev: b1c5c6f914f63ece694f7fd2178b4175ad4130a6
+rev: c6872b9d46423ae1b7c4e3d22aab07bb970e36c0
 build: |
   export RUSTUP_HOME="$PWD/.rustup" CARGO_HOME="$PWD/.cargo" RUSTUP_INIT_SKIP_PATH_CHECK=yes
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none

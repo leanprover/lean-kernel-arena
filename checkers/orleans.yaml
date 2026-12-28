@@ -6,11 +6,13 @@ description: |
   and older ones by those of Lean 4.37.
 
   The export is read by several threads into one flat store of terms, which
-  is then frozen and read by every worker without locks. An export of format
-  3.2 is checked by two kernels. The first evaluates terms to values that are
-  each stored once, and a worker keeps them from one declaration to the next.
-  Terms that differ only in which loose variables they read share evaluations.
-  It accepts a definition or theorem or gives it up, and never rejects one.
+  every worker reads without locks. While a large file still comes from the
+  disk, workers that would wait for it already check definitions and theorems
+  that have arrived. An export of format 3.2 is checked by two kernels. The
+  first evaluates terms to values that are each stored once, and a worker keeps
+  them from one declaration to the next. Terms that differ only in which loose
+  variables they read share evaluations. It accepts a definition or theorem or
+  gives it up, and never rejects one.
   The second is a port of Lean's own kernel, function by function, working by
   substitution on terms, with Lean's caches and from an empty state for each
   declaration. It decides all that the first gives up, checks inductive types
@@ -32,10 +34,10 @@ description: |
 
   Orleans is written by AI agents under human guidance.
 language: rattle
-version: "2026-12-27.2"
+version: "2026-12-27.3"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: 6957560aa5e6b66da2a521fc944f6dd0d5f791cb
+rev: cdbd67ecf93c8d05bbb3831e1ff94347e1de54a6
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
