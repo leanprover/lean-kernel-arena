@@ -8,15 +8,15 @@ description: |
   The export is read by several threads into one flat store of terms, which
   every worker reads without locks. While a large file still comes from the
   disk, workers that would wait for it already check definitions and theorems
-  that have arrived. An export of format 3.2 is checked by two kernels. The
-  first evaluates terms to values that are each stored once, and a worker keeps
-  them from one declaration to the next. Terms that differ only in which loose
+  that have arrived. Every export is checked by two kernels. The first
+  evaluates terms to values that are each stored once, and a worker keeps them
+  from one declaration to the next. Terms that differ only in which loose
   variables they read share evaluations. It accepts a definition or theorem or
   gives it up, and never rejects one.
   The second is a port of Lean's own kernel, function by function, working by
   substitution on terms, with Lean's caches and from an empty state for each
   declaration. It decides all that the first gives up, checks inductive types
-  and axioms, and it alone rejects. Older exports go to the second only.
+  and axioms, and it alone rejects.
 
   Recursors must be exactly those that Lean generates. The declarations that
   the kernels compute with natively (`Nat.add`, `String` and the like) must
@@ -24,7 +24,9 @@ description: |
   of all that it rests on; the fingerprint is not a cryptographic hash.
   Lean refuses some numerals only for their size. Orleans's limit isn't exactly
   Lean's, so it accepts a few true equations between very large numbers that
-  Lean refuses.
+  Lean refuses. Of exports of format 3.1 it accepts some true declarations that
+  Lean 4.37 refuses, for example where that Lean misses that two universe
+  levels are equal.
 
   The big-number arithmetic is proved by Rattle to have no overflow and no
   index out of bounds; the rest of the program is not proved yet. Orleans
@@ -34,10 +36,10 @@ description: |
 
   Orleans is written by AI agents under human guidance.
 language: rattle
-version: "2026-12-27.3"
+version: "2026-12-27.4"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: cdbd67ecf93c8d05bbb3831e1ff94347e1de54a6
+rev: a22effb46f7cefd258d917dedaf7850a37c9805b
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
