@@ -1,11 +1,7 @@
 description: |
-  **Diesis Largo** is a small, slow checker in C# with a proof of consistency in Lean.
+  **Diesis Largo** is a small checker in C# with a proof of consistency in Lean.
   It is not the kernel of [Diesis](https://github.com/michaelreaton/Diesis), and the
   proof says nothing about that one.
-
-  **How C# is verified in Lean:** a tool of ours, `diesis --model`, reads the compiled
-  code (IL) of each method and writes a Lean definition of what the method does, as
-  Aeneas does for Rust. The proofs are about these definitions.
 
   **What is proved:** every theorem that the reader hands over in a file that Largo
   accepts is stored by the check of
@@ -15,26 +11,30 @@ description: |
   **What the proof does not cover:** the reader of the export format, a few lines that
   hand its declarations over and print the answer, and the step from the compiled C# to
   the Lean model that the proof is about. That step is made by a program of ours. All
-  three are tested, not proved. .NET is trusted, and so is con-leche's assumption that
+  three are tested, not proved. Two conditions of that model, no array
+  used under two names and no shift to more than 2,147,483,584 bits, are explained and
+  not proved. .NET is trusted, and so is con-leche's assumption that
   there is a model of set theory.
-  [More](https://github.com/michaelreaton/Diesis/blob/478e9d91a85e4970d811c07d3901369392d5944a/proving/largo/README.md).
+  [More](https://github.com/michaelreaton/Diesis/blob/f3e34a5234d658d9e590e9bab4e423b3f224f0bd/proving/largo/README.md).
 
   **What comes from con-leche** (revision `ee811ae`, Apache-2.0): the rules and the proof
-  that they are consistent. Its check of a declaration runs here as data, 321 tables of
-  numbers. So this is no second opinion on con-leche's rules. Ours are the proved
-  translation into these tables, the machine in C# that runs them, and the proof that
-  its compiled code gives only what con-leche's check gives.
+  that they are consistent. Its check of a declaration runs here as data: 151,299
+  numbers, which Lean's kernel has compared with con-leche's functions. So this is no
+  second opinion on con-leche's rules. Ours are the translation into these numbers, the
+  machine in C# that runs them, and the proof that its compiled code gives only what
+  con-leche's check gives.
 
-  Largo is slow. It answers "declined" when a file needs more than 100 million steps
-  or has more values than that. This limit of its own is a count, not a time. The
-  Arena's time limits come on top, and they may stop slow tests before that.
+  The proof is about "accepted" only. "Rejected" carries none: mostly con-leche's check
+  says so, and in a few cases, such as a wrong projection, tested code of ours.
+  Largo is slower than checkers without a proof. The Arena's time limits stop it on some
+  of the large libraries and speed tests.
   Like con-leche, it accepts the three standard axioms and fixed forms of
   `Lean.trustCompiler`, `Lean.ofReduceNat` and `Lean.ofReduceBool`. It declines
   all others, except a `sorryAx` that nothing uses.
 language: csharp
 verified: true
 url: https://github.com/michaelreaton/Diesis
-rev: "478e9d91a85e4970d811c07d3901369392d5944a"
+rev: "f3e34a5234d658d9e590e9bab4e423b3f224f0bd"
 threads: 1
 # The Arena shell provides .NET 10. Use the SDK pinned in global.json,
 # checked against Microsoft's .NET 11 release metadata. Lean is not needed.
@@ -57,4 +57,4 @@ build: |
 run: |
   export DOTNET_ROOT="$PWD/.dotnet" DOTNET_CLI_HOME="$PWD/.dotnet-home"
   export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-  exec .dotnet/dotnet arena-bin/largo/Diesis.Largo.Checker.dll --facts 100000000 "$IN"
+  exec .dotnet/dotnet arena-bin/largo/Diesis.Largo.Checker.dll "$IN"
