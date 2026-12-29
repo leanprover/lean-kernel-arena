@@ -9,7 +9,7 @@ description: |
 language: cpp
 url: https://github.com/firstpair/pluplu
 ref: opus/reader
-rev: 108d253dad66d52518afe53e04ee5ec690e5d615
+rev: a7bdd7ef1c86f9804fa809a9a4996e8d229ef37d
 build: make pluplu
 run: ./pluplu -j 8 "$IN"
 threads: 8
