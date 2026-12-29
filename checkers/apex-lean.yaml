@@ -1,17 +1,16 @@
 description: |
-  **apex-lean** - A high-performance C++20 Lean 4 proof checker using
-  stack-frame closure NbE with call-by-need lazy thunks, 32-byte
-  cache-aligned value cells, flat open-addressed hash-consing, DAG
-  memoization, a frequency-filtered definitional-equality cache, and
-  deferred spine comparison. Universe levels use syntactic Max/IMax
-  splitting with lazy residual case-splitting; Nat literals use
-  arbitrary-precision base-2^64 arithmetic. Exit codes follow the arena
+  **aitp-binary** - A fork of AITP (Rust Lean 4 kernel checker) adding a
+  zero-copy binary format (.lbin, mmap-direct) with proof streaming via
+  persistent/proof partitioning, and verified native BitVec/UInt
+  operations (enabled only after definitional-equation checks, never by
+  name alone). Ingests lean4export NDJSON and susz, checks declarations
+  concurrently on up to 8 worker threads. Exit codes follow the arena
   convention: 0 accept, 1 reject, 2 decline.
-version: "0.8.0"
-language: cpp
-url: https://github.com/ksmzzang2003/apex-lean
-ref: main
-rev: eef0bf8d927576c5f94f33b9101e2b96a5d5226c
-build: make
-run: ./apex-lean -j 8 "$IN"
+language: rust
+version: "0.1.1"
+url: https://github.com/ksmzzang2003/aitp-binary
+ref: master
+rev: f8628ca60d658fa557ef5a669703fcecf32fdff7
+build: bash scripts/arena-build.sh
+run: ./target/arena-build/aitp "$IN"
 threads: 8
