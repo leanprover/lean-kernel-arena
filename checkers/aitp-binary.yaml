@@ -10,7 +10,7 @@ language: rust
 version: "0.1.1"
 url: https://github.com/ksmzzang2003/aitp-binary
 ref: master
-rev: 650cb674a4b5468bca10623e38a087b4ed01d2fe
+rev: f8628ca60d658fa557ef5a669703fcecf32fdff7
 build: bash scripts/arena-build.sh
 run: ./target/arena-build/aitp "$IN"
 threads: 8
