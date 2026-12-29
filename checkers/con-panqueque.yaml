@@ -28,8 +28,7 @@ description: |
 
   Here it runs with eight processes, which start to check while the input is
   still being read. Like con-leche, it declines (exit 2) a stream with an axiom
-  that con-leche does not support. It also declines a constant whose name is the
-  anonymous name.
+  that con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
 version: "0.2.0"
@@ -37,7 +36,7 @@ language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: new-machine
-rev: d7e86a07bd0c52164c2aca854305a4b7649c06ec
+rev: 2c1fdcfa90bbe3235b7028cde9ba3175292145f7
 threads: 8
 # The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
