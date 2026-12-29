@@ -1,18 +1,16 @@
 description: |
-  TitaniumLEAN is a single-threaded Lean 4 kernel checker. Its Lean specifications
-  lower to typed MLIR and LLVM. This entry uses a static x86-64 Linux build
-  and reads NDJSON exports one record at a time. Coverage is incomplete.
-  See the [supported features and limits](https://github.com/miolini/tlean/blob/736acf49f94be88af23f7f16edbb13e4525bf456/docs/NDJSON.md).
-version: "0.1.7 (736acf4)"
+  TitaniumLEAN is a single-threaded Lean 4 kernel checker. It builds from
+  Lean specifications through typed MLIR and LLVM 23 and reads NDJSON
+  exports one record at a time. Coverage is incomplete.
+  See the [supported features and limits](https://github.com/miolini/tlean/blob/d10d76db0550212ae4aceac8bbe62baf309ed0bf/docs/NDJSON.md).
+version: "0.1.7 (d10d76d)"
 language: lean
 threads: 1
 url: https://github.com/miolini/tlean
-ref: arena-736acf4
-rev: "736acf49f94be88af23f7f16edbb13e4525bf456"
+ref: main
+rev: "d10d76db0550212ae4aceac8bbe62baf309ed0bf"
 build: |
   set -eu
-  curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 \
-    -o sentientwave-tlean https://github.com/miolini/tlean/releases/download/arena-736acf4/sentientwave-tlean-linux-x86_64
-  echo 'e6848561efeac04486d025e92afd1f936ac9df6d1e45b70e05c76a878ea19be4  sentientwave-tlean' | sha256sum -c -
-  chmod +x sentientwave-tlean
-run: exec ./sentientwave-tlean --check-export "$IN"
+  nix develop --no-write-lock-file -c make build
+  ./build/tlean --self-test
+run: exec ./build/tlean --check-export "$IN"
