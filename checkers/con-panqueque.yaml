@@ -21,7 +21,7 @@ description: |
   a model in set theory in which no constant has type `False`. The set theory is
   ZFC with an increasing sequence of inaccessible cardinals. The proofs have no
   `sorry` and use the three standard axioms. They rest on
-  [stated assumptions](https://github.com/flamingoponderado/con-panqueque/blob/new-machine/README.md#what-acceptance-means-consistency),
+  [stated assumptions](https://github.com/flamingoponderado/con-panqueque/blob/main/README.md#what-acceptance-means-consistency),
   among them the C runtime (loading the input, memory, the process pool), the
   assembler and linker, and the model of x86-64. Nobody has reviewed the proofs
   yet. They do not cover the converse: a valid input may be declined or rejected.
@@ -35,8 +35,8 @@ version: "0.2.0"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
-ref: new-machine
-rev: 2c1fdcfa90bbe3235b7028cde9ba3175292145f7
+ref: main
+rev: 367ae060d26e5ffa9b248a644d110f6411789c1c
 threads: 8
 # The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
