@@ -1,0 +1,41 @@
+language: c
+description: |
+  This checker runs Lean's typing and computation rules as a program
+  in the Transform calculus. CeTTa compiles the program from a
+  [language definition](https://github.com/zariuq/CeTTa/tree/0bf90e0fc70da0155401248c8b142c479c018bd4/langdef/lean).
+  A MeTTa driver reads the export and submits each declaration to the
+  compiled rules. The native Lean kernel is never called.
+
+  [Change one inference](https://github.com/zariuq/CeTTa/blob/0bf90e0fc70da0155401248c8b142c479c018bd4/docs/proofs/definition/README.md)
+  to see how it affects two proofs. This entry uses the same open axiom
+  policy as `cetta`. It can return an undecided result when search
+  cannot establish a verdict.
+
+  The configuration skips eight libraries and `perf/grind-ring-5`
+  because we expect them to exceed the Arena time limits.
+
+  CeTTa is written by AI agents (Claude, Gemini, Codex and Kimi) under
+  human guidance.
+url: https://github.com/zariuq/CeTTa.git
+ref: "lean-arena"
+rev: "0bf90e0fc70da0155401248c8b142c479c018bd4"
+build: make -j4 BUILD=core ENABLE_LIB_PROLOG=0 ENABLE_HTTP=0 cetta runtime/checkers/lean.tcalc
+run: |
+  rc=0
+  result=$(./cetta --no-results --lang petta tools/check_lean_export.metta --reader json --compact-input --policy open runtime/checkers/lean.tcalc "$IN") || rc=$?
+  printf '%s\n' "$result"
+  case "$rc:$result" in
+    '0:(Checked (Stated '*|'1:(Checked (Refused '*|'2:(Checked (Undecided '*|'2:(Checked (Declined '*) exit "$rc" ;;
+    *) exit 3 ;;
+  esac
+declines:
+  # expected to exceed the time limits
+  - cedar
+  - con-leche
+  - cslib
+  - init
+  - mathlib
+  - navier-stokes-euler
+  - perf/grind-ring-5
+  - reachability
+  - std

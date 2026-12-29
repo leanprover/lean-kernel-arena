@@ -1,0 +1,21 @@
+language: c
+description: |
+  [CeTTa](https://github.com/zariuq/CeTTa/tree/lean-arena) checks Lean 4
+  exports with a native C kernel. Up to eight workers check independent
+  declarations in parallel against a read-only prefix of the environment.
+  The kernel reconstructs recursor rules from inductive declarations.
+
+  This entry accepts export formats 3.1.0 and 3.2.0. It permits additional
+  axioms declared in the file and checks the standard statements of
+  `propext`, `Quot.sound` and `Classical.choice`. The
+  [proof guide](https://github.com/zariuq/CeTTa/blob/lean-arena/docs/proofs/README.md)
+  includes a small example and instructions for exporting MM0 proofs.
+
+  CeTTa is written by AI agents (Claude, Gemini, Codex and Kimi) under
+  human guidance.
+threads: 8
+url: https://github.com/zariuq/CeTTa.git
+ref: "lean-arena"
+rev: "0bf90e0fc70da0155401248c8b142c479c018bd4"
+build: make -j4 cetta-lean
+run: ./cetta-lean --profile open -j 8 "$IN"
