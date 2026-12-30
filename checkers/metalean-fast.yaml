@@ -1,0 +1,18 @@
+description: |
+  [Metalean Fast](https://github.com/intgrah/metalean) checks Lean declarations
+  in parallel. Its soundness theorem states that the resulting environment
+  represents a well-formed environment in Metalean's formalization of Lean's
+  type theory.
+language: lean
+verified: true
+url: https://github.com/intgrah/metalean
+ref: master
+rev: "6afdbcef5e5ebdeb43de9dc63a54d889480d9ece"
+build: lake exe cache get Main.lean && lake build metalean
+threads: 8
+run: .lake/build/bin/metalean fast --jobs=8 "$IN"
+declines:
+  - cedar
+  - con-leche
+  - navier-stokes-euler
+  - reachability
