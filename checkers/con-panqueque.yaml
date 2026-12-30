@@ -34,16 +34,16 @@ description: |
   that con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "0.2.1"
+version: "0.2.2"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: 8b7a908a33d52cd3528b3fde14b6f75249b269d4
+rev: f132521e092e73850ab87c5f618768f9e328a12b
 threads: 8
 # The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
 # links the C runtime; the clone (about 9 GB when built) is then deleted. Needs
 # git, elan/lake, make, Python 3 and a C compiler; Linux x86-64 only.
-build: make -C pancake/nm && rm -rf pancake/nm/build/flapjack
-run: NM_JOBS=8 pancake/nm/arena-run.sh "$IN"
+build: make -C pancake checker_pool && rm -rf pancake/build/flapjack
+run: PNK_JOBS=8 scripts/arena-run.sh "$IN"
