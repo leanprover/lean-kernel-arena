@@ -1,0 +1,19 @@
+description: |
+  Proof of `False` from a recursor of a mutual block that has no minor premises.
+
+  The export declares the mutual types
+  ```
+  inductive X : Type | x
+  inductive Y : Type | y : X → Y
+  ```
+  `Y.rec` has its two minor premises, but `X.rec` is stated without any:
+  ```
+  X.rec : {motive_1 : X → Prop} → {motive_2 : Y → Prop} → (t : X) → motive_1 t
+  theorem boom : ∀ P : Prop, P := fun P => @X.rec (fun _ => P) (fun _ => P) X.x
+  ```
+  Both types eliminate only into `Prop` (`hasLargeElim` is false), so neither recursor needs computation rules.  Each should have two minor premises.  A checker that derives its own recursors rejects `boom`, because `X.x` is supplied where a proof of `P` is required.
+
+  bean (`8182af8`) and mean (`857126a`) accepted this export, because they did not compare the type of a recursor with more than one motive with the expected one ([mean-bean#2](https://github.com/paul-snively/mean-bean/issues/2)).
+# Hand-written export file: `lean4export` cannot produce it, since Lean generates the recursors itself.
+file: tests/bugs/mutual-rec-no-minors.ndjson
+outcome: reject
