@@ -15,10 +15,10 @@ description: |
 
   LeanOx is written by AI agents under human guidance.
 language: ocaml
-version: "2026-12-28"
+version: "2026-12-29"
 url: https://github.com/querygraph/leanox
 ref: main
-rev: 424fe854d3d6ff2cc738fce602ad6187896ddf0b
+rev: 8c67149120dd33f55d077ad2548e12d33ce6b6e2
 build: sh tools/arena-build.sh
 run: ./leanox check -j 8 "$IN"
 threads: 8

@@ -15,10 +15,10 @@ description: |
 
   BLean is written by AI agents under human guidance.
 language: blood
-version: "2026-12-28.4"
+version: "2026-12-29.1"
 url: https://github.com/querygraph/blean
 ref: arena-next
-rev: 1c10545890efc0ad36bb1069b9cea231a6fef2d1
+rev: e9a2bf880465e8afc15d3af4238d7e4870863145
 build: sh tools/arena-build.sh
 run: ./blean native -j 8 "$IN"
 threads: 8
