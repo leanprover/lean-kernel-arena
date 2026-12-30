@@ -18,7 +18,7 @@ language: ocaml
 version: "2026-12-30"
 url: https://github.com/querygraph/leanox
 ref: main
-rev: f5252ee55ad825c4b79447939fdd167b2a04926e
+rev: 7beb6b6437f9ebb17893f691aada0b1e12d4f926
 build: sh tools/arena-build.sh
 run: ./leanox check -j 8 "$IN"
 threads: 8
