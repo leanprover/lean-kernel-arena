@@ -1,0 +1,15 @@
+description: |
+  **[leaner](https://github.com/CarterT27/leaner-public)** is a parallel checker for Lean exports in formats
+  3.1 and 3.2, written in [Blood](https://blood-lang.org/).
+
+  A fast engine evaluates terms to hash-consed values and checks most declarations. It may only accept:
+  whatever it cannot settle goes to a type checker that decides from scratch.
+  Inductive types and recursors are checked against ones that it builds itself.
+language: blood
+version: "0.1.0"
+url: https://github.com/CarterT27/leaner-public
+ref: main
+rev: 581c837cb704b319b315b5e938be96c88f0b1ae7
+build: bash ./arena-build.sh
+run: ulimit -s 131072; exec ./leaner check "$IN" --threads 8 --whole --max-depth 20000 --allow-all-axioms
+threads: 8
