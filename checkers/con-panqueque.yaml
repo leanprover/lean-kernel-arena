@@ -1,41 +1,49 @@
 description: |
-  [**con-panqueque**](https://github.com/flamingoponderado/con-panqueque) is
-  [con-leche](https://github.com/leanprover/con-leche) ported to
-  [Pancake](https://cakeml.org/pancake), the low-level language of the CakeML
-  project, following [con-ron](https://github.com/leanprover/con-ron)'s design
-  (hash-consed terms named by handles, a persistent tier for the environment
-  and a scratch tier per declaration).
+  [**con-panqueque**](https://github.com/flamingoponderado/con-panqueque) is a
+  checker written in [Pancake](https://cakeml.org/pancake), the low-level
+  language of the CakeML project, and verified in Lean down to the compiled
+  x86-64 machine code.
 
-  The checker is a Pancake program written and verified in Lean, using
-  [Flapjack](https://github.com/flamingoponderado/flapjack)'s Lean model of
-  Pancake's semantics. The theorem `main_pipeline_pool` states that if the
-  program accepts an input, con-leche's frontend parses it and con-leche's
-  pure checker accepts it, so con-leche's consistency theorem (no accepted
-  proof of `False`) carries over. The program is compiled with Flapjack's
-  Pancake compiler, which has its own correctness proof in Lean. The result
-  rests on [stated assumptions](https://github.com/flamingoponderado/con-panqueque/blob/main/docs/SOUNDNESS.md):
-  that the two proofs fit together, a small C harness (input, memory mapping,
-  the process pool) and Lean's runtime hashes. It does not cover the converse:
-  a rejection may mean an unsupported feature or an exhausted resource.
+  Since version 0.2.0 it has a new core: an environment machine over
+  hash-consed terms, with closures instead of substitution and memo tables kept
+  across declarations. Much of this design was learned from
+  [leap](https://github.com/zksecurity/leap); no code was copied. The
+  set-theoretic model and the specification of the parser come from
+  [con-leche](https://github.com/leanprover/con-leche), whose checking rules the
+  proof uses with
+  [some changes](https://github.com/flamingoponderado/con-leche/tree/con-panqueque).
 
-  Here it runs with four worker processes: one shared front end, then a fork,
-  with each process checking the records it claims off a shared counter.
-  Like con-leche and con-ron, it declines (exit 2) a stream with an axiom
-  con-leche does not support.
+  The main theorems have the form of con-leche's `main_json_model` and
+  `main_no_False`, but they are about the machine code that
+  [Flapjack](https://github.com/flamingoponderado/flapjack)'s verified Pancake
+  compiler returns for the program, the `lean4export` reader included. If it
+  accepts a file, con-leche's reader reads that file as records that have a model
+  in every set theory (`IsModel`, con-leche's definition), and the file declares
+  no theorem of type `False`. They are proved for one process (`mach_json_model`,
+  `mach_no_False`) and for a pool of processes, as here (`mach_pool_json_model`,
+  `mach_pool_no_False`). The set theory is ZFC with an increasing sequence of
+  inaccessible cardinals. The proofs have no `sorry` and use the three standard
+  axioms. They rest on
+  [stated assumptions](https://github.com/flamingoponderado/con-panqueque/blob/main/docs/SOUNDNESS.md#the-new-core),
+  among them the C runtime (loading the input, memory, the process pool), the
+  assembler and linker, and the model of x86-64. Nobody has reviewed the proofs
+  yet. They do not cover the converse: a valid input may be declined or rejected.
+
+  Here it runs with eight processes, which start to check while the input is
+  still being read. Like con-leche, it declines (exit 2) a stream with an axiom
+  that con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "0.1.2"
+version: "0.2.2"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: 73f2c169626066ce4370fe55fcc3bac5e0573ace
+rev: f132521e092e73850ab87c5f618768f9e328a12b
 threads: 8
-# The emitted Pancake program (pancake/checker_pool.pnk) is checked in, so the
-# proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
+# The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
-# links the C harness; the clone (about 9 GB when built) is
-# then deleted. Needs git, elan/lake, make and a C compiler; Linux
-# x86-64 only.
+# links the C runtime; the clone (about 9 GB when built) is then deleted. Needs
+# git, elan/lake, make, Python 3 and a C compiler; Linux x86-64 only.
 build: make -C pancake checker_pool && rm -rf pancake/build/flapjack
 run: PNK_JOBS=8 scripts/arena-run.sh "$IN"
