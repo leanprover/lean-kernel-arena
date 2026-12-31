@@ -11,8 +11,10 @@ description: |
   that have arrived. Every export is checked by two kernels. The first
   evaluates terms to values that are each stored once, and a worker keeps them
   from one declaration to the next. Terms that differ only in which loose
-  variables they read share evaluations. It accepts a definition or theorem or
-  gives it up, and never rejects one.
+  variables they read share evaluations. Where a proof runs a program, it finds
+  the program's states and steps from one to the next, and doesn't make a value
+  for each step. It accepts a definition or theorem or gives it up, and never
+  rejects one.
   The second is a port of Lean's own kernel, function by function, working by
   substitution on terms, with Lean's caches and from an empty state for each
   declaration. It decides all that the first gives up, checks inductive types
@@ -38,10 +40,10 @@ description: |
 
   Orleans is written by AI agents under human guidance.
 language: rattle
-version: "2026-12-29.1"
+version: "2026-12-30.1"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: 51edb4022badd21d51a1857b65440f6aafde8d6f
+rev: c928f07b52e0d9b49db7e6d9d053840a24236e39
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
