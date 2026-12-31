@@ -40,10 +40,10 @@ description: |
 
   Orleans is written by AI agents under human guidance.
 language: rattle
-version: "2026-12-30.1"
+version: "2026-12-31.1"
 url: https://github.com/querygraph/orleans
 ref: main
-rev: c928f07b52e0d9b49db7e6d9d053840a24236e39
+rev: 2a501f2824433749481d142d8c7f271c12ac3201
 build: sh tools/arena-build.sh
 run: ./orleans check "$IN" 8 --lean=format
 threads: 8
