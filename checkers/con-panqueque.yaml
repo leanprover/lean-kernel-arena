@@ -26,7 +26,7 @@ description: |
   `mach_pool_no_False`). The set theory is ZFC with an increasing sequence of
   inaccessible cardinals. The proofs have no `sorry` and use the three standard
   axioms. They rest on
-  [stated assumptions](https://github.com/flamingoponderado/con-panqueque/blob/main/docs/SOUNDNESS.md#the-new-core),
+  [stated assumptions](https://github.com/flamingoponderado/con-panqueque/blob/main/docs/SOUNDNESS.md),
   among them the C runtime (loading the input, memory, the process pool), the
   assembler and linker, and the model of x86-64. Nobody has reviewed the proofs
   yet. They do not cover the converse: a valid input may be declined or rejected.
@@ -36,12 +36,12 @@ description: |
   that con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "0.2.3"
+version: "0.2.4"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: a9b0ed27e73a5e85fde8a702f6a5cc9f721eae6b
+rev: 0e2c547c0d00b31b89c4210912cedbe4b13c1f94
 threads: 8
 # The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
