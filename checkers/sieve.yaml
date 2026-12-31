@@ -19,30 +19,32 @@ description: |
 
   Key architectural components:
 
-  - **Unified single-value-domain `Val` engine**: bidirectional type checking
-    (`check`/`infer`), weak-head reduction (`core`/`whnf`/`iota`/`Quot`),
-    definitional equality (`eq`/`compute`), and inductive/quotient verification
-    executing in one hash-consed `Val` space with 32-byte `ValEntry` AoS slots,
-    64-byte cache-line-aligned 8-slot `Binding` environments, compiled constant
-    telescopes with `GroupFact` checked prefix caches, exact 16-byte
-    open-addressing `ReplaceTable`, 64-byte 3-way `CopyBucket3` `CopyCache`,
-    L2/L3 direct-mapped `const`/`reg1`/`reg2`/`reg36` and multi-hop projection
-    caches, flat `Heap::args`, and hybrid inline/heap-backed stack execution
+  - **Two-Ring pure-safe `Val` engine (`tcb_core` / `accel_vm`)**: physical
+    separation between the minimal Ring 0 `Val`-domain type checker
+    (`check`/`infer`/`whnf`/`iota`/`Quot`/`eq`, verified standalone under a
+    `--no-default-features --features minimal-tcb` CI gate) and Ring 1
+    accelerators — compiled constant telescopes with `GroupFact` prefix caches,
+    `head_ret_cache`, `SharedCodeStore`, AST-only `PlanVm`/`CasesVm`/`quick_ind`,
+    exact 16-byte `ReplaceTable`, 64-byte 3-way `CopyBucket3` `CopyCache`,
+    L2/L3 direct-mapped `const`/`reg1`/`reg2`/`reg36` caches, Template VM
+    self/double-rec fusion & v320 `String`/`ByteArray`/vectorized `BigNatSlab`
+    compute acceleration, and hybrid inline/heap-backed stack execution
     (verified under a `NATIVE_DEPTH_LIMIT=0` `force-iter` CI gate) so checks run
     on default OS thread stacks and WASM32 without requiring a 192 MiB worker
     stack.
-  - **Direct streaming NDJSON loader**: parses raw `lean4export` v3.1.0/v3.2.0
-    NDJSON directly into an immutable `OwnedProgram` (`DirectCold` cold storage
-    + compact 8-byte hot `SrcExpr` view with transparent `MData` stripping and
-    dense `by_name` lookup) via a bounded streaming regular-file reader (zero
-    `mmap`, recursive duplicate-key rejection, no `serde`, no external
-    preprocessor, and no subprocesses).
-  - **Locality-aware parallel scheduler & standalone tooling**: `RelatedOrder` +
-    `AnyPlace` parallel verification across eight worker threads (`-j 8`) over
-    immutable `ProgramView` with exact declaration-order prefix visibility;
-    outside the Arena, also supports standalone `.olean`/`.olean.private`/
-    `.olean.server` and `--lazy-proofs` verification, `KPRF\x01` daemon mode,
-    `FLKSNAP\x01`/`v2` snapshots, and Linux Landlock/seccomp containment.
+  - **Unified direct streaming NDJSON loader**: parses raw `lean4export`
+    v3.1.0/v3.2.0 NDJSON directly into a canonical `ExprStore`-backed
+    `DirectProgram` (12-byte `SrcNode` hot storage with transparent `MData`
+    stripping, SWAR app/name decoding, and dense `by_name` lookup) via a bounded
+    streaming regular-file reader (zero `mmap`, recursive duplicate-key
+    rejection, no `serde`, no external preprocessor, and no subprocesses).
+  - **Locality-aware parallel scheduler & standalone tooling**: builtin-only
+    `compute_pin_end` + `RelatedOrder` / `AnyPlace` parallel verification across
+    eight worker threads (`-j 8`) over immutable `ProgramView` with exact
+    declaration-order prefix visibility; outside the Arena, also supports
+    standalone `.olean`/`.olean.private`/`.olean.server` and `--lazy-proofs`
+    verification, `KPRF\x01` daemon mode, `FLKSNAP\x01`/`v2` snapshots, and
+    Linux Landlock/seccomp containment.
 
   The build uses `-C target-cpu=native` with LLVM profile-guided optimization
   trained solely on Lean `v4.38.0-rc1`'s standard `Init` and `Std` modules
@@ -56,7 +58,7 @@ description: |
 language: rust
 url: https://github.com/goldbach-proofs-resources/sieve
 ref: main
-rev: a3f8d0a4ad393157aee963d2ae9670407a03860c
+rev: 96b03aa7ef23be282617043bf49757ac8716d134
 threads: 8
 build: |
   set -eu

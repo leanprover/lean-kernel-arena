@@ -49,13 +49,13 @@ description: |
   comparison, eta for partial applications and unit-like types.
 
   The build installs `susz` 0.8.1 and the Aver release pinned in
-  `.aver-version` (0.39.0) from crates.io, and builds Pestka with a profile from
+  `.aver-version` (0.40.1) from crates.io, and builds Pestka with a profile from
   checking `Init`.
 language: aver
-version: "0.4.1"
+version: "0.4.2"
 url: https://github.com/jasisz/pestka
 ref: main
-rev: f33cc41f07cfe2564ba770ed7c1d4ed4fe6a87ae
+rev: 5e44401fdafbfda311f7bca7c9b2277d2917e409
 build: bin/arena-build
 run: bin/arena-run "$IN" 8
 threads: 8
