@@ -7,7 +7,9 @@ description: |
   Since version 0.2.0 it has a new core: an environment machine over
   hash-consed terms, with closures instead of substitution and memo tables kept
   across declarations. Much of this design was learned from
-  [leap](https://github.com/zksecurity/leap); no code was copied. The
+  [leap](https://github.com/zksecurity/leap), and since version 0.2.3 from
+  [doppio](https://github.com/leanprover/doppio) (a machine for weak head normal
+  forms that leaves arguments unevaluated); no code was copied. The
   set-theoretic model and the specification of the parser come from
   [con-leche](https://github.com/leanprover/con-leche), whose checking rules the
   proof uses with
@@ -34,12 +36,12 @@ description: |
   that con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "0.2.2"
+version: "0.2.3"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: f132521e092e73850ab87c5f618768f9e328a12b
+rev: a9b0ed27e73a5e85fde8a702f6a5cc9f721eae6b
 threads: 8
 # The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
