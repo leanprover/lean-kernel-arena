@@ -4,11 +4,12 @@ description: |
   closures, bounded recomputation of large naturals and parallel scheduling
   based on expression counts. It checks every declaration, allows typed
   axioms for the Arena and rechecks inconclusive fast results by substitution.
-version: "7dcca38378cc"
+  The build profiles a fixed export from the project's Golden.lean tests.
+version: "5bae479db033"
 language: blood
 url: https://github.com/kimjooyoon/blood-lean
 ref: main
-rev: 7dcca38378cc3c7acce8625c9ece306f94be1681
-build: sh bench/arena/build.sh
-run: exec .build/blood-lean-arena "$IN"
+rev: 5bae479db033831b308dda58f6b5b9c97d242f6e
+build: sh bench/arena/build.sh pgo
+run: exec .build/round/arena "$IN"
 threads: 8
