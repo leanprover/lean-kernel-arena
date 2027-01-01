@@ -1,0 +1,17 @@
+description: |
+  Proof of `False` from a prelude whose `List.utf8Encode` returns no bytes for
+  every list. `String.ofList` itself is the usual one and calls it.
+
+  The literal `"a"` has one byte, but `String.ofList [Char.ofNat 97]` unfolds to
+  a string without any. A checker that takes the two for equal, because it knows
+  `String.ofList` by name or checks only that it calls `List.utf8Encode`, moves
+  the length of the one to the other and accepts `False`.
+
+  The official kernel (v4.38.0-rc1) rejects it. Without the last theorem, it
+  accepts the file. No axioms are used.
+
+  bean and mean (`8182af8`) accept, see
+  [paul-snively/mean-bean#4](https://github.com/paul-snively/mean-bean/issues/4).
+# Hand-written export file (format 3.2.0, Lean v4.38.0-rc1 header)
+file: tests/bad-prelude/forged-list-utf8encode-false.ndjson
+outcome: reject
