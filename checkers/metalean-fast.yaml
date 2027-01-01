@@ -1,13 +1,26 @@
 description: |
-  [Metalean Fast](https://github.com/intgrah/metalean) checks Lean declarations
-  in parallel. Its soundness theorem states that the resulting environment
-  represents a well-formed environment in Metalean's formalization of Lean's
-  type theory.
+  [Metalean](https://github.com/intgrah/metalean) is a verified typechecker.
+  This is the faster of two reference checkers, that works in parallel.
+  It is sound wrt Metalean's formalisation of Lean's type theory,
+  but doesn't guarantee termination and completeness, unlike the other checker.
+
+  In the metatheory we prove a strong set of theorems, namely injectivity, normalisation
+  and consistency. This is in contrast to other checkers like Con-Leche which may
+  only guarantee a set-theoretic model. A set-theoretic model could equate `Nat` with `Int`, for example.
+
+  The fast checker could be trivially terminating and complete by using fuel and
+  falling back to pure normalisation, but that's besides the point.
+
+  There are some foundational discrepancies with Lean's type theory with regards to
+  Lean's treatment of nested inductives, but they shouldn't affect most things.
+  Of course by using this checker you are still trusting the frontend (which has
+  known issues), the Lean compiler, etc.
+
 language: lean
 verified: true
 url: https://github.com/intgrah/metalean
 ref: master
-rev: "6afdbcef5e5ebdeb43de9dc63a54d889480d9ece"
+rev: "341774182e1cd5ca6e7abdde779d501899b3fbe2"
 build: lake exe cache get Main.lean && lake build metalean
 threads: 8
 run: .lake/build/bin/metalean fast --jobs=8 "$IN"
