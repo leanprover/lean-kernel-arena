@@ -11,30 +11,33 @@ description: |
   **What the proof does not cover:** the reader of the export format, a few lines that
   hand its declarations over and print the answer, and the step from the compiled C# to
   the Lean model that the proof is about. That step is made by a program of ours. All
-  three are tested, not proved. Two conditions of that model, no array
-  used under two names and no shift to more than 2,147,483,584 bits, are explained and
-  not proved. .NET is trusted, and so is con-leche's assumption that
-  there is a model of set theory.
-  [More](https://github.com/michaelreaton/Diesis/blob/f3e34a5234d658d9e590e9bab4e423b3f224f0bd/proving/largo/README.md).
+  three are tested, not proved. One condition of that model is explained and not proved:
+  no shift makes a number of more than 2,147,483,584 bits. The machine looks at that
+  before each shift. .NET is trusted, and so is con-leche's assumption that there is a
+  model of set theory.
+  [More](https://github.com/michaelreaton/Diesis/blob/b22d5cb21bee82ac790ebbc23aaca4247b1be3ba/proving/largo/README.md).
 
   **What comes from con-leche** (revision `ee811ae`, Apache-2.0): the rules and the proof
-  that they are consistent. Its check of a declaration runs here as data: 151,299
+  that they are consistent. Its check of a declaration runs here as data: 160,367
   numbers, which Lean's kernel has compared with con-leche's functions. So this is no
   second opinion on con-leche's rules. Ours are the translation into these numbers, the
   machine in C# that runs them, and the proof that its compiled code gives only what
   con-leche's check gives.
 
+  **What makes it fast:** for most definitions and theorems a search without any proof
+  looks for the steps, and small methods in C# check each step. It is proved that these
+  methods only make facts that hold by con-leche's rules. Where the search finds no way,
+  the numbers check the declaration alone. The search never rejects anything.
+
   The proof is about "accepted" only. "Rejected" carries none: mostly con-leche's check
   says so, and in a few cases, such as a wrong projection, tested code of ours.
-  Largo is slower than checkers without a proof. The Arena's time limits stop it on some
-  of the large libraries and speed tests.
   Like con-leche, it accepts the three standard axioms and fixed forms of
   `Lean.trustCompiler`, `Lean.ofReduceNat` and `Lean.ofReduceBool`. It declines
   all others, except a `sorryAx` that nothing uses.
 language: csharp
 verified: true
 url: https://github.com/michaelreaton/Diesis
-rev: "f3e34a5234d658d9e590e9bab4e423b3f224f0bd"
+rev: "b22d5cb21bee82ac790ebbc23aaca4247b1be3ba"
 threads: 1
 # The Arena shell provides .NET 10. Use the SDK pinned in global.json,
 # checked against Microsoft's .NET 11 release metadata. Lean is not needed.
@@ -57,4 +60,6 @@ build: |
 run: |
   export DOTNET_ROOT="$PWD/.dotnet" DOTNET_CLI_HOME="$PWD/.dotnet-home"
   export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+  # At most 14.5 GB of objects, so that .NET collects in time.
+  export DOTNET_GCHeapHardLimit=0x3A0000000
   exec .dotnet/dotnet arena-bin/largo/Diesis.Largo.Checker.dll "$IN"
