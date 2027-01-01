@@ -1,0 +1,19 @@
+description: |
+  String literals at the ends of the ranges that UTF-8 encodes with one, two,
+  three and four bytes (U+007F, U+0080, U+07FF, U+0800, U+FFFF, U+10000,
+  U+10FFFF), next to the surrogates (U+D7FF, U+E000), empty, and with a NUL
+  character, each against `String.ofList` of its code points.
+
+  `bugs/str-lit-utf8` has one character from the middle of each range, and
+  `other/str-nul` is a false statement about a NUL character.
+leanfile: tests/other/str-lit-boundaries.lean
+export-decls:
+  - strEmpty
+  - strOneByte
+  - strTwoBytes
+  - strThreeBytes
+  - strNextToSurrogates
+  - strFourBytes
+  - strNul
+  - strNulSize
+outcome: accept

@@ -1,0 +1,19 @@
+description: |
+  A proof by SAT certificate, checked by the kernel alone:
+
+      checkProof cnf (steps ++ lastStep) = true := by decide +kernel
+
+  `cnf` says that 6 pigeons fit into 5 holes (81 clauses), and `steps ++ lastStep` is
+  CaDiCaL's LRAT refutation of it, with 156 added clauses and 2042 hints.
+  `checkProof` keeps the clauses in a binary trie, by number, and the literals
+  that are false in a step as the bits of one number.
+
+  This is what the kernel does in a proof by reflection that avoids
+  `native_decide`: many lookups in a data structure that changes as the
+  evaluation goes on, small matches, and `Nat.land`, `Nat.lor`, `Nat.xor`, `Nat.shiftLeft` and
+  `Nat.shiftRight` on small literals.
+leanfile: tests/perf/sat-certificate.lean
+export-decls: ["satCertificate"]
+outcome: accept
+compare-perf: true
+timeout: 60

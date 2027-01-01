@@ -1,0 +1,11 @@
+description: |
+  As `perf/sat-certificate`, but the last step of the certificate lacks its last
+  hint, so that it reaches no conflict and `checkProof` returns `false`. The file
+  still claims `true`, with the proof `Eq.refl true`.
+
+  A checker has to evaluate all of the certificate to see this. The source
+  file proves that the value is `false`.
+leanfile: tests/perf/sat-certificate.lean
+export-decls: ["satCertificateBad"]
+outcome: reject
+timeout: 60
