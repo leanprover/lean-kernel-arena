@@ -12,12 +12,12 @@ description: |
   This kernel alone decides every test. Diesis also has a second one, which
   is switched off here because it skips large files.
 
-  The [design notes](https://github.com/michaelreaton/Diesis/blob/7ce2f95f7e24b185bf8285d13b7109b521681bb8/docs/design.md)
+  The [design notes](https://github.com/michaelreaton/Diesis/blob/b22d5cb21bee82ac790ebbc23aaca4247b1be3ba/docs/design.md)
   describe the reduction order, universe comparisons and differences from Lean.
 language: csharp
 url: https://github.com/michaelreaton/Diesis
-version: "2.2.0"
-rev: "7ce2f95f7e24b185bf8285d13b7109b521681bb8"
+version: "2.3.0"
+rev: "b22d5cb21bee82ac790ebbc23aaca4247b1be3ba"
 threads: 8
 # The Arena shell provides .NET 10. Use the SDK pinned in global.json,
 # verified against Microsoft's .NET 11 release metadata.
