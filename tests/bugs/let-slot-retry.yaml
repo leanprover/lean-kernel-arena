@@ -1,0 +1,20 @@
+description: |
+  Proof of `False` from an ill-typed application inside a `let`.
+
+  The export declares
+  ```
+  def G : Prop → Prop → Prop → Prop := fun a b x => let T : Type := Prop; (fun z : Prop => z) T
+  def S : Prop := G P P P                          -- P := ∀ p : Prop, p → p
+  def h1 : S := ∀ p : Prop, p
+  def h2 : S := ∀ p : Prop, p → p
+  theorem step : h1 := (fun (y : h2) => y) (fun p w => w)
+  theorem boom : ∀ p : Prop, p := step
+  ```
+  `G` applies `fun z : Prop => z` to `T`, whose type is `Type`, so a correct checker rejects `G`. Once `G` is accepted, `S` is a proposition that reduces to `Prop`. Proof irrelevance then makes its proofs `h1` and `h2` definitionally equal, so `step` proves `h1`, which unfolds to `∀ p : Prop, p`.
+
+  bean (`8182af8`) and mean (`857126a`) accepted this export. After a failed argument check in a context of at least four entries, they inferred the type of the argument again without the context slots that the kernel itself had pushed, among them the slot of the `let`. The `let`-bound `T` then got the type `Prop` of the binder `x` below it ([mean-bean#3](https://github.com/paul-snively/mean-bean/issues/3)).
+
+  Found by a differential run of [Pestycyd](https://github.com/jasisz/pestycyd) against the official kernel, then reduced by hand.
+# Hand-written export file: Lean does not elaborate `G`, so lean4export cannot produce it.
+file: tests/bugs/let-slot-retry.ndjson
+outcome: reject
