@@ -37,12 +37,12 @@ description: |
   that con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "0.2.5"
+version: "0.2.6"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: 33869f35f0639f07536b25e7c61b3718bc2b09e9
+rev: 6747bee98ffacaa27ccc4ef7a55f204ee572ee37
 threads: 8
 # The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
