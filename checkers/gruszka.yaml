@@ -44,10 +44,10 @@ description: |
   natively only after their definitions in the file are checked against the
   operations' defining equations; otherwise they are unfolded.
 language: rust
-version: "0.4.3"
+version: "0.4.4"
 url: https://github.com/jasisz/gruszka
 ref: main
-rev: ab10c2b29a857e2d06481b1f5eee77ab478315ba
+rev: 11e50bc2e023880ebb6757cdbb7cf91d6e84c448
 build: scripts/arena-build
 run: scripts/arena-run "$IN" 8
 threads: 8

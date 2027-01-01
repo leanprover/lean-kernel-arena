@@ -4,15 +4,16 @@ description: |
   language of the CakeML project, and verified in Lean down to the compiled
   x86-64 machine code.
 
-  Since version 0.2.0 it has a new core: an environment machine over
-  hash-consed terms, with closures instead of substitution and memo tables kept
-  across declarations. Much of this design was learned from
-  [leap](https://github.com/zksecurity/leap), and since version 0.2.3 from
-  [doppio](https://github.com/leanprover/doppio) (a machine for weak head normal
-  forms that leaves arguments unevaluated); no code was copied. The
-  set-theoretic model and the specification of the parser come from
-  [con-leche](https://github.com/leanprover/con-leche), whose checking rules the
-  proof uses with
+  Since version 0.2.5 it checks definitions and theorems first on shared terms:
+  equal terms are one node, and a term keeps its type and its normal forms. This
+  follows the design of [doppio](https://github.com/leanprover/doppio). What this
+  core does not settle goes to a second one, an environment machine with closures
+  instead of substitution and memo tables kept across declarations. Much of its
+  design was learned from [leap](https://github.com/zksecurity/leap), and its
+  machine for weak head normal forms, which leaves arguments unevaluated, from
+  doppio. No code was copied. The set-theoretic model and the specification of the
+  parser come from [con-leche](https://github.com/leanprover/con-leche), whose
+  checking rules the proof uses with
   [some changes](https://github.com/flamingoponderado/con-leche/tree/con-panqueque).
 
   The main theorems have the form of con-leche's `main_json_model` and
@@ -36,12 +37,12 @@ description: |
   that con-leche does not support.
 
   Experimental research code, written by AI (Claude) under human guidance.
-version: "0.2.4"
+version: "0.2.6"
 language: lean
 verified: true
 url: https://github.com/flamingoponderado/con-panqueque
 ref: main
-rev: 0e2c547c0d00b31b89c4210912cedbe4b13c1f94
+rev: 6747bee98ffacaa27ccc4ef7a55f204ee572ee37
 threads: 8
 # The proofs are not rebuilt here. The Makefile clones Flapjack at a pinned
 # revision, builds its compiler `x64main` with lake, compiles the program and
