@@ -5,11 +5,11 @@ description: |
   based on expression counts. It checks every declaration, allows typed
   axioms for the Arena and rechecks inconclusive fast results by substitution.
   The build profiles a fixed export from the project's Golden.lean tests.
-version: "c4548072e920"
+version: "d02eb47d0554"
 language: blood
 url: https://github.com/kimjooyoon/blood-lean
 ref: main
-rev: c4548072e92066a0d116df77b9744141d1fbda24
+rev: d02eb47d0554e4d01b4f607fb304a683212eb12a
 build: sh bench/arena/build.sh pgo
 run: exec .build/round/arena "$IN"
 threads: 8
