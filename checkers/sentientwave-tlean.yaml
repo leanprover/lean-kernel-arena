@@ -2,13 +2,13 @@ description: |
   TitaniumLEAN is a single-threaded Lean 4 kernel checker. It builds from
   Lean specifications through typed MLIR and LLVM 23 and reads NDJSON
   exports one record at a time. Coverage is incomplete.
-  See the [supported features and limits](https://github.com/miolini/tlean/blob/62635aedbd0e1a9ad5662c28a4c65f5ba6615c7f/docs/NDJSON.md).
-version: "0.1.7 (62635ae)"
+  See the [supported features and limits](https://github.com/miolini/tlean/blob/b4ae6674f58b429ed995160dae8c43ba6c7bb8a6/docs/NDJSON.md).
+version: "0.2.2 (b4ae667)"
 language: lean
 threads: 1
 url: https://github.com/miolini/tlean
 ref: main
-rev: "62635aedbd0e1a9ad5662c28a4c65f5ba6615c7f"
+rev: "b4ae6674f58b429ed995160dae8c43ba6c7bb8a6"
 build: |
   set -eu
   nix develop --no-write-lock-file -c make build
